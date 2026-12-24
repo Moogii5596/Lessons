@@ -1,4 +1,4 @@
-/* Бичих талбар. mode: guide — саарал үсэг, цэг, сумтай; faint — бүдэг үсэг, зөвхөн эхлэх цэгтэй; memory — хоосон мөр. */
+/* Бичих талбар. mode: guide — саарал үсэг, цэг, сумтай; memory — хоосон мөр. */
 const Writer = (() => {
   const FONT = 'Andika,"Comic Sans MS",sans-serif', PEN = .085;
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,7 +48,7 @@ const Writer = (() => {
       cx.clearRect(0, 0, w, h);
       for (const [y, c, d] of [[.725, '#9dbbe3', []], [.508, '#9dbbe3', [7, 6]], [0, '#d4553a', []], [-.23, '#9dbbe3', []]]) { cx.strokeStyle = c; cx.lineWidth = 2; cx.setLineDash(d); cx.beginPath(); cx.moveTo(0, b - y * f); cx.lineTo(w, b - y * f); cx.stroke(); }
       cx.setLineDash([]);
-      if (mode !== 'memory' || demo) { cx.font = `${f}px ${FONT}`; cx.fillStyle = mode === 'guide' || demo ? '#d3d8e3' : '#ebeef4'; cx.fillText(text, x0, b); }
+      if (mode !== 'memory' || demo) { cx.font = `${f}px ${FONT}`; cx.fillStyle = '#d3d8e3'; cx.fillText(text, x0, b); }
       if (demo) { demo(); return; }
       if (mode === 'memory') { for (const s of ink) line(s, flash || '#1f5fbf'); return; }
       for (let i = 0; i < k; i++) line(S[i], flash || '#1f5fbf');
@@ -129,7 +129,7 @@ const Writer = (() => {
     ro.observe(canvas);
     const reset = () => { stop(); k = 0; ink = []; cur = tr = null; flash = ''; if (layout()) paint(); };
     return {
-      set(t, m, show) { text = t; mode = m; errs = 0; reset(); const hint = { guide: 'Ногоон цэгээс эхэлж, сумны дагуу зураарай', faint: 'Одоо сумгүйгээр. Ногоон цэгээс эхлээрэй', memory: 'Дээрхийг хараад тогтоо. Бичиж эхлэхэд далдарна' }[m]; if (show) demo(() => say(hint)); else say(hint); },
+      set(t, m, show) { text = t; mode = m; errs = 0; reset(); const hint = { guide: 'Ногоон цэгээс эхэлж, сумны дагуу зураарай', memory: 'Дээрхийг хараад тогтоо. Бичиж эхлэхэд далдарна' }[m]; if (show) demo(() => say(hint)); else say(hint); },
       demo: () => { const keep = mode; demo(() => { mode = keep; reset(); say('Одоо чи бичээрэй'); }); },
       clear: () => { reset(); say('Дахиад эхэлье'); },
       errors: () => errs, stop() { stop(); ro.disconnect(); text = ''; },

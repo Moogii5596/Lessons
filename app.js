@@ -58,14 +58,14 @@ const meet = (c) => (next) => {
   $('h1').onclick = () => speak(c); $('h2').onclick = () => speak(d[2]); $('n').onclick = next; speak(c);
 };
 
-/* Бичих: хараад → сумтай → сумгүй → цээжээр. Алдвал буцаж харуулна */
-const reps = () => [['guide', 'guide', 'faint', 'memory'], ['guide', 'faint', 'memory'], ['faint', 'memory']][P.C.lvl];
+/* Бичих: хараад → сумны дагуу → цээжээр. Алдвал буцаж харуулна */
+const reps = () => [['guide', 'guide', 'memory'], ['guide', 'guide', 'memory'], ['guide', 'memory']][P.C.lvl];
 const write = (text, modes, title) => (next) => {
   const one = text.length === 1, plan = [...modes]; let i = 0, wrong = 0, slips = 0;
   stage(title || (one ? `${text === up(text) ? 'Том' : 'Жижиг'} ${text} бичье` : `«${text}» гэж бичье`), card(`<div class="dots" id="dots"></div><div class="cue" id="cue" hidden></div>
    <canvas id="pad" aria-label="${text} бичих талбар"></canvas><p class="say" id="ws" role="status"></p>
    <div class="row"><button class="soft" id="demo">Үзүүлээч</button><button class="soft" id="clr">Арилгах</button><button class="soft" id="skip">Алгасах</button></div>`), back);
-  const NAME = { guide: 'Сумны дагуу', faint: 'Сумгүй', memory: 'Цээжээр' };
+  const NAME = { guide: 'Сумны дагуу', memory: 'Цээжээр' };
   const dots = () => { $('dots').innerHTML = plan.map((m, j) => `<span class="${j < i ? 'on' : j === i ? 'now' : ''}">${NAME[m]}</span>`).join(''); };
   /* Цээжээр бичих даалгавар: юу бичихийг харуулна, бичиж эхлэхэд далдална */
   const about = one ? `<span>${text === up(text) ? 'Том' : 'Жижиг'} <b>«${L[up(text)][0]}»</b> үсэг</span>` : `${pic(text, 56)}<span>${WORDS[text][1]}</span>`;
@@ -212,7 +212,7 @@ const build = (u, p) => {
   if (p === 0) return [...due(old, 2).map(recall), ...warm, ...X.slice(0, 2).flatMap((c) => learn(c, u)), ...shuffle(X.slice(0, 2)).map((c) => pair(c, u)), ...due(old, 1).map((c) => hear(c, u)), ...(oldW.length > 2 ? [match(shuffle(oldW).slice(0, 4))] : [])];
   if (p === 1) return [...X.slice(0, 2).map(recall), ...X.slice(2).flatMap((c) => learn(c, u)), ...shuffle(X).map((c) => hear(c, u)), intro(W), ...shuffle(W).map((w) => read(w, u)), ...shuffle(W).slice(0, 2).map((w) => listen(w, all)), ...warm.slice(0, 1)];
   const X2 = shuffle(W), traps = shuffle(T.filter((t) => X.includes(up(t[1])))).slice(0, 2);
-  return [...due(old + X.join(''), 2).map(recall), ...warm, write(X2[0], ['guide', 'faint', 'memory']), ...X2.slice(1, 2).map((w) => write(w, ['guide', 'faint'])), ...shuffle(W).map((w) => spell(w)), ...shuffle(W).slice(0, 2).map(gap), ...traps.map((t) => trap(t)),
+  return [...due(old + X.join(''), 2).map(recall), ...warm, write(X2[0], ['guide', 'memory']), ...X2.slice(1, 2).map((w) => write(w, ['guide', 'memory'])), ...shuffle(W).map((w) => spell(w)), ...shuffle(W).slice(0, 2).map(gap), ...traps.map((t) => trap(t)),
     ...(all.length > 2 ? [match([...W, ...shuffle(oldW)].slice(0, 4))] : []), ...S.map(grasp), ...shuffle(S).slice(0, 1).map(sentence)];
 };
 const nextLesson = () => { for (let u = 0; u < UNITS.length; u++) for (let p = 0; p < 3; p++) if (!P.Q[`${u}-${p}`]) return [u, p]; return null; };
