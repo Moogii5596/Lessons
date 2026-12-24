@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     const since = encodeURIComponent(new Date(Date.now() - 864e5).toISOString());
     if (await count(`created_at=gte.${since}&created_by=eq.${user}`) >= PER_USER || await count(`created_at=gte.${since}`) >= PER_DAY) return reply({ error: 'limit' }, 429);
     const tts = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_64`, {
-      method: 'POST', headers: { 'xi-api-key': el, 'Content-Type': 'application/json' }, body: JSON.stringify({ text: `[warmly] ${name}!`, model_id: 'eleven_v4' }),
+      method: 'POST', headers: { 'xi-api-key': el, 'Content-Type': 'application/json' }, body: JSON.stringify({ text: `[softly, calm] ${name}.`, model_id: 'eleven_v4' }),
     });
     if (!tts.ok) { console.error('tts', tts.status); return reply({ error: 'voice' }, 502); }
     const audio = base64(new Uint8Array(await tts.arrayBuffer()));
