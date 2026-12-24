@@ -336,26 +336,48 @@ const learned = () => {
 };
 const shaky = (x) => (x.length === 1 ? (P.K[low(x)]?.b || 0) > (P.K[low(x)]?.g || 0) : P.M[x] > 0 || dueWords(99).includes(x));
 let hidden = false;
-function notebook() {
+function notebook(from) {
   const items = learned(), who = KEY; if (!items.length) return show('home');
-  said = new Set();
+  if (typeof from !== 'string') said = new Set();
   stage('Миний дэвтэр', `<div class="nb"><div class="nbl" id="nl">${items.map((x) => `<button data-x="${x}" class="${shaky(x) ? 'due' : ''}">${x.length === 1 ? x + low(x) : x}</button>`).join('')}</div>
    <div class="nbp"><div class="cue" id="nc"></div><canvas id="note" aria-label="Дэвтрийн хуудас"></canvas>
-   <div class="row"><button class="soft" id="nh"></button><button class="soft" id="nu">Сүүлийн зураасыг болих</button><button class="soft" id="nx">Бүгдийг арилгах</button></div><p class="say" id="ns" role="status"></p></div></div>`);
+   <div class="row"><button class="soft" id="nh"></button><button class="soft" id="nu">Нэг зураас арилгах</button><button class="soft" id="nx">Бүгдийг арилгах</button><button class="go" id="nk">Хадгалах</button></div><p class="say" id="ns" role="status"></p></div></div>`);
   $('title').insertAdjacentHTML('beforeend', items.some(shaky) ? '<small class="key">Цэгтэйг нь давтаарай</small>' : '');
-  let now = '';
+  let now = '', saved = [];
   const N = writer = Notebook($('note'), async (s) => { tools(); const x = now, ok = await Notes.put(who, x, s); if (writer === N) say('ns')(ok ? '' : 'Энэ хөтөч дээр хадгалагдахгүй байна. Хуудсаа хаавал арилна', ok ? '' : 'bad'); });
-  const tools = () => { const s = N.state(); $('nu').disabled = !s.back; $('nx').disabled = !s.some; $('nh').textContent = hidden ? 'Загвар харах' : 'Цээжээр бичих'; };
+  const tools = () => { const s = N.state(); $('nu').disabled = !s.back; $('nx').disabled = $('nk').disabled = !s.some; $('nh').textContent = hidden ? 'Загвар харах' : 'Цээжээр бичих'; };
   /* Загварыг нуухад үгийн зураг, утга л үлдэнэ */
-  const cue = () => { const one = now.length === 1; $('nc').innerHTML = `${one ? '' : pic(now, 56)}<b class="what">${hidden ? '?' : one ? now + low(now) : now}</b><span>${one ? `<b>«${L[now][0]}»</b> үсэг` : WORDS[now][1]}</span><button class="soft" id="nv">Сонсох</button>`; $('nv').onclick = () => speak(now); };
+  const cue = () => { const one = now.length === 1; $('nc').innerHTML = `${one ? '' : pic(now, 56)}<b class="what">${hidden ? '?' : one ? now + low(now) : now}</b><span>${one ? `<b>«${L[now][0]}»</b> үсэг` : WORDS[now][1]}</span><button class="soft" id="nv">Сонсох</button>${saved.length ? `<button class="soft" id="np">Хадгалсан хуудас: ${saved.length}</button>` : ''}`; $('nv').onclick = () => speak(now); if (saved.length) $('np').onclick = () => pages(now); };
   const open = async (x) => {
     now = x; [...$('nl').children].forEach((b) => { const on = b.dataset.x === x; b.setAttribute('aria-pressed', on); if (on) { const l = $('nl'); l.scrollTo({ left: b.offsetLeft - l.clientWidth / 2 + b.clientWidth / 2, top: b.offsetTop - l.clientHeight / 2 + b.clientHeight / 2 }); } });
     cue(); N.open('', []); const s = await Notes.get(who, x); if (now !== x || writer !== N) return;
-    N.model(!hidden); N.open(x.length === 1 ? `${x} ${low(x)}` : x, s); tools();
+    N.model(!hidden); N.open(pageText(x), s); tools();
   };
   [...$('nl').children].forEach((b) => (b.onclick = () => { if (b.dataset.x !== now) { open(b.dataset.x); speak(b.dataset.x); } }));
   $('nh').onclick = () => { hidden = !hidden; N.model(!hidden); cue(); tools(); }; $('nu').onclick = () => { N.undo(); }; $('nx').onclick = () => { N.clear(); };
-  document.fonts.load('100px Andika').catch(() => {}).then(() => { if (writer === N) open(items.find(shaky) || items[0]); });
+  /* Хадгалсны дараа энэ үсэг, үгийн шинэ цэвэр хуудас нээгдэнэ */
+  $('nk').onclick = async () => {
+    const x = now; $('nk').disabled = true; const n = await Notes.keep(who, x, N.ink(), !hidden); if (writer !== N) return;
+    if (!n) { tools(); return say('ns')('Энэ хөтөч дээр хадгалж чадсангүй', 'bad'); }
+    saved = await Notes.pages(who); if (writer !== N) return; if (now === x) { N.open(pageText(x), []); tools(); } cue(); say('ns')(`${n}-р хуудас болж хадгалагдлаа. Шинэ хуудас нээлээ`, 'good'); setTimeout(() => { if (writer === N && $('ns').classList.contains('good')) say('ns')(''); }, 3500); tell('good', 'NAME');
+  };
+  document.fonts.load('100px Andika').catch(() => {}).then(() => Notes.pages(who)).then((p) => { if (writer !== N) return; saved = p; open(items.includes(from) ? from : items.find(shaky) || items[0]); });
+}
+/* Хадгалсан хуудсууд: дугаарын дарааллаар, зөвхөн үзнэ */
+const label = (x) => (x.length === 1 ? x + low(x) : x);
+async function pages(x, only) {
+  const all = await Notes.pages(KEY), list = only ? all.filter((p) => p.x === x) : all, mine = all.filter((p) => p.x === x).length;
+  stage('Хадгалсан хуудас', `${mine && mine < all.length ? `<div class="row pf"><button aria-pressed="${!only}">Бүгд: ${all.length}</button><button aria-pressed="${!!only}">Зөвхөн ${label(x)}: ${mine}</button></div>` : ''}<div class="pgs">${list.map((p) => `<button aria-label="${p.n}-р хуудас, ${label(p.x)}"><canvas></canvas><span><b>${p.n}</b>${label(p.x)}</span></button>`).join('')}</div>`, () => notebook(x));
+  $('body').querySelectorAll('.pf button').forEach((b, i) => (b.onclick = () => pages(x, !!i)));
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); const p = list[+e.target.dataset.i]; drawPage(e.target, pageText(p.x), p.m, p.s); } }));
+  [...$('body').querySelectorAll('.pgs button')].forEach((b, i) => { b.firstElementChild.dataset.i = i; io.observe(b.firstElementChild); b.onclick = () => page(list, i, () => pages(x, only)); });
+}
+function page(list, i, out) {
+  const p = list[i], d = new Date(p.t);
+  stage(`${p.n}-р хуудас`, `<div class="nbp"><div class="cue">${p.x.length === 1 ? '' : pic(p.x, 56)}<b class="what">${label(p.x)}</b><span>${d.getFullYear()} оны ${d.getMonth() + 1} сарын ${d.getDate()}</span><button class="soft" id="nv">Сонсох</button></div>
+   <canvas id="note" class="ro" aria-label="${p.n}-р хуудас, засахгүй"></canvas><div class="row"><button class="soft" id="pa">Өмнөх</button><button class="soft" id="pb">Дараах</button></div></div>`, out);
+  const c = $('note'), ro = new ResizeObserver(() => drawPage(c, pageText(p.x), p.m, p.s)); ro.observe(c); writer = { stop: () => ro.disconnect() };
+  $('nv').onclick = () => speak(p.x); $('pa').disabled = !i; $('pb').disabled = i === list.length - 1; $('pa').onclick = () => page(list, i - 1, out); $('pb').onclick = () => page(list, i + 1, out);
 }
 
 /* ── Чөлөөт дасгал ── */
