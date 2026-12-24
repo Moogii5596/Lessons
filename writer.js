@@ -85,7 +85,7 @@ const Writer = (() => {
     const lose = (why) => {
       errs++; busy = true;
       say({ order: 'Хэлбэр нь зөв. Гэхдээ зурах дараалал нь өөр. Дахиад харъя', more: 'Дутуу байна. Дахиад харъя', shape: 'Арай өөр боллоо. Дахиад харъя' }[why], 'bad');
-      timer = setTimeout(() => { ink = []; busy = false; done(false); }, 1700);
+      timer = setTimeout(() => { ink = []; busy = false; done(false, why); }, 1700);
     };
     const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const tol = () => Math.max(24, f * (Lessons.get().C.age === 0 ? .17 : .15));

@@ -5,7 +5,7 @@ const low = (c) => c.toLowerCase(), up = (c) => c.toUpperCase();
 
 /* ── Ахиц ──
    L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q хичээл ("0-1"): 1 хийсэн, 2 мэддэг гэж үзсэн болгосон, 0 болиулсан · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · D хичээллэсэн өдөр · T, N тоглоом, тоо · I дундаа яваа хичээл: {k аль, i алхам, s алхмууд, b, m эхлэх үеийн алдаа} */
-const C0 = { age: 1, lvl: 0 };
+const C0 = { age: 1, lvl: 0, say: 1 };
 const blank = () => ({ L: {}, K: {}, Q: {}, W: {}, V: {}, M: {}, T: 0, N: 0, D: {}, I: null, C: { ...C0 } });
 const GUEST = 'english-kid-1'; /* нэвтрээгүй үеийн ахиц; хэрэглэгч бүрийнх lessons-p-<id> */
 let P = blank(), KEY = GUEST;
@@ -23,15 +23,33 @@ const dueWords = (n) => Object.keys(P.V).filter((w) => WORDS[w] && Date.now() - 
 /* ── Дуу ── */
 /* Бэлэн бичлэг (audio/): үсэг, үг, өгүүлбэр. Нээгдэхгүй бол төхөөрөмжийн хоолойгоор уншина */
 const slug = (t) => (/^[a-z]$/i.test(t) ? `letter-${low(t)}` : low(t).replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''));
-const clips = {}, player = new Audio(); let turn = 0;
-const clip = (k) => (clips[k] ||= fetch(`audio/${k}.mp3`).then((r) => { if (!r.ok) throw new Error('audio'); return r.blob(); }).then((b) => (clips[k].url = URL.createObjectURL(b))).catch((e) => { delete clips[k]; throw e; }));
-const speak = (t) => {
-  const me = ++turn, k = slug(t); player.pause(); try { window.speechSynthesis?.cancel(); } catch {}
-  const play = (url) => { if (me !== turn) return; player.src = url; $('mute').hidden = true; return player.play(); };
-  const fail = (e) => { if (me === turn && !/NotAllowed|Abort/.test(e.name)) robot(t); };
-  if (clips[k]?.url) { play(clips[k].url).catch(fail); return; } /* товч дарсан агшинд нь шууд тоглуулна (iOS) */
-  clip(k).then(play).catch(fail);
+const clips = {}, player = new Audio(); let turn = 0, queue = [], toldAt = 0, NAME = '', said = new Set();
+const clip = (k) => (clips[k] ||= fetch(`${k}.mp3`).then((r) => { if (!r.ok) throw new Error('audio'); return r.blob(); }).then((b) => (clips[k].url = URL.createObjectURL(b))).catch((e) => { delete clips[k]; throw e; }));
+const quiet = () => { turn++; queue = []; player.pause(); try { window.speechSynthesis?.cancel(); } catch {} };
+/* Дарааллыг нэг нэгээр нь тоглуулна: заавар дуусаад англи дуудлага */
+const run = () => {
+  const me = turn, x = queue[0]; if (!x) return;
+  const after = () => { if (me === turn) { queue.shift(); run(); } };
+  const play = (url) => { if (me !== turn) return; player.src = url; player.onended = after; $('mute').hidden = true; return player.play(); };
+  const fail = (e) => { if (me !== turn) return; if (/NotAllowed|Abort/.test(e.name)) { queue = []; return; } if (x.t) robot(x.t); after(); };
+  if (clips[x.k]?.url) { play(clips[x.k].url)?.catch(fail); return; } /* товч дарсан агшинд нь шууд тоглуулна (iOS) */
+  clip(x.k).then(play).catch(fail);
 };
+/* Заавар дөнгөж эхэлсэн бол араас нь залгана, эс бөгөөс өмнөхийг таслана */
+const add = (xs) => { const join = queue.length && performance.now() - toldAt < 500; if (!join) quiet(); queue.push(...xs); if (!join) run(); };
+const speak = (t) => add([{ k: `audio/${slug(t)}`, t }]);
+/* Монгол заавар (voice/). 'NAME' нь хүүхдийн нэр; бичлэггүй нэрийг алгасна */
+const bare = (n) => (n || '').toLowerCase().replace(/[^\p{L}\p{M}]/gu, '');
+const nameKey = (n) => {
+  const k = bare(n); if (!k) return '';
+  const i = NAMES.findIndex((y) => bare(y) === k); if (i >= 0) return `voice/n${i}`;
+  let b = null; try { b = localStorage.getItem(`lessons-n-${k}`); } catch {} if (!b) return ''; /* ElevenLabs-аас авсан нэр */
+  if (!clips[`name/${k}`]) { const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: 'audio/mpeg' })); clips[`name/${k}`] = Object.assign(Promise.resolve(url), { url }); }
+  return `name/${k}`;
+};
+const tell = (...ks) => { if (!P.C.say) return; const xs = ks.map((k) => (k === 'NAME' ? NAME : `voice/${k}`)).filter(Boolean).map((k) => ({ k })); if (xs.length) { add(xs); toldAt = performance.now(); } };
+const hint = (...ks) => { if (said.has(ks[0])) return; ks.forEach((k) => said.add(k)); tell(...ks); };
+const praise = () => { if (Math.random() < .4) tell(['good1', 'good2', 'good3'][Math.floor(Math.random() * 3)], 'NAME'); };
 const robot = (t) => {
   const y = window.speechSynthesis; if (!y || !window.SpeechSynthesisUtterance) { $('mute').hidden = false; return; }
   try {
@@ -46,9 +64,11 @@ try { window.speechSynthesis?.getVoices(); } catch {}
 let writer = null, back = null;
 const drop = () => { if (writer) { writer.stop(); writer = null; } };
 const show = (id) => { drop(); for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id; if (id === 'home') home(); scrollTo(0, 0); };
-const stage = (title, html, onBack) => { drop(); if ($('stage').hidden) show('stage'); $('title').textContent = title; $('body').innerHTML = html; back = onBack || (() => show('home')); scrollTo(0, 0); };
+/* Дэлгэцийн гарчгаар зааврыг нь хэлнэ, нэг хичээлд нэг удаа */
+const GUIDE = { 'Шинэ үсэг': 'meet', 'Үсгээ ол': 'find', 'Хосыг нь ол': 'pair', 'Аль үсэг вэ?': 'hear', 'Шинэ үгс': 'intro', 'Үг уншъя': 'read', 'Сонсоод ол': 'listen', 'Дутуу үсэг': 'gap', 'Цээжээр бичье': 'spell', 'Хосыг нь холбо': 'match', 'Өгүүлбэр уншъя': 'grasp', 'Өгүүлбэр бичье': 'sentence', 'Андуурдаг үсэг': 'trap', 'Тоо бодох': 'math' };
+const stage = (title, html, onBack) => { drop(); if ($('stage').hidden) show('stage'); $('title').textContent = title; $('body').innerHTML = html; back = onBack || (() => show('home')); scrollTo(0, 0); if (GUIDE[title]) hint(GUIDE[title]); };
 const bar = (n, i) => { $('fbar').hidden = !n; if (n) { $('fbar').firstElementChild.style.width = `${i / n * 100}%`; $('fbar').setAttribute('aria-valuenow', i); $('fbar').setAttribute('aria-valuemax', n); } };
-$('back').onclick = () => { bar(0); back(); };
+$('back').onclick = () => { quiet(); bar(0); back(); };
 document.querySelectorAll('[data-home]').forEach((b) => (b.onclick = () => show('home')));
 const pic = (w, s) => `<img src="img/${w}.png" alt="${WORDS[w] ? WORDS[w][1] : ''}" style="width:${s}px;height:${s}px">`;
 const say = (id) => (t, c = '') => { const e = $(id); if (e) { e.textContent = t; e.className = `say ${c}`; } };
@@ -81,20 +101,20 @@ const write = (text, modes, title) => (next) => {
   /* Цээжээр бичих даалгавар: юу бичихийг харуулна, бичиж эхлэхэд далдална */
   const about = one ? `<span>${text === up(text) ? 'Том' : 'Жижиг'} <b>«${L[up(text)][0]}»</b> үсэг</span>` : `${pic(text, 56)}<span>${WORDS[text][1]}</span>`;
   const cue = (open) => { const e = $('cue'); e.hidden = plan[i] !== 'memory'; if (e.hidden) return; const old = !open && e.querySelector('.what'), wide = old ? old.getBoundingClientRect().width : 0; e.innerHTML = `<b class="what">${open ? text : '?'}</b>${about}<button class="soft" id="hear">Сонсох</button>`; if (wide) e.querySelector('.what').style.minWidth = `${wide}px`; $('hear').onclick = () => speak(text); };
-  const run = (demo) => { dots(); cue(true); W.set(text, plan[i], demo); if (plan[i] === 'memory') speak(text); };
-  const W = writer = Writer($('pad'), say('ws'), (ok) => {
+  const go = (demo) => { dots(); cue(true); W.set(text, plan[i], demo); if (plan[i] === 'memory') { hint('memory'); speak(text); } else if (demo) hint('demo', 'guide'); };
+  const W = writer = Writer($('pad'), (t, c) => { say('ws')(t, c); if (c === 'bad') { if (/^Зураасаас/.test(t)) hint('cont'); else if (/^Ногоон/.test(t)) hint('start'); } }, (ok, why) => {
     const mode = plan[i]; slips += W.errors();
     if (one && mode === 'memory') know(text, ok);
-    if (ok) { i++; if (i >= plan.length) { if (one) { P.L[text] = 1; save(); } drop(); return next(); } return run(false); }
-    wrong++; save();
+    if (ok) { i++; if (i >= plan.length) { if (one) { P.L[text] = 1; save(); } drop(); praise(); return next(); } return go(false); }
+    wrong++; save(); tell('oops', 'NAME', why === 'order' ? 'order' : 'again');
     /* цээжээр болоогүй: эхлээд дагаж бичээд, нэг удаа дахин оролдоно */
     if (wrong === 1) plan.splice(i, 0, 'guide'); else plan.splice(i, 1, 'guide');
-    run(true);
+    go(true);
   });
   $('demo').onclick = () => { cue(true); W.demo(); }; $('clr').onclick = () => { cue(true); W.clear(); };
   $('pad').addEventListener('pointerdown', () => { if (plan[i] === 'memory' && $('cue').querySelector('.what').textContent !== '?') cue(false); });
   $('skip').onclick = () => { if (one) { know(text, false); save(); } drop(); next(); };
-  document.fonts.load('100px Andika').catch(() => {}).then(() => { if (writer === W) run(plan[0] !== 'memory'); });
+  document.fonts.load('100px Andika').catch(() => {}).then(() => { if (writer === W) go(plan[0] !== 'memory'); });
 };
 
 /* Олон үсэг дундаас олох */
@@ -117,7 +137,7 @@ const ask = (title, head, right, opts, o) => (next) => {
   const bs = [...$('body').querySelectorAll('.opts button')]; if (o.start) o.start();
   bs.forEach((b, i) => (b.onclick = () => {
     const ok = opts[i] === right; bs.forEach((x, j) => { x.disabled = true; if (opts[j] === right) x.classList.add('yes'); else if (j === i) x.classList.add('no'); });
-    say('s')((ok ? 'Зөв! ' : 'Арай биш. ') + (o.why || ''), ok ? 'good' : 'bad'); if (o.end) o.end(ok); $('n').hidden = false; $('n').focus({ preventScroll: true });
+    say('s')((ok ? 'Зөв! ' : 'Арай биш. ') + (o.why || ''), ok ? 'good' : 'bad'); if (ok) praise(); else tell('wrong'); if (o.end) o.end(ok); $('n').hidden = false; $('n').focus({ preventScroll: true });
   }));
   $('n').onclick = next;
 };
@@ -135,7 +155,7 @@ const read = (w, u) => (next) => {
   [...$('body').querySelectorAll('.parts button')].forEach((b, i) => (b.onclick = () => {
     const s = b.querySelector('span'); if (s.textContent === '?') seen++; s.textContent = parts[i][1]; b.className = 'yes';
     if (seen === parts.length && $('q').hidden) {
-      const o = options(w, pool.filter((x) => x !== w), 3); $('q').hidden = false;
+      const o = options(w, pool.filter((x) => x !== w), 3); $('q').hidden = false; hint('read2');
       $('q').innerHTML = `<p class="c"><b>Энэ ямар үг вэ? Зургийг нь ол.</b></p><div class="opts pics">${o.map((x) => `<button>${pic(x, 84)}</button>`).join('')}</div><button class="go" id="n" hidden>Дараах</button>`;
       const bs = [...$('q').querySelectorAll('.opts button')];
       bs.forEach((x, j) => (x.onclick = () => { const ok = o[j] === w; bs.forEach((y, m) => { y.disabled = true; if (o[m] === w) y.classList.add('yes'); else if (m === j) y.classList.add('no'); });
@@ -236,7 +256,7 @@ const resumable = (k) => P.I && P.I.k === k && P.I.i > 0 && P.I.i < P.I.s?.lengt
 const runLesson = (u, p) => {
   const k = `${u}-${p}`;
   if (!resumable(k)) { P.I = { k, i: 0, s: build(u, p), b: Object.fromEntries(Object.keys(P.K).map((c) => [c, P.K[c].b])), m: { ...P.M } }; save(); }
-  const { s: steps, b: B0, m: M0 } = P.I; let i = P.I.i;
+  const { s: steps, b: B0, m: M0 } = P.I; let i = P.I.i; said = new Set();
   back = () => show('home');
   const go = () => { bar(steps.length, i); if (i >= steps.length) return end(); const keep = back; const [n, ...a] = steps[i]; STEP[n](...a)(() => { i++; if (P.I?.k === k) P.I.i = i; if (i * 2 >= steps.length) P.D[today()] = 1; save(); go(); }); back = keep; };
   const end = () => {
@@ -245,6 +265,7 @@ const runLesson = (u, p) => {
     stage('Хичээл дууслаа', card(`<div class="c">${pic('lion', 130)}</div><h2 class="c">Хичээл ${number(u, p)} дууслаа!</h2>${stars()}
       ${weak.length || bad.length ? `<p class="c">Дараа дахин давтах: <b>${[...weak, ...bad].join(', ')}</b></p>` : '<p class="c">Бүгдийг нь зөв хийлээ. Маш сайн!</p>'}
       <button class="go" id="a">Нүүр хуудас</button>${n ? '<button class="soft" id="b">Дараагийн хичээл</button>' : ''}<p class="c">Өнөөдөр эндээс зогсоод, маргааш үргэлжлүүлбэл илүү сайн тогтоно.</p>`));
+    quiet(); tell(`done-${number(u, p)}`, 'NAME');
     $('a').onclick = () => show('home'); if (n) $('b').onclick = () => runLesson(...n);
   };
   go();
@@ -294,7 +315,7 @@ function unit(u) {
 }
 
 /* ── Чөлөөт дасгал ── */
-const chain = (steps, end) => { let i = 0; const keep = back; const go = () => { if (i >= steps.length) { bar(0); mark(); return end(); } bar(steps.length, i); steps[i](() => { i++; go(); }); back = keep; }; go(); };
+const chain = (steps, end) => { said = new Set(); let i = 0; const keep = back; const go = () => { if (i >= steps.length) { bar(0); mark(); return end(); } bar(steps.length, i); steps[i](() => { i++; go(); }); back = keep; }; go(); };
 function letters() {
   stage('Үсэг бичих', `<p>Үсгээ сонго. Том, жижгийг нь ${reps().length} удаа бичнэ.</p><div class="az">${UNITS.flatMap((x) => [...x.l]).map((c) => `<button class="${P.L[c] && P.L[low(c)] ? 'done' : ''}" data-c="${c}">${c}${low(c)}</button>`).join('')}</div>`);
   $('body').querySelectorAll('.az button').forEach((b) => (b.onclick = () => { back = letters; const c = b.dataset.c; chain([meet(c), write(c, reps()), write(low(c), reps())], letters); }));
@@ -337,7 +358,7 @@ function math() {
 }
 
 /* ── Тохиргоо ── */
-const F = [['age', 'Нас', ['5–6', '7–8', '9–12', '13+'], 'Өнгө, загвар, бичих нарийвчлал, үг эвлүүлэх нэмэлт үсэг, тооны хүндийг тохируулна.'], ['lvl', 'Англи үсгээ мэдэх үү?', ['Мэдэхгүй', 'Зарим', 'Бүгдийг'], 'Үсэг бүрийг хэдэн удаа бичихийг тохируулна.']];
+const F = [['age', 'Нас', ['5–6', '7–8', '9–12', '13+'], 'Өнгө, загвар, бичих нарийвчлал, үг эвлүүлэх нэмэлт үсэг, тооны хүндийг тохируулна.'], ['lvl', 'Англи үсгээ мэдэх үү?', ['Мэдэхгүй', 'Зарим', 'Бүгдийг'], 'Үсэг бүрийг хэдэн удаа бичихийг тохируулна.'], ['say', 'Монгол дуут заавар', ['Унтраах', 'Асаах'], 'Хийх зүйлийг монголоор хэлж өгнө. Англи дуудлага хэвээр.']];
 function prof() {
   $('pform').innerHTML = F.map((f) => `<fieldset><legend>${f[1]}</legend><div class="row">${f[2].map((o, i) => `<button aria-pressed="${P.C[f[0]] === i}" data-k="${f[0]}" data-i="${i}">${o}</button>`).join('')}</div><small>${f[3]}</small></fieldset>`).join('') ;
   $('pform').querySelectorAll('button').forEach((b) => (b.onclick = () => { if (b.dataset.k === 'age' && P.C.age !== +b.dataset.i) P.N = 0; P.C[b.dataset.k] = +b.dataset.i; save(); theme(); prof(); }));
@@ -349,15 +370,17 @@ $('reset').onclick = (e) => { if (!sure) { sure = 1; e.target.textContent = 'Ү�
 const theme = () => { document.documentElement.dataset.age = P.C.age; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); };
 /* Дууг ар талд урьдчилж ачаална */
 let warmed = false;
-const warm = async () => { if (warmed) return; warmed = true; for (const t of [...Object.keys(L), ...Object.keys(WORDS), 'yo-yo', ...UNITS.flatMap((x) => x.s.map((y) => y[0]))]) await clip(slug(t)).catch(() => {}); };
+const warm = async () => { if (warmed) return; warmed = true; if (NAME) await clip(NAME).catch(() => {}); for (const k of [...Object.values(GUIDE), 'read2', 'demo', 'guide', 'memory', 'start', 'cont', 'oops', 'again', 'order', 'wrong', 'good1', 'good2', 'good3']) await clip(`voice/${k}`).catch(() => {}); for (const t of [...Object.keys(L), ...Object.keys(WORDS), 'yo-yo', ...UNITS.flatMap((x) => x.s.map((y) => y[0]))]) await clip(`audio/${slug(t)}`).catch(() => {}); };
 /* Хэрэглэгчийн ахицыг нээнэ. key байхгүй бол зочин */
 const open = (key, name, age) => {
   KEY = key || GUEST; let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
   P = fill(s); if (age !== undefined) P.C.age = age;
   /* Хуучин хувилбарт од нь хадгалагдаагүй өдрүүдийг дасгалын цагаас нь сэргээнэ */
   if (s && !('I' in s) && !Object.keys(P.D).length) { for (const x of [...Object.values(P.K), ...Object.values(P.V)]) if (x.t) P.D[today(x.t)] = 1; if (P.U && Object.keys(P.L).length) P.D[today(P.U)] = 1; }
-  put(); $('hello').textContent = name ? `Сайн уу, ${name}!` : 'Миний хичээл'; theme(); show('home'); warm();
+  put(); $('hello').textContent = name ? `Сайн уу, ${name}!` : 'Миний хичээл'; theme(); NAME = nameKey(name); show('home');
+  const n = nextLesson(); quiet(); tell('hi', 'NAME', n ? (resumable(n.join('-')) ? 'resume' : `start-${number(...n)}`) : 'alldone');
+  if (NAME && warmed) clip(NAME).catch(() => {}); warm();
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
 };
-window.Lessons = { get: () => P, blank, show, open, set: (p) => { P = fill(p); put(); theme(); if (!$('home').hidden) home(); } };
+window.Lessons = { voiced: (n) => !!nameKey(n), addVoice: (n, b64) => { try { localStorage.setItem(`lessons-n-${bare(n)}`, b64); } catch {} }, quiet, ask: () => tell('who'), get: () => P, blank, show, open, set: (p) => { P = fill(p); put(); theme(); if (!$('home').hidden) home(); } };
 }

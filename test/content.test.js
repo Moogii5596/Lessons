@@ -96,3 +96,10 @@ test('танилцуулга хуудасны тоо, зураг бодит аг
   assert.ok(h.includes(`${UNITS.length * 3} хичээл, ${Object.keys(WORDS).length} үг бэлэн`));
   for (const [, f] of a.match(/FACES = \{(.*?)\}/)[1].matchAll(/(\w+):/g)) assert.ok(img(f), f);
 });
+test('монгол заавар бүр бичлэгтэй, нэр давхардахгүй', () => {
+  const { NAMES } = load('voice.js', 'NAMES'), a = read('app.js'), has = (f) => fs.existsSync(`${__dirname}/../voice/${f}.mp3`);
+  assert.equal(new Set(NAMES.map((n) => n.toLowerCase())).size, NAMES.length); NAMES.forEach((n, i) => assert.ok(has(`n${i}`), n));
+  const used = [...a.matchAll(/(?:tell|hint)\(((?:'[\w-]+'(?:, )?)+)/g)].flatMap((m) => m[1].match(/[\w-]+/g)).concat([...a.match(/GUIDE = \{(.*?)\}/)[1].matchAll(/: '(\w+)'/g)].map((m) => m[1])).filter((k) => k !== 'NAME');
+  assert.ok(used.length > 20); const { FILES } = vm.runInNewContext(`${read('sw.js')}\n;({FILES})`, { self: { addEventListener() {} } });
+  for (const k of [...used, 'start-27', 'done-27']) { assert.ok(has(k), k); assert.ok(FILES.includes(`voice/${k}.mp3`), `sw ${k}`); }
+});

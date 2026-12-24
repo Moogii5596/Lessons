@@ -26,10 +26,17 @@
   }));
   const table = () => client.from('lessons_profiles');
 
+  /* Бэлэн биш нэрийг серверээс авна (ElevenLabs, нэг удаа). Болохгүй бол нэргүйгээр ярина */
+  const voice = async (name) => {
+    if (!user || window.Lessons.voiced(name)) return;
+    try { await load(); const { data } = await client.functions.invoke('lessons_name_voice', { body: { name } }); if (data?.audio) window.Lessons.addVoice(name, data.audio); } catch {}
+  };
+  const within = (p, ms) => Promise.race([p, new Promise((ok) => setTimeout(ok, ms))]);
+
   /* ── Танилцуулга ── */
   let pad = null;
   const land = (msg, bad) => {
-    active = null; ss.set(HERE, null); document.documentElement.dataset.age = 1; show('land'); say(msg || '', bad);
+    active = null; ss.set(HERE, null); document.documentElement.dataset.age = 1; show('land'); window.Lessons.quiet(); say(msg || '', bad);
     const c = $('lpad'), put = (t, k = '') => { $('lsay').textContent = t; $('lsay').className = `say ${k}`; }, word = 'atcogb'; let i = 0;
     if (!pad) pad = Writer(c, put, () => { i = (i + 1) % word.length; pad.set(word[i], 'guide', true); });
     document.fonts.load('100px Andika').catch(() => {}).then(() => { if (!$('land').hidden) pad.set(word[i], 'guide', true); });
@@ -56,7 +63,7 @@
     active = id; ss.set(HERE, id); say(''); window.Lessons.open(keyOf(id), p.name); bar(); sync(id);
   };
   const who = (edit = false) => {
-    managing = edit; active = null; ss.set(HERE, null); show('who'); document.documentElement.dataset.age = 1; $('wedit').textContent = edit ? 'Болсон' : 'Засах';
+    managing = edit; active = null; ss.set(HERE, null); show('who'); document.documentElement.dataset.age = 1; window.Lessons.quiet(); if (!edit) window.Lessons.ask(); $('wedit').textContent = edit ? 'Болсон' : 'Засах';
     const card = (inner, text, go) => { const b = document.createElement('button'), f = document.createElement('span'), t = document.createElement('span'); f.className = 'face'; if (typeof inner === 'string') { f.classList.add('plus'); f.textContent = inner; } else f.append(inner); t.textContent = text; b.append(f, t); b.onclick = go; return b; };
     $('faces').replaceChildren(...list.map((p) => card(face(p), edit ? `${p.name}: засах` : p.name, () => (edit ? make(p) : enter(p.id)))), ...(list.length < 8 && !edit ? [card('+', 'Нэмэх', () => make())] : []));
   };
@@ -89,7 +96,7 @@
         await load(); const now = new Date().toISOString();
         if (p) {
           const { error } = await table().update({ name, avatar, age, updated_at: now }).eq('id', p.id); if (error) throw error;
-          Object.assign(p, { name, avatar, age }); keep();
+          Object.assign(p, { name, avatar, age }); keep(); voice(name);
           const d = json(ls.get(keyOf(p.id))); if (d) { d.C = { ...d.C, age }; d.U = Date.now(); ls.set(keyOf(p.id), JSON.stringify(d)); sync(p.id); }
           return who();
         }
@@ -98,6 +105,7 @@
         const { error } = await table().insert({ ...row, data }); if (error) throw error;
         list.push(row); keep(); ls.set(keyOf(row.id), JSON.stringify(data));
         if (take) { ls.set(GUEST, null); old = null; client.from('lessons_progress').update({ data: { moved: row.id } }).eq('user_id', user.id).then(() => {}, () => {}); }
+        if (!window.Lessons.voiced(name)) { say('Нэрийг нь хэлж сурч байна…'); await within(voice(name), 9000); }
         enter(row.id);
       } catch (e) { $('msave').disabled = false; say(/limit/.test(e?.message || '') ? 'Нэг бүртгэлд 8 хүртэл хэрэглэгч нээнэ.' : 'Хадгалж чадсангүй. Интернэтээ шалгаад дахин оролдоорой.', true); }
     };
@@ -160,11 +168,12 @@
     old = mergeProgress(some(local) ? local : null, cloud); ls.set(OWNER, user.id);
     if (!list.length) make(); else if (!$('wait').hidden) begin(); else if (active && !list.some((x) => x.id === active)) who(); else if (!$('who').hidden) who(managing);
     bar(); if (dirty.size || active) sync();
+    (async () => { for (const x of [...list]) await voice(x.name); })();
   };
   const begin = () => { const here = ss.get(HERE); if (list.some((x) => x.id === here)) enter(here); else if (list.length === 1) enter(list[0].id); else who(); };
 
   /* ── Гарах, устгах ── */
-  const clean = () => { for (const x of json(ls.get(LIST)) || []) ls.set(keyOf(x.id), null); ls.set(LIST, null); ls.set(OWNER, null); list = []; dirty.clear(); };
+  const clean = () => { for (const x of json(ls.get(LIST)) || []) { ls.set(keyOf(x.id), null); ls.set(`lessons-n-${x.name.toLowerCase().replace(/[^\p{L}\p{M}]/gu, '')}`, null); } ls.set(LIST, null); ls.set(OWNER, null); list = []; dirty.clear(); };
   const leave = async (msg) => { clearTimeout(timer); user = null; await client.auth.signOut({ scope: 'local' }); clean(); old = null; land(msg); };
   const out = async () => {
     say('Хадгалж байна…');
