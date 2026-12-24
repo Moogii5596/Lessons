@@ -42,7 +42,7 @@ const sound = () => {
   const b = $('sound'); b.className = off ? 'off' : ''; b.setAttribute('aria-label', off ? 'Дуу нээх' : 'Дуу хаах'); b.title = off ? 'Дуу нээх' : 'Дуу хаах';
   b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/>${off ? '<path d="M16 9.500l5 5M21 9.500l-5 5"/>' : '<path d="M15.500 9.500a3.500 3.500 0 010 5M18 7a7 7 0 010 10"/>'}</svg>`;
 };
-$('sound').onclick = () => { off = !off; try { localStorage.setItem('lessons-sound', off ? '0' : '1'); } catch {} if (off) quiet(); sound(); guideBtn(); };
+$('sound').onclick = () => { off = !off; try { localStorage.setItem('lessons-sound', off ? '0' : '1'); } catch {} if (off) quiet(); $('film').muted = off; sound(); guideBtn(); };
 sound();
 const add = (xs, force) => { if (off && !force) return; const join = queue.length && performance.now() - toldAt < 500; if (!join) quiet(); queue.push(...xs); if (!join) run(); };
 const speak = (t) => add([{ k: `audio/${slug(t)}`, t }]);
@@ -65,18 +65,20 @@ const hint = (...ks) => { if (said.has(ks[0])) return; ks.forEach((k) => said.ad
 const INTRO = 'voice/welcome'; let talking = false;
 function introUi(on) { talking = on; $('intro').lastElementChild.textContent = on ? 'Зогсоох' : 'Танилцуулга сонсох'; $('intro').setAttribute('aria-pressed', on); }
 const introPlay = () => {
-  quiet(); const me = turn;
+  $('film').pause(); quiet(); const me = turn;
   const play = (url) => { if (me !== turn) return; player.src = url; player.onended = () => introUi(false); return player.play().then(() => { if (me !== turn) return; introUi(true); try { sessionStorage.setItem('lessons-intro', '1'); } catch {} return true; }); };
   return (clips[INTRO]?.url ? play(clips[INTRO].url) : clip(INTRO).then(play)).catch(() => false);
 };
 const heard = () => { try { return !!sessionStorage.getItem('lessons-intro'); } catch { return false; } };
 const introFirst = (e) => {
   if (heard() || $('land').hidden) return introWait(false);
-  if (off || e.target.closest?.('#sound,#intro,[data-login],[data-guest],a')) return;
+  if (off || e.target.closest?.('#sound,#intro,#film,[data-login],[data-guest],a')) return;
   introPlay().then((ok) => { if (ok) introWait(false); });
 };
 const introWait = (on) => { for (const t of ['pointerup', 'keydown']) (on ? addEventListener : removeEventListener)(t, introFirst); };
 const welcome = () => { if (heard()) return; if (off) return introWait(true); introPlay().then((ok) => { if (!ok && !$('land').hidden) introWait(true); }); };
+/* Видёо: эхлэхэд дуут тайлбар зогсоно, дуу хаалттай бол дуугүй (хадмалтай) */
+$('film').onplay = () => { quiet(); introWait(false); try { sessionStorage.setItem('lessons-intro', '1'); } catch {} $('film').muted = off; };
 $('intro').onclick = () => { if (talking) return quiet(); introWait(false); introPlay(); };
 /* «Заавар дахин сонсох»: одоогийн дасгалын заавар. Дуу хаалттай ч дарсан үед нь хэлнэ */
 let guideOf = null;
@@ -96,7 +98,7 @@ try { window.speechSynthesis?.getVoices(); } catch {}
 /* ── Дэлгэц ── */
 let writer = null, back = null;
 const drop = () => { if (writer) { writer.stop(); writer = null; } };
-const show = (id) => { drop(); for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id; if (id === 'home') home(); scrollTo(0, 0); };
+const show = (id) => { drop(); for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id; if (id !== 'land') $('film').pause(); if (id === 'home') home(); scrollTo(0, 0); };
 /* Дэлгэцийн гарчгаар зааврыг нь хэлнэ, нэг хичээлд нэг удаа */
 const GUIDE = { 'Шинэ үсэг': 'meet', 'Үсгээ олоорой': 'find', 'Хосыг нь олоорой': 'pair', 'Аль үсэг вэ?': 'hear', 'Шинэ үгс': 'intro', 'Үг уншъя': 'read', 'Сонсоод олоорой': 'listen', 'Дутуу үсэг': 'gap', 'Цээжээр бичье': 'spell', 'Хосыг нь холбоорой': 'match', 'Өгүүлбэр уншъя': 'grasp', 'Өгүүлбэр бичье': 'sentence', 'Андуурдаг үсэг': 'trap', 'Тоо бодох': 'math', 'Миний дэвтэр': 'book', 'Үгийн карт': 'card' };
 const stage = (title, html, onBack) => { drop(); if ($('stage').hidden) show('stage'); $('title').textContent = title; $('body').innerHTML = html; back = onBack || (() => show('home')); scrollTo(0, 0); guideBtn(GUIDE[title] || null); if (GUIDE[title]) hint(GUIDE[title]); };

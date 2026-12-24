@@ -90,6 +90,7 @@ test('дуугаргах үсэг, үг, өгүүлбэр бүр бичлэгт�
   for (const n of need) { assert.ok(fs.existsSync(`${__dirname}/../audio/${n}.mp3`), n); assert.ok(FILES.includes(`audio/${n}.mp3`), `sw ${n}`); }
   for (const f of FILES) if (/\.(mp3|png)$/.test(f)) assert.ok(fs.existsSync(`${__dirname}/../${f}`), f);
 });
+test('видёо, зураг нь байгаа, CSP зөвшөөрсөн', () => { for (const [, f] of read('index.html').matchAll(/(?:src|poster)="(video\/[^"]+)"/g)) assert.ok(fs.existsSync(`${__dirname}/../${f}`), f); assert.match(read('vercel.json'), /media-src 'self' blob:/); });
 test('ахиц API-д нээлттэй схемээр хадгалагдана (public хаалттай)', () => { assert.match(read('account.js'), /db: \{ schema: 'ubzamch_api' \}/); });
 test('танилцуулга хуудасны тоо, зураг бодит агуулгатай таарна', () => {
   const h = read('index.html'), a = read('account.js');
