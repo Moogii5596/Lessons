@@ -4,12 +4,12 @@ const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { co
 const low = (c) => c.toLowerCase(), up = (c) => c.toUpperCase();
 
 /* ── Ахиц ──
-   L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q хичээл ("0-1"): 1 хийсэн, 2 мэддэг гэж үзсэн болгосон, 0 болиулсан · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · B үгийн картаар цээжилсэн үг: 1, буцаасан бол 0 · D хичээллэсэн өдөр · T, N тоглоом, тоо · I дундаа яваа хичээл: {k аль, i алхам, s алхмууд, b, m эхлэх үеийн алдаа} */
+   L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q хичээл ("0-1"): 1 хийсэн, 2 мэддэг гэж үзсэн болгосон, 0 болиулсан · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · B үгийн картаар цээжилсэн үг: 1, буцаасан бол 0 · D хичээллэсэн өдөр · T, N тоглоом, тоо · I дундаа яваа хичээл: {k аль, i алхам, s алхмууд, b, m эхлэх үеийн алдаа, r шалгалтын дүн [зүйл, зөв эсэх]} · E бүлгийн шалгалт (exam.js) */
 const C0 = { age: 1, lvl: 0, say: 1, call: 1 };
-const blank = () => ({ L: {}, K: {}, Q: {}, W: {}, V: {}, M: {}, B: {}, T: 0, N: 0, D: {}, I: null, C: { ...C0 } });
+const blank = () => ({ L: {}, K: {}, Q: {}, W: {}, V: {}, M: {}, B: {}, T: 0, N: 0, D: {}, I: null, E: {}, C: { ...C0 } });
 const GUEST = 'english-kid-1'; /* нэвтрээгүй үеийн ахиц; хэрэглэгч бүрийнх lessons-p-<id> */
 let P = blank(), KEY = GUEST;
-const fill = (s) => ({ ...blank(), ...s, C: { ...C0, ...(s && s.C) } });
+const fill = (s) => ({ ...blank(), ...s, C: { ...C0, ...(s && s.C) }, E: s ? s.E || oldExams(s.Q || {}) : {} });
 const put = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
 const save = () => { P.U = Date.now(); put(); window.onProgress?.(); };
 const mark = () => { P.D[today()] = 1; save(); };
@@ -97,10 +97,12 @@ try { window.speechSynthesis?.getVoices(); } catch {}
 
 /* ── Дэлгэц ── */
 let writer = null, back = null;
+/* mode: '' энгийн, 'exam' шалгалт, 'easy' хялбар давталт. score нь шалгалтын хариуг бүртгэнэ */
+let mode = '', score = () => {};
 const drop = () => { if (writer) { writer.stop(); writer = null; } };
-const show = (id) => { drop(); for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id; if (id !== 'land') $('film').pause(); if (id === 'home') home(); scrollTo(0, 0); };
+const show = (id) => { drop(); for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id; if (id !== 'land') $('film').pause(); if (id === 'home') { mode = ''; home(); } scrollTo(0, 0); };
 /* Дэлгэцийн гарчгаар зааврыг нь хэлнэ, нэг хичээлд нэг удаа */
-const GUIDE = { 'Шинэ үсэг': 'meet', 'Үсгээ олоорой': 'find', 'Хосыг нь олоорой': 'pair', 'Аль үсэг вэ?': 'hear', 'Шинэ үгс': 'intro', 'Үг уншъя': 'read', 'Сонсоод олоорой': 'listen', 'Дутуу үсэг': 'gap', 'Цээжээр бичье': 'spell', 'Хосыг нь холбоорой': 'match', 'Өгүүлбэр уншъя': 'grasp', 'Өгүүлбэр бичье': 'sentence', 'Андуурдаг үсэг': 'trap', 'Тоо бодох': 'math', 'Миний дэвтэр': 'book', 'Үгийн карт': 'card' };
+const GUIDE = { 'Шинэ үсэг': 'meet', 'Үсгээ олоорой': 'find', 'Хосыг нь олоорой': 'pair', 'Аль үсэг вэ?': 'hear', 'Шинэ үгс': 'intro', 'Үг уншъя': 'read', 'Сонсоод олоорой': 'listen', 'Дутуу үсэг': 'gap', 'Цээжээр бичье': 'spell', 'Хосыг нь холбоорой': 'match', 'Өгүүлбэр уншъя': 'grasp', 'Өгүүлбэр бичье': 'sentence', 'Андуурдаг үсэг': 'trap', 'Тоо бодох': 'math', 'Миний дэвтэр': 'book', 'Үгийн карт': 'card', 'Энэ ямар үг вэ?': 'read2' };
 const stage = (title, html, onBack) => { drop(); if ($('stage').hidden) show('stage'); $('title').textContent = title; $('body').innerHTML = html; back = onBack || (() => show('home')); scrollTo(0, 0); guideBtn(GUIDE[title] || null); if (GUIDE[title]) hint(GUIDE[title]); };
 const bar = (n, i) => { $('fbar').hidden = !n; if (n) { $('fbar').firstElementChild.style.width = `${i / n * 100}%`; $('fbar').setAttribute('aria-valuenow', i); $('fbar').setAttribute('aria-valuemax', n); } };
 $('back').onclick = () => { quiet(); bar(0); back(); };
@@ -112,7 +114,9 @@ const card = (h) => `<div class="card grid">${h}</div>`;
 
 /* ── Хичээлийн алхмууд ── алхам бүр (next) хүлээж авна */
 const before = (u) => UNITS.slice(0, u).map((x) => x.l).join('');
-const options = (right, pool, n) => shuffle([right, ...shuffle([...new Set(pool)].filter((x) => x !== right)).slice(0, n - 1)]);
+/* Хялбар давталтад сонголт хоёроос ихгүй */
+const few = (n) => (mode === 'easy' ? Math.min(n, 2) : n);
+const options = (right, pool, n) => shuffle([right, ...shuffle([...new Set(pool)].filter((x) => x !== right)).slice(0, few(n) - 1)]);
 
 /* Үсэгтэй танилцах */
 const meet = (c) => (next) => {
@@ -127,20 +131,23 @@ const meet = (c) => (next) => {
 /* Бичих: хараад → сумны дагуу → цээжээр. Алдвал буцаж харуулна */
 const reps = () => [['guide', 'guide', 'memory'], ['guide', 'guide', 'memory'], ['guide', 'memory']][P.C.lvl];
 const write = (text, modes, title) => (next) => {
-  const one = text.length === 1, plan = [...modes]; let i = 0, wrong = 0, slips = 0;
-  stage(title || (one ? `${text === up(text) ? 'Том' : 'Жижиг'} ${text} бичье` : `«${text}» гэж бичье`), card(`<div class="dots" id="dots"></div><div class="cue" id="cue" hidden></div>
-   <canvas id="pad" aria-label="${text} бичих талбар"></canvas><p class="say" id="ws" role="status"></p>
-   <div class="row"><button class="soft" id="demo">Үзүүлээч</button><button class="soft" id="clr">Арилгах</button><button class="soft" id="skip">Алгасах</button></div>`), back);
+  /* Шалгалтад үсгийг хэзээ ч харуулахгүй */
+  const one = text.length === 1, plan = [...modes], test = mode === 'exam', item = one ? up(text) : text; let i = 0, wrong = 0, slips = 0;
+  stage(test ? 'Санаж бичье' : title || (one ? `${text === up(text) ? 'Том' : 'Жижиг'} ${text} бичье` : `«${text}» гэж бичье`), card(`<div class="dots" id="dots"></div><div class="cue" id="cue" hidden></div>
+   <canvas id="pad" aria-label="${test ? '' : `${text} `}бичих талбар"></canvas><p class="say" id="ws" role="status"></p>
+   <div class="row"><button class="soft" id="demo" ${test ? 'hidden' : ''}>Үзүүлээч</button><button class="soft" id="clr">Арилгах</button><button class="soft" id="skip">Алгасах</button></div>`), back);
   const NAME = { guide: 'Сумны дагуу', memory: 'Цээжээр' };
   const dots = () => { $('dots').innerHTML = plan.map((m, j) => `<span class="${j < i ? 'on' : j === i ? 'now' : ''}">${NAME[m]}</span>`).join(''); };
   /* Цээжээр бичих даалгавар: юу бичихийг харуулна, бичиж эхлэхэд далдална */
-  const about = one ? `<span>${text === up(text) ? 'Том' : 'Жижиг'} <b>«${L[up(text)][0]}»</b> үсэг</span>` : `${pic(text, 56)}<span>${WORDS[text][1]}</span>`;
-  const cue = (open) => { const e = $('cue'); e.hidden = plan[i] !== 'memory'; if (e.hidden) return; const old = !open && e.querySelector('.what'), wide = old ? old.getBoundingClientRect().width : 0; e.innerHTML = `<b class="what">${open ? text : '?'}</b>${about}<button class="soft" id="hear">Сонсох</button>`; if (wide) e.querySelector('.what').style.minWidth = `${wide}px`; $('hear').onclick = () => speak(text); };
-  const go = (demo) => { dots(); cue(true); guideBtn(plan[i]); W.set(text, plan[i], demo); if (plan[i] === 'memory') { hint('memory'); speak(text); } else if (demo) hint('demo', 'guide'); };
+  const about = one ? `<span>${text === up(text) ? 'Том' : 'Жижиг'} <b>«${L[up(text)][0]}»</b> үсэг${test ? `, авиа нь <b>«${L[up(text)][1].split(',')[0]}»</b>` : ''}</span>` : `${pic(text, 56)}<span>${WORDS[text][1]}</span>`;
+  const cue = (open) => { const e = $('cue'); e.hidden = plan[i] !== 'memory'; if (e.hidden) return; const old = !open && e.querySelector('.what'), wide = old ? old.getBoundingClientRect().width : 0; e.innerHTML = `<b class="what">${open && !test ? text : '?'}</b>${about}<button class="soft" id="hear">Сонсох</button>`; if (wide) e.querySelector('.what').style.minWidth = `${wide}px`; $('hear').onclick = () => speak(text); };
+  const go = (demo) => { dots(); cue(true); guideBtn(test ? null : plan[i]); W.set(text, plan[i], demo); if (test) { say('ws')(wrong ? 'Дахиад нэг оролдоорой' : 'Цээжээрээ бичээрэй'); speak(text); } else if (plan[i] === 'memory') { hint('memory'); speak(text); } else if (demo) hint('demo', 'guide'); };
   const W = writer = Writer($('pad'), (t, c) => { say('ws')(t, c); if (c === 'bad') { if (/^Зураасаас/.test(t)) hint('cont'); else if (/^Ногоон/.test(t)) hint('start'); } }, (ok, why) => {
-    const mode = plan[i]; slips += W.errors();
-    if (one && mode === 'memory') know(text, ok);
-    if (ok) { i++; if (i >= plan.length) { if (one) { P.L[text] = 1; save(); } drop(); praise(); return next(); } return go(false); }
+    slips += W.errors();
+    if (one && plan[i] === 'memory') know(text, ok);
+    if (ok) { i++; if (i >= plan.length) { score(item, true); if (one) { P.L[text] = 1; save(); } drop(); praise(); return next(); } return go(false); }
+    /* шалгалтад хоёр оролдоно: таних нь андуурч болно */
+    if (test) { save(); if (++wrong === 1) { tell('oops', 'NAME'); return go(false); } score(item, false); drop(); return next(); }
     wrong++; save(); tell('oops', 'NAME', why === 'order' ? 'order' : 'again');
     /* цээжээр болоогүй: эхлээд дагаж бичээд, нэг удаа дахин оролдоно */
     if (wrong === 1) plan.splice(i, 0, 'guide'); else plan.splice(i, 1, 'guide');
@@ -148,7 +155,7 @@ const write = (text, modes, title) => (next) => {
   });
   $('demo').onclick = () => { cue(true); W.demo(); }; $('clr').onclick = () => { cue(true); W.clear(); };
   $('pad').addEventListener('pointerdown', () => { if (plan[i] === 'memory' && $('cue').querySelector('.what').textContent !== '?') cue(false); });
-  $('skip').onclick = () => { if (one) { know(text, false); save(); } drop(); next(); };
+  $('skip').onclick = () => { if (one) know(text, false); score(item, false); save(); drop(); next(); };
   document.fonts.load('100px Andika').catch(() => {}).then(() => { if (writer === W) go(plan[0] !== 'memory'); });
 };
 
@@ -172,16 +179,16 @@ const ask = (title, head, right, opts, o) => (next) => {
   const bs = [...$('body').querySelectorAll('.opts button')]; if (o.start) o.start();
   bs.forEach((b, i) => (b.onclick = () => {
     const ok = opts[i] === right; bs.forEach((x, j) => { x.disabled = true; if (opts[j] === right) x.classList.add('yes'); else if (j === i) x.classList.add('no'); });
-    say('s')((ok ? 'Зөв! ' : 'Арай биш. ') + (o.why || ''), ok ? 'good' : 'bad'); if (ok) praise(); else tell('wrong'); if (o.end) o.end(ok); $('n').hidden = false; $('n').focus({ preventScroll: true });
+    say('s')((ok ? 'Зөв! ' : 'Арай биш. ') + (o.why || ''), ok ? 'good' : 'bad'); if (ok) praise(); else tell('wrong'); if (o.x) score(o.x, ok); if (o.end) o.end(ok); $('n').hidden = false; $('n').focus({ preventScroll: true });
   }));
   $('n').onclick = next;
 };
 /* Том, жижиг хос */
 const pair = (c, u) => { const big = Math.random() < .5, r = big ? low(c) : c, pool = [...(ALIKE[low(c)] || ''), ...low(before(u) + UNITS[u].l)].map((x) => (big ? x : up(x)));
-  return ask('Хосыг нь олоорой', `<p class="c">Энэ үсгийн ${big ? 'жижиг' : 'том'} нь аль вэ?</p><div class="huge c">${big ? c : low(c)}</div>`, r, options(r, pool, 4), { end: (ok) => { know(c, ok); save(); } }); };
+  return ask('Хосыг нь олоорой', `<p class="c">Энэ үсгийн ${big ? 'жижиг' : 'том'} нь аль вэ?</p><div class="huge c">${big ? c : low(c)}</div>`, r, options(r, pool, 4), { x: c, end: (ok) => { know(c, ok); save(); } }); };
 /* Сонсоод эсвэл нэрээр нь таних */
 const hear = (c, u) => { const pool = [...(before(u) + UNITS[u].l), ...up(ALIKE[low(c)] || '')], mix = (x) => `${x}${low(x)}`;
-  return ask('Аль үсэг вэ?', `<p class="c">Нэр нь <b>«${L[c][0]}»</b>, авиа нь <b>«${L[c][1].split(',')[0]}»</b></p><button class="soft" id="h">Сонсох</button>`, c, options(c, pool, 4), { draw: mix, start: () => { $('h').onclick = () => speak(c); speak(c); }, end: (ok) => { know(c, ok); save(); } }); };
+  return ask('Аль үсэг вэ?', `<p class="c">Нэр нь <b>«${L[c][0]}»</b>, авиа нь <b>«${L[c][1].split(',')[0]}»</b></p><button class="soft" id="h">Сонсох</button>`, c, options(c, pool, 4), { x: c, draw: mix, start: () => { $('h').onclick = () => speak(c); speak(c); }, end: (ok) => { know(c, ok); save(); } }); };
 /* Авиагаар нь нийлүүлж унших, дараа нь зургийг нь сонгох */
 const read = (w, u) => (next) => {
   const parts = WORDS[w][2].split(' ').map((x) => x.split(':')), pool = UNITS.slice(0, u + 1).flatMap((x) => x.w).concat(['sun', 'pig', 'ball', 'fox', 'bus']);
@@ -201,7 +208,7 @@ const read = (w, u) => (next) => {
 };
 /* Үсгээр эвлүүлж цээжээр бичих. end(ok) — шууд зөв эсэх */
 const spell = (w, end) => (next) => {
-  const extra = shuffle([...'abdeghiklmnoprstu'].filter((c) => !w.includes(c))).slice(0, [0, 2, 4, 4][P.C.age]), tiles = shuffle([...w, ...extra]), f = Array(w.length).fill(-1);
+  const extra = shuffle([...'abdeghiklmnoprstu'].filter((c) => !w.includes(c))).slice(0, mode === 'easy' ? 0 : [0, 2, 4, 4][P.C.age]), tiles = shuffle([...w, ...extra]), f = Array(w.length).fill(-1);
   let mark = false, ok = false, erred = false;
   stage('Цээжээр бичье', card(`<div class="c">${pic(w, 130)}</div><p class="c word">${WORDS[w][1]}</p><div class="slots" id="slots"></div><p class="say" id="s" role="status">Үсгүүдийг дарааллаар нь дараарай</p><div class="tiles" id="tiles"></div><div class="row"><button class="soft" id="h">Сонсох</button><button class="go" id="n" hidden>Дараах</button></div>`), back);
   const paint = () => {
@@ -212,8 +219,8 @@ const spell = (w, end) => (next) => {
   };
   const judge = () => {
     mark = true;
-    if (f.every((t, i) => tiles[t] === w[i])) { ok = true; say('s')(erred ? 'Одоо зөв боллоо!' : 'Зөв! Сайн байна!', 'good'); if (!erred) { P.W[w] = 1; if (P.M[w]) P.M[w]--; } word(w, !erred); save(); speak(w); $('n').hidden = false; if (end) end(!erred); }
-    else { if (!erred) { erred = true; P.M[w] = (P.M[w] || 0) + 1; save(); } say('s')('Улаан үсэг дээр дарж буцаагаад, дахин сонгоорой', 'bad'); }
+    if (f.every((t, i) => tiles[t] === w[i])) { ok = true; say('s')(erred ? 'Одоо зөв боллоо!' : 'Зөв! Сайн байна!', 'good'); if (!erred) { P.W[w] = 1; if (P.M[w]) P.M[w]--; } score(w, !erred); word(w, !erred); save(); speak(w); $('n').hidden = false; if (end) end(!erred); }
+    else { if (!erred) { erred = true; score(w, false); P.M[w] = (P.M[w] || 0) + 1; save(); } say('s')('Улаан үсэг дээр дарж буцаагаад, дахин сонгоорой', 'bad'); }
   };
   $('h').onclick = () => speak(w); $('n').onclick = next; paint();
 };
@@ -224,11 +231,14 @@ const intro = (ws) => (next) => {
   [...$('body').querySelectorAll('.study button')].forEach((b, i) => (b.onclick = () => { speak(ws[i]); b.className = 'yes'; seen.add(i); if (seen.size === ws.length) $('n').hidden = false; }));
   $('n').onclick = next;
 };
-const others = (w, pool, n) => shuffle([w, ...shuffle([...new Set([...pool, 'sun', 'pig', 'ball', 'fox', 'bus'])].filter((x) => x !== w)).slice(0, n - 1)]);
+const others = (w, pool, n) => shuffle([w, ...shuffle([...new Set([...pool, 'sun', 'pig', 'ball', 'fox', 'bus'])].filter((x) => x !== w)).slice(0, few(n) - 1)]);
 const drill = (w) => (ok) => { word(w, ok); if (!ok) P.M[w] = (P.M[w] || 0) + 1; save(); speak(w); };
 const told = (w) => `${w} [${WORDS[w][0]}] гэдэг нь «${WORDS[w][1]}».`;
 /* Сонсоод зургийг нь олох (бичгээр нь зөвхөн дуудлага) */
 const listen = (w, pool) => ask('Сонсоод олоорой', `<p class="c">Аль зураг вэ?</p><div class="huge c" style="font-size:44px">[${WORDS[w][0]}]</div><button class="soft" id="h">Дахин сонсох</button>`, w, others(w, pool, 3), { wide: true, draw: (x) => pic(x, 84), why: told(w), start: () => { $('h').onclick = () => speak(w); speak(w); }, end: drill(w) });
+/* Бичсэн үгийг уншаад зургийг нь олох: хариулахаас өмнө дуу, дуудлагагүй */
+const pick = (w) => { const pool = UNITS.slice(0, UNITS.findIndex((x) => x.w.includes(w)) + 1).flatMap((x) => x.w);
+  return ask('Энэ ямар үг вэ?', `<div class="huge c">${w}</div>`, w, others(w, pool, 3), { x: w, wide: true, draw: (x) => pic(x, 84), why: told(w), end: drill(w) }); };
 /* Дутуу үсгийг олох */
 const gap = (w) => {
   const i = Math.floor(Math.random() * w.length), c = w[i], near = [...(ALIKE[c] || ''), ...'aeioumst'].filter((x) => x !== c && !WORDS[w.slice(0, i) + x + w.slice(i + 1)]);
@@ -248,7 +258,7 @@ const match = (ws) => (next) => {
   $('n').onclick = next;
 };
 /* Өгүүлбэрийг уншиж ойлгох */
-const grasp = ([en, mn, w, no]) => ask('Өгүүлбэр уншъя', `<p class="c">Өгүүлбэрийг уншаад, тохирох зургийг нь олоорой.</p><p class="c word"><b>${en}</b></p><button class="soft" id="h">Сонсох</button>`, w, shuffle([w, ...no.split(' ')]), { wide: true, draw: (x) => pic(x, 84), why: `«${mn}»`, start: () => { $('h').onclick = () => speak(en); }, end: () => speak(en) });
+const grasp = ([en, mn, w, no]) => ask('Өгүүлбэр уншъя', `<p class="c">Өгүүлбэрийг уншаад, тохирох зургийг нь олоорой.</p><p class="c word"><b>${en}</b></p><button class="soft" id="h">Сонсох</button>`, w, shuffle([w, ...no.split(' ')]), { x: w, wide: true, draw: (x) => pic(x, 84), why: `«${mn}»`, start: () => { $('h').onclick = () => speak(en); }, end: () => speak(en) });
 /* Өгүүлбэр эвлүүлэх */
 const sentence = ([en, mn]) => (next) => {
   const ws = en.split(' '), t = shuffle(ws.map((x, i) => i)); let got = [];
@@ -270,13 +280,24 @@ const trap = ([w, c, yes, no, mn], end) => { const k = w.indexOf(c); return ask(
 /* Давтах үсэг: алдсан, удаан хараагүйгээс нь эхэлнэ */
 const due = (pool, n) => [...pool].map((c) => { const k = P.K[low(c)] || { g: 0, b: 1, t: 0 }; return [c, (k.b + 1) / (k.g + 1) + (Date.now() - k.t) / 864e5 * .25 + Math.random() * .1]; }).sort((a, b) => b[1] - a[1]).slice(0, n).map((x) => x[0]);
 /* Алхмыг [нэр, ...утга] хэлбэрээр хадгална: завсарлаад яг тэр газраасаа үргэлжилнэ */
-const STEP = { meet, write, find, pair, hear, read, spell, gap, listen, intro, match, trap, grasp, sentence };
+const STEP = { meet, write, find, pair, hear, read, spell, gap, listen, intro, match, trap, grasp, sentence, pick };
 const D = Object.fromEntries(Object.keys(STEP).map((n) => [n, (...a) => [n, ...a]]));
 const recall = (c) => D.write(Math.random() < .65 ? low(c) : c, ['memory'], 'Санаж бичье');
 /* Сурчихсан үсгийг дахин эхнээс нь заахгүй, цээжээр шалгана */
 const learn = (c, u) => P.L[c] && P.L[low(c)] ? [D.write(c, ['memory'], 'Санаж бичье'), D.write(low(c), ['memory'], 'Санаж бичье'), D.find(c, u)] : [D.meet(c), D.write(c, reps()), D.write(low(c), reps()), D.find(c, u)];
 const build = (u, p) => {
   const X = [...UNITS[u].l], old = before(u), W = UNITS[u].w, S = UNITS[u].s, oldW = UNITS.slice(0, u).flatMap((x) => x.w), all = [...oldW, ...W];
+  if (p === 3) {
+    const letters = X.flatMap((c, i) => [D.write(Math.random() < .5 ? c : low(c), ['memory']), i % 2 ? D.pair(c, u) : D.hear(c, u)]);
+    const words = W.length <= 2 ? W.flatMap((w) => [D.pick(w), D.spell(w)]) : shuffle(W).slice(0, 4).map((w, i) => (i % 2 ? D.pick(w) : D.spell(w)));
+    return [...shuffle(letters), ...shuffle([...words, ...shuffle(S).slice(0, 1).map((x) => D.grasp(x))])];
+  }
+  /* Хялбар давталт: шалгалтад алдсан үсэг, үгийг дахин үзнэ */
+  if (p === 4) {
+    const miss = P.E[u]?.w || [], lost = miss.filter((w) => WORDS[w]), two = ['guide', 'guide', 'memory'];
+    return [...X.flatMap((c) => (miss.includes(c) ? [D.meet(c), D.write(c, two), D.write(low(c), two), D.hear(c, u)] : [D.hear(c, u)])),
+      D.intro(W), ...(lost.length ? lost : shuffle(W).slice(0, 1)).map((w) => D.read(w, u)), ...shuffle(lost).slice(0, 4).map((w) => D.spell(w))];
+  }
   /* Эхлэл: үсэг санаж бичих, хугацаа нь болсон үг. Үг бүрийг өөр төрлийн дасгалаар давтана */
   const again = shuffle([...new Set([...oldW.filter((w) => P.M[w] > 0), ...dueWords(4)])]).slice(0, 2), warm = again.map((w, i) => (i % 2 ? D.gap(w) : D.listen(w, all)));
   if (p === 0) return [...due(old, 2).map(recall), ...warm, ...X.slice(0, 2).flatMap((c) => learn(c, u)), ...shuffle(X.slice(0, 2)).map((c) => D.pair(c, u)), ...due(old, 1).map((c) => D.hear(c, u)), ...(oldW.length > 2 ? [D.match(shuffle(oldW).slice(0, 4))] : [])];
@@ -285,31 +306,60 @@ const build = (u, p) => {
   return [...due(old + X.join(''), 2).map(recall), ...warm, D.write(X2[0], ['guide', 'memory']), ...X2.slice(1, 2).map((w) => D.write(w, ['guide', 'memory'])), ...shuffle(W).map((w) => D.spell(w)), ...shuffle(W).slice(0, 2).map((w) => D.gap(w)), ...traps.map((t) => D.trap(t)),
     ...(all.length > 2 ? [D.match([...W, ...shuffle(oldW)].slice(0, 4))] : []), ...S.map((x) => D.grasp(x)), ...shuffle(S).slice(0, 1).map((x) => D.sentence(x))];
 };
-const nextLesson = () => { for (let u = 0; u < UNITS.length; u++) for (let p = 0; p < 3; p++) if (!P.Q[`${u}-${p}`]) return [u, p]; return null; };
+const nextLesson = () => nextStep(P, UNITS.length);
 const number = (u, p) => u * 3 + p + 1;
-const resumable = (k) => P.I && P.I.k === k && P.I.i > 0 && P.I.i < P.I.s?.length && P.I.s.every((x) => STEP[x[0]]);
+const title = (u, p) => (p < 3 ? `Хичээл ${number(u, p)}` : `${u + 1}-р бүлгийн ${p === 3 ? 'шалгалт' : 'давталт'}`);
+const onward = (n) => (n[1] === 3 ? 'Бүлгийн шалгалт өгөх' : n[1] === 4 ? 'Хялбар давталт эхлэх' : 'Дараагийн хичээл');
+const resumable = (k) => P.I && P.I.k === k && (P.I.i > 0 || P.I.r?.length > 0) && P.I.i < P.I.s?.length && P.I.s.every((x) => STEP[x[0]]);
 const runLesson = (u, p) => {
-  const k = `${u}-${p}`;
-  if (!resumable(k)) { P.I = { k, i: 0, s: build(u, p), b: Object.fromEntries(Object.keys(P.K).map((c) => [c, P.K[c].b])), m: { ...P.M } }; save(); }
-  const { s: steps, b: B0, m: M0 } = P.I; let i = P.I.i; said = new Set();
+  const k = `${u}-${p}`, fresh = !resumable(k);
+  mode = p === 3 ? 'exam' : p === 4 ? 'easy' : '';
+  if (fresh) { P.I = { k, i: 0, s: build(u, p), b: Object.fromEntries(Object.keys(P.K).map((c) => [c, P.K[c].b])), m: { ...P.M } }; save(); }
+  const { s: steps, b: B0, m: M0 } = P.I, res = P.I.r || []; let i = P.I.i; said = new Set();
+  /* Алхам бүрийн эхний хариу л тоологдоно: дахин хийхэд өөрчлөгдөхгүй */
+  score = (x, ok) => { if (mode !== 'exam' || res[i]) return; res[i] = [x, ok]; if (P.I?.k === k) P.I.r = res; save(); };
   back = () => show('home');
+  if (p === 3 && fresh) { quiet(); tell('exam'); }
   const go = () => { bar(steps.length, i); if (i >= steps.length) return end(); const keep = back; const [n, ...a] = steps[i]; STEP[n](...a)(() => { i++; if (P.I?.k === k) P.I.i = i; if (i * 2 >= steps.length) P.D[today()] = 1; save(); go(); }); back = keep; };
   const end = () => {
-    bar(0); P.Q[k] ||= 1; P.D[today()] = 1; P.I = null; save();
+    bar(0); P.D[today()] = 1; P.I = null;
+    if (p === 3) return marked(u, res, steps.length);
+    if (p === 4) return reviewed(u);
+    P.Q[k] ||= 1; save();
     const weak = Object.keys(P.K).filter((c) => P.K[c].b > (B0[c] || 0)).map((c) => `${up(c)}${c}`), bad = Object.keys(P.M).filter((w) => P.M[w] > (M0[w] || 0)), n = nextLesson();
     stage('Хичээл дууслаа', card(`<div class="c">${pic('lion', 130)}</div><h2 class="c">Хичээл ${number(u, p)} дууслаа!</h2>${stars()}
       ${weak.length || bad.length ? `<p class="c">Дараа дахин давтах: <b>${[...weak, ...bad].join(', ')}</b></p>` : '<p class="c">Бүгдийг нь зөв хийлээ. Маш сайн!</p>'}
-      <button class="go" id="a">Нүүр хуудас</button>${n ? '<button class="soft" id="b">Дараагийн хичээл</button>' : ''}<p class="c">Өнөөдөр энд зогсоод, маргааш үргэлжлүүлбэл илүү сайн тогтоно.</p>`));
+      <button class="go" id="a">Нүүр хуудас</button>${n ? `<button class="soft" id="b">${onward(n)}</button>` : ''}<p class="c">Өнөөдөр энд зогсоод, маргааш үргэлжлүүлбэл илүү сайн тогтоно.</p>`));
     quiet(); tell(`done-${number(u, p)}`, 'NAME');
     $('a').onclick = () => show('home'); if (n) $('b').onclick = () => runLesson(...n);
   };
   go();
+};
+/* Шалгалтын дүн. Давсан бүлгийг дахин өгөөд унавал давсан хэвээр */
+const marked = (u, res, total) => {
+  const done = res.filter(Boolean), right = done.filter((x) => x[1]).length, miss = [...new Set(done.filter((x) => !x[1]).map((x) => x[0]))];
+  const ok = right >= need(total), was = passed(P, u), last = u === UNITS.length - 1;
+  if (ok) P.E[u] = { s: 1, t: Date.now(), w: [] }; else if (!was) P.E[u] = { s: -1, t: Date.now(), w: miss };
+  save(); mode = '';
+  const n = nextLesson(), home = '<button class="soft" id="a">Нүүр хуудас</button>', sum = `Зөв: ${right} / ${total}`;
+  stage('Шалгалт', card(ok ? `<div class="c">${pic('lion', 130)}</div><h2 class="c">Шалгалтаа давлаа!</h2><p class="c">${sum}</p>${stars()}<p class="c">${last ? 'Бүх бүлгээ дуусгалаа!' : `${u + 2}-р бүлэг нээлттэй боллоо.`}</p><button class="go" id="a">Нүүр хуудас</button>${n ? '<button class="soft" id="b">Дараагийн хичээл</button>' : ''}`
+    : `<div class="c">${pic('owl', 110)}</div><h2 class="c">${sum}</h2><p class="c">Давтах зүйл: <b>${miss.map((x) => (L[x] ? x + low(x) : x)).join(', ')}</b></p>${was ? '' : '<p class="c">Хамт жаахан давтаад дахин оролдъё.</p><button class="go" id="b">Хялбар давталт эхлэх</button>'}${home}`));
+  quiet(); if (ok) { if (last) tell('alldone'); else tell('pass', 'NAME'); } else if (!was) tell('fail', 'NAME');
+  $('a').onclick = () => show('home'); if ($('b')) $('b').onclick = () => runLesson(...(ok ? n : [u, 4]));
+};
+const reviewed = (u) => {
+  if (!passed(P, u)) P.E[u] = { s: 0, t: Date.now(), w: [] };
+  save(); mode = '';
+  stage('Давталт дууслаа', card(`<div class="c">${pic('lion', 130)}</div><h2 class="c">Давталт дууслаа!</h2>${stars()}<button class="go" id="b">Шалгалтаа өгөх</button><button class="soft" id="a">Нүүр хуудас</button>`));
+  quiet(); tell('redo', 'NAME');
+  $('a').onclick = () => show('home'); $('b').onclick = () => runLesson(u, 3);
 };
 
 /* ── Нүүр ── */
 const star = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.6 5.7 21.500l1.700-7.200L2 9.600 9 9z" fill="${on ? '#f2a900' : '#fff'}" stroke="#1d2b53" stroke-width="1.500" stroke-linejoin="round"/></svg>`;
 /* Од: хичээллэсэн өдөр бүрд нэг, үзсэн болгосон хичээл бүрд нэг. Эгнээ 8, илүү бол нийтийг нь бичнэ */
 const stars = () => { const n = Object.keys(P.D).length + Object.values(P.Q).filter((v) => v === 2).length, k = n ? (n - 1) % 8 + 1 : 0; return `<div class="stars" role="img" aria-label="Нийт ${n} од">${Array.from({ length: 8 }, (_, i) => star(i < k)).join('')}</div>${n > 8 ? `<p class="c">Нийт <b>${n}</b> од</p>` : ''}`; };
+const LOCK = '<svg class="lk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.500" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
 /* Удаан дарах (0.6 сек): хичээлийг үзсэн болгох, эсвэл болиулах. Q-д 0 гэж үлдээдэг нь өөр төхөөрөмжөөс буцаж орохоос сэргийлнэ */
 const hold = (b, tap, long) => {
   let t = 0, held = false, x = 0, y = 0; const stop = () => { clearTimeout(t); b.classList.remove('hold'); };
@@ -320,21 +370,25 @@ const hold = (b, tap, long) => {
   b.onclick = () => { if (held) { held = false; return; } tap(); };
 };
 const seen = (u, ps, redraw) => {
-  const was = JSON.stringify([P.Q, P.V, P.I]), on = !ps.every((p) => P.Q[`${u}-${p}`]);
+  const whole = ps.length > 1, was = JSON.stringify([P.Q, P.V, P.I, P.E]), on = !(ps.every((p) => P.Q[`${u}-${p}`]) && (!whole || passed(P, u)));
   for (const p of ps) { const k = `${u}-${p}`; P.Q[k] = on ? P.Q[k] || 2 : 0; if (on && P.I?.k === k) P.I = null; }
   if (on && ps.includes(2)) for (const w of UNITS[u].w) P.V[w] ||= { s: 0, t: Date.now() }; /* үгийг нь маргаашаас давтуулна */
+  /* Бүлгийг бүхэлд нь тэмдэглэвэл шалгалтыг алгасна */
+  if (whole) { P.E[u] = { s: on ? 1 : 0, t: Date.now(), w: [] }; if (P.I?.k === `${u}-3` || P.I?.k === `${u}-4`) P.I = null; }
   save(); redraw();
-  const what = ps.length > 1 ? `${u + 1}-р нэгж` : `Хичээл ${number(u, ps[0])}`, e = $('stage').hidden ? $('pnote') : $('unote');
+  const what = whole ? `${u + 1}-р бүлэг` : `Хичээл ${number(u, ps[0])}`, e = $('stage').hidden ? $('pnote') : $('unote');
   e.innerHTML = `<span><b>${what}</b> ${on ? 'үзсэн боллоо.' : 'үзээгүй боллоо.'}</span><button>Буцаах</button>`; e.hidden = false;
-  e.querySelector('button').onclick = () => { [P.Q, P.V, P.I] = JSON.parse(was); for (const p of ps) P.Q[`${u}-${p}`] ??= 0; save(); redraw(); };
+  e.querySelector('button').onclick = () => { [P.Q, P.V, P.I, P.E] = JSON.parse(was); for (const p of ps) P.Q[`${u}-${p}`] ??= 0; if (whole) P.E[u] = { s: 0, w: [], ...P.E[u], t: Date.now() }; save(); redraw(); };
 };
 function home() {
   $('pnote').hidden = true;
   bar(0); const n = nextLesson(), half = n && resumable(n.join('-')), done = Object.values(P.Q).filter(Boolean).length;
-  $('day').innerHTML = `${stars()}${n ? `<button class="go" id="sd">Хичээл ${number(...n)}${half ? ' үргэлжлүүлэх' : ''}</button>${half ? `<p>${P.I.s.length} алхмаас ${P.I.i}-г хийсэн байна.</p>` : ''}<p><b>${PARTS[n[1]]}:</b> ${n[1] === 2 && UNITS[n[0]].w.length ? UNITS[n[0]].w.join(', ') : [...UNITS[n[0]].l].slice(0, n[1] ? 3 : 2).map((c) => c + low(c)).join(' ')}. 10–15 минут.</p>` : '<p><b>27 хичээлээ бүгдийг нь дуусгалаа!</b> Доороос хүссэнээ давтаарай.</p>'}${P.D[today()] ? '<p>Өнөөдөр хичээллэчихсэн байна. Сайн байна!</p>' : ''}`;
+  $('day').innerHTML = `${stars()}${n ? `<button class="go" id="sd">${title(...n)}${half ? ' үргэлжлүүлэх' : ''}</button>${half ? `<p>${P.I.s.length} алхмаас ${P.I.i}-г хийсэн байна.</p>` : ''}<p>${n[1] === 3 ? 'Энэ бүлгийн үсэг, үгээ өөрөө хийж шалгана. 10 орчим асуулт.' : n[1] === 4 ? 'Алдсан үсэг, үгээ хялбараар давтаад, шалгалтаа дахин өгнө.' : `<b>${PARTS[n[1]]}:</b> ${n[1] === 2 && UNITS[n[0]].w.length ? UNITS[n[0]].w.join(', ') : [...UNITS[n[0]].l].slice(0, n[1] ? 3 : 2).map((c) => c + low(c)).join(' ')}. 10–15 минут.`}</p>` : '<p><b>Бүх бүлгээ дуусгалаа!</b> Доороос хүссэнээ давтаарай.</p>'}${P.D[today()] ? '<p>Өнөөдөр хичээллэчихсэн байна. Сайн байна!</p>' : ''}`;
   if (n) $('sd').onclick = () => runLesson(...n);
-  $('path').innerHTML = UNITS.map((x, u) => { const d = [0, 1, 2].map((p) => !!P.Q[`${u}-${p}`]); return `<button class="${n && n[0] === u ? 'now' : ''}" aria-label="${u + 1}-р нэгж, ${[...x.l].join(' ')}, 3-аас ${d.filter(Boolean).length} хичээл хийсэн"><b>${[...x.l].join(' ')}</b><span>${d.map((v) => `<i class="${v ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('');
-  [...$('path').children].forEach((b, u) => hold(b, () => unit(u), () => seen(u, [0, 1, 2], home)));
+  $('path').innerHTML = UNITS.map((x, u) => { const d = [0, 1, 2].map((p) => !!P.Q[`${u}-${p}`]), lock = !openUnit(P, u), ok = passed(P, u); return `<button class="${lock ? 'lock' : n && n[0] === u ? 'now' : ''}" aria-label="${u + 1}-р бүлэг, ${[...x.l].join(' ')}, 3-аас ${d.filter(Boolean).length} хичээл хийсэн, шалгалт ${ok ? 'давсан' : 'давоогүй'}${lock ? ', түгжээтэй' : ''}">${lock ? LOCK : ''}<b>${[...x.l].join(' ')}</b><span>${d.map((v) => `<i class="${v ? 'on' : ''}"></i>`).join('')}<i class="ex ${ok ? 'on' : ''}"></i></span></button>`; }).join('');
+  /* Түгжээтэй бүлэг: эхний давоогүй бүлгийг хэлнэ. Удаан дарвал эцэг эх нээнэ */
+  const locked = () => { const e = $('pnote'); e.innerHTML = `<span>Эхлээд ${UNITS.findIndex((x, u) => !passed(P, u)) + 1}-р бүлгийн шалгалтаа давна.</span>`; e.hidden = false; };
+  [...$('path').children].forEach((b, u) => hold(b, () => (openUnit(P, u) ? unit(u) : locked()), () => seen(u, [0, 1, 2], home)));
   const l = Object.keys(L).filter((c) => P.L[c] && P.L[low(c)]).length, all = Object.keys(WORDS), w = all.filter((x) => P.W[x]).length;
   const row = (id, t, h, s, v) => `<button id="${id}"><b>${t}</b><span>${h}<small>${s}</small><span class="mini"><i style="width:${v * 100}%"></i></span></span></button>`;
   $('menu').innerHTML = row('m1', 'Aa', 'Үсэг бичих', `Сурсан: ${l} / 26`, l / 26) + row('m2', 'cat', 'Үг цээжлэх', `Цээжилсэн: ${w} / ${all.length}`, w / all.length) + row('m3', 'B?', 'Андуурдаг үсэг', P.T ? `Хамгийн өндөр оноо: ${P.T} / 8` : '«в» үү, «б» үү?', P.T / 8) + row('m4', '7+5', 'Тоо бодох', P.N ? `Түвшин: ${P.N} / ${MK.length}` : 'Насанд нь тохирсон бодлогууд', P.N / MK.length);
@@ -342,12 +396,14 @@ function home() {
   { const x = taught(), y = x.filter((v) => P.B[v]).length; $('m1').insertAdjacentHTML('beforebegin', row('m5', '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 012 2v12"/></svg>', 'Үгийн карт', x.length ? `Цээжлэх: ${x.length - y}, цээжилсэн: ${y}` : 'Эхний үгсээ үзсэний дараа нээгдэнэ', x.length ? y / x.length : 0)); $('m5').disabled = !x.length; $('m5').onclick = () => { said = new Set(); cards(0); }; }
   $('m1').onclick = letters; $('m2').onclick = sets; $('m3').onclick = traps; $('m4').onclick = () => math();
   const bad = Object.keys(P.M).filter((x) => P.M[x] > 0), weak = Object.keys(P.K).filter((c) => P.K[c].b > P.K[c].g).map(up);
-  $('report').textContent = `Дууссан хичээл: ${done} / 27. ` + (bad.length || weak.length ? `Одоогоор хэцүү байгаа: ${[...weak, ...bad].slice(0, 10).join(', ')}. Хичээл эдгээрийг өөрөө буцааж давтуулна.` : 'Одоогоор хүндрэлтэй үсэг, үг алга.');
+  $('report').textContent = `Дууссан хичээл: ${done} / 27. Давсан шалгалт: ${UNITS.filter((x, u) => passed(P, u)).length} / ${UNITS.length}. ` + (bad.length || weak.length ? `Одоогоор хэцүү байгаа: ${[...weak, ...bad].slice(0, 10).join(', ')}. Хичээл эдгээрийг өөрөө буцааж давтуулна.` : 'Одоогоор хүндрэлтэй үсэг, үг алга.');
 }
 function unit(u) {
-  const x = UNITS[u];
-  stage(`${u + 1}-р нэгж: ${[...x.l].join(' ')}`, `<div class="list">${PARTS.map((t, p) => `<button><b class="num ${P.Q[`${u}-${p}`] ? 'on' : ''}">${number(u, p)}</b><span>${t}<small>${p ? x.w.join(', ') : [...x.l].slice(0, 2).map((c) => c + low(c)).join(' ')}</small></span></button>`).join('')}</div><p class="undo" id="unote" role="status" hidden></p><button class="soft" id="all">${[0, 1, 2].every((p) => P.Q[`${u}-${p}`]) ? 'Энэ нэгжийг үзээгүй болгох' : 'Энэ нэгжийг үзсэн болгох'}</button><p class="c">Нэг хичээлийг үзсэн болгох бол дээр нь удаан дараарай.</p>`);
-  [...$('body').querySelectorAll('.list button')].forEach((b, p) => hold(b, () => runLesson(u, p), () => seen(u, [p], () => unit(u))));
+  const x = UNITS[u], done = [0, 1, 2].every((p) => P.Q[`${u}-${p}`]), ok = passed(P, u), easy = !ok && P.E[u]?.s === -1;
+  const exam = ok ? 'Давсан' : easy ? 'Эхлээд хялбар давталтаа хийнэ' : done ? 'Бэлэн' : 'Эхлээд 3 хичээлээ дуусгана';
+  stage(`${u + 1}-р бүлэг: ${[...x.l].join(' ')}`, `<div class="list">${PARTS.map((t, p) => `<button><b class="num ${P.Q[`${u}-${p}`] ? 'on' : ''}">${number(u, p)}</b><span>${t}<small>${p ? x.w.join(', ') : [...x.l].slice(0, 2).map((c) => c + low(c)).join(' ')}</small></span></button>`).join('')}<button id="ex" ${ok || easy || done ? '' : 'disabled'}><b class="num ${ok ? 'on' : ''}">◆</b><span>Бүлгийн шалгалт<small>${exam}</small></span></button></div><p class="undo" id="unote" role="status" hidden></p><button class="soft" id="all">${done && ok ? 'Энэ бүлгийг үзээгүй болгох' : 'Энэ бүлгийг үзсэн болгох'}</button><p class="c">Нэг хичээлийг үзсэн болгох бол дээр нь удаан дараарай.</p>`);
+  [...$('body').querySelectorAll('.list button')].slice(0, 3).forEach((b, p) => hold(b, () => runLesson(u, p), () => seen(u, [p], () => unit(u))));
+  $('ex').onclick = () => runLesson(u, easy ? 4 : 3);
   $('all').onclick = () => seen(u, [0, 1, 2], () => unit(u));
 }
 
@@ -465,8 +521,8 @@ function letters() {
   $('body').querySelectorAll('.az button').forEach((b) => (b.onclick = () => { back = letters; const c = b.dataset.c; chain([meet(c), write(c, reps()), write(low(c), reps())], letters); }));
 }
 function sets() {
-  const all = [...UNITS.map((x, i) => [`${i + 1}-р нэгж`, x.w]).filter((x) => x[1].length > 1), ...EXTRA];
-  all.unshift(['1, 2-р нэгж', ['cat', 'dog']]);
+  const all = [...UNITS.map((x, i) => [`${i + 1}-р бүлэг`, x.w]).filter((x) => x[1].length > 1), ...EXTRA];
+  all.unshift(['1, 2-р бүлэг', ['cat', 'dog']]);
   stage('Үг цээжлэх', `<div class="list">${all.map(([t, w]) => `<button><span>${t}<small>Цээжилсэн: ${w.filter((x) => P.W[x]).length} / ${w.length}</small></span>${w.slice(0, 3).map((x) => pic(x, 44)).join('')}</button>`).join('')}</div>`);
   [...$('body').querySelectorAll('.list button')].forEach((b, i) => (b.onclick = () => study(...all[i])));
 }
@@ -515,7 +571,7 @@ $('reset').onclick = (e) => { if (!sure) { sure = 1; e.target.textContent = 'Ү�
 const theme = () => { document.documentElement.dataset.age = P.C.age; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); };
 /* Дууг ар талд урьдчилж ачаална */
 let warmed = false;
-const warm = async () => { if (warmed) return; warmed = true; if (nameKey(NAME)) await clip(nameKey(NAME)).catch(() => {}); for (const k of [...Object.values(GUIDE), 'read2', 'demo', 'guide', 'memory', 'start', 'cont', 'oops', 'again', 'order', 'wrong', 'good']) await clip(`voice/${k}`).catch(() => {}); for (const t of [...Object.keys(L), ...Object.keys(WORDS), 'yo-yo', ...UNITS.flatMap((x) => x.s.map((y) => y[0]))]) await clip(`audio/${slug(t)}`).catch(() => {}); };
+const warm = async () => { if (warmed) return; warmed = true; if (nameKey(NAME)) await clip(nameKey(NAME)).catch(() => {}); for (const k of [...Object.values(GUIDE), 'read2', 'demo', 'guide', 'memory', 'start', 'cont', 'oops', 'again', 'order', 'wrong', 'good', 'exam', 'pass', 'fail', 'redo']) await clip(`voice/${k}`).catch(() => {}); for (const t of [...Object.keys(L), ...Object.keys(WORDS), 'yo-yo', ...UNITS.flatMap((x) => x.s.map((y) => y[0]))]) await clip(`audio/${slug(t)}`).catch(() => {}); };
 /* Хэрэглэгчийн ахицыг нээнэ. key байхгүй бол зочин */
 const open = (key, name, age) => {
   KEY = key || GUEST; let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -523,7 +579,7 @@ const open = (key, name, age) => {
   /* Хуучин хувилбарт од нь хадгалагдаагүй өдрүүдийг дасгалын цагаас нь сэргээнэ */
   if (s && !('I' in s) && !Object.keys(P.D).length) { for (const x of [...Object.values(P.K), ...Object.values(P.V)]) if (x.t) P.D[today(x.t)] = 1; if (P.U && Object.keys(P.L).length) P.D[today(P.U)] = 1; }
   put(); $('hello').textContent = name ? `Сайн уу, ${name}!` : 'Миний хичээл'; theme(); NAME = name || ''; show('home');
-  const n = nextLesson(); quiet(); tell('hi', 'NAME', n ? (resumable(n.join('-')) ? 'resume' : `start-${number(...n)}`) : 'alldone');
+  const n = nextLesson(); quiet(); tell('hi', 'NAME', ...(!n ? ['alldone'] : resumable(n.join('-')) ? ['resume'] : n[1] < 3 ? [`start-${number(...n)}`] : []));
   if (nameKey(NAME) && warmed) clip(nameKey(NAME)).catch(() => {}); warm();
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
 };

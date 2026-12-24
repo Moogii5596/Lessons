@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { mergeProgress: m } = require('../merge.js');
+const { mergeProgress: m, oldExams } = require('../merge.js');
 const a = { L: { A: 1 }, W: { cat: 1 }, M: { dog: 2 }, D: { x: 1 }, T: 5, N: 2, C: { age: 1 }, U: 10 };
 const b = { L: { B: 1 }, W: { owl: 1 }, M: { dog: 0 }, D: { y: 1 }, T: 3, N: 4, C: { age: 2 }, U: 20 };
 test('хоёр талын ахиц алдагдахгүй, шинэ нь давамгайлна, дараалал хамаагүй', () => {
@@ -23,3 +23,24 @@ test('дундаа яваа хичээл: сүүлд өөрчилсөн талы
 });
 test('үзээгүй болгосон хичээл өөр талаас буцаж орохгүй', () => { assert.equal(m({ U: 2, Q: { '0-0': 0 } }, { U: 1, Q: { '0-0': 1 } }).Q['0-0'], 0); });
 test('цээжилсэн карт хоёр талаас нэгдэнэ, буцаасан нь буцаж орохгүй', () => { assert.deepEqual(m({ U: 2, B: { cat: 0, dog: 1 } }, { U: 1, B: { cat: 1, sun: 1 } }).B, { cat: 0, sun: 1, dog: 1 }); });
+
+const all = (u, v) => ({ [`${u}-0`]: v, [`${u}-1`]: v, [`${u}-2`]: v });
+test('хуучин ахиц: цааш явсан, эсвэл бүхэлд нь үзсэн болгосон бүлэг давсанд тооцогдоно', () => {
+  assert.deepEqual(oldExams({}), {});
+  assert.deepEqual(oldExams(all(0, 1)), {});
+  assert.deepEqual(oldExams({ ...all(0, 1), '2-0': 1 }), { 0: { s: 1, t: 1 }, 1: { s: 1, t: 1 } });
+  assert.deepEqual(oldExams({ ...all(0, 2), '1-0': 0 }), { 0: { s: 1, t: 1 } });
+});
+test('шалгалт: бүлэг бүрд сүүлийнх нь үлдэнэ, дараалал хамаагүй', () => {
+  const x = { U: 9, E: { 0: { s: -1, t: 5, w: ['A'] }, 1: { s: 1, t: 8, w: [] } } }, y = { U: 2, E: { 0: { s: 1, t: 7, w: [] }, 2: { s: 0, t: 3, w: [] } } };
+  assert.deepEqual(m(x, y).E, { 0: y.E[0], 1: x.E[1], 2: y.E[2] });
+  assert.deepEqual(m(x, y).E, m(y, x).E);
+  const p = { E: { 0: { s: -1, t: 4, w: ['A'] } } }, q = { E: { 0: { s: 1, t: 4, w: [] } } };
+  assert.deepEqual(m(p, q).E, m(q, p).E);
+});
+test('E-гүй хуучин тал: хуучин ахиц нь тооцогдох ч шинэ өөрчлөлтийг дарахгүй', () => {
+  const old = { U: 9, Q: { ...all(0, 1), '1-0': 1 } };
+  assert.deepEqual(m(old, { U: 1, E: {} }).E, { 0: { s: 1, t: 1 } });
+  assert.deepEqual(m({ U: 1, E: {} }, old).E, { 0: { s: 1, t: 1 } });
+  assert.equal(m(old, { U: 1, E: { 0: { s: 0, t: 50, w: [] } } }).E[0].s, 0);
+});

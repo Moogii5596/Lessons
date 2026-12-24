@@ -46,6 +46,8 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px}button:dis
 #path button{padding:10px 4px;border-radius:18px;display:grid;gap:6px;justify-items:center}#path b{font-size:24px;line-height:1.1}
 #path span{display:flex;gap:6px}#path i{width:16px;height:16px;border-radius:50%;background:#d5dcea}#path i.on{background:var(--ok)}
 #path .now{box-shadow:0 0 0 4px var(--blue)}
+#path i.ex{border-radius:2px;transform:rotate(45deg) scale(.9)}
+#path button{position:relative}#path .lock{background:#e6e9f2;color:#465273}#path .lock i:not(.on){background:#c3cbdc}#path .lk{position:absolute;top:-7px;right:-5px;width:24px;height:24px;padding:4px;border-radius:50%;background:#465273;color:#fff}#ex:disabled{opacity:.6}
 .menu{display:grid;gap:10px}.menu button,.list button{display:flex;gap:14px;align-items:center;text-align:left;padding:12px 16px;border-radius:22px}
 .menu b{flex:none;display:grid;place-items:center;width:60px;height:56px;border-radius:16px;background:var(--blue);color:#fff;font-size:22px}
 .menu button>span,.list button>span{flex:1;font-size:19px;line-height:1.25}.menu small,.list small{display:block}
@@ -97,7 +99,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
  #land{gap:64px}.hero{grid-template-columns:1.1fr 1fr;align-items:center;gap:32px}.film{grid-template-columns:minmax(0,400px) 1fr;align-items:center;gap:36px}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.twin{grid-template-columns:repeat(4,minmax(0,1fr))}#make .card{max-width:620px;width:100%;margin:auto}
  body{font-size:20px}main{max-width:900px;padding:24px}button{min-height:56px}
  .hill{height:clamp(150px,22vh,220px);margin:0;border-radius:28px}.hill img{max-width:100px}.hill img:first-of-type{--l:86%!important;--b:50%!important}.hill img:last-of-type{--l:73%!important}
- #path{grid-template-columns:repeat(9,minmax(0,1fr))}#path b{font-size:20px}#path i{width:12px;height:12px}#path span{gap:4px}
+ #path{grid-template-columns:repeat(9,minmax(0,1fr))}#path b{font-size:20px}#path i{width:11px;height:11px}#path span{gap:4px}#path .lk{width:20px;height:20px;padding:3px}
  .menu,.list{grid-template-columns:1fr 1fr}
  #pad{height:min(50vh,460px)}.dots span{font-size:16px}
  .find{grid-template-columns:repeat(5,minmax(0,1fr))}.find button{font-size:46px;min-height:92px}
@@ -153,7 +155,7 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <div class="grid"><h2>Хүүхдэдээ өөрөө заах гэж үзсэн үү?</h2><p>Нэг аав оролдоод үзжээ. 38 секундийн хошин яриа, монгол хадмалтай.</p><div class="acts"><button class="go" data-login>Google-ээр эхлэх</button></div></div>
 </div>
 <div>
-<h2>Нэгж бүр гурван хичээлтэй</h2>
+<h2>Бүлэг бүр гурван хичээлтэй</h2>
 <ol class="steps">
 <li><div class="ex"><span>A</span><span>a</span></div><h3>Үсгээ бичнэ</h3><p>Хэрхэн зурахыг хараад дагаж бичнэ. Дараа нь цээжээрээ бичнэ.</p></li>
 <li><div class="ex"><span>c</span><span>a</span><span>t</span><img src="img/cat.png" alt="муур"></div><h3>Үг уншина</h3><p>Үзсэн үсгээ авиагаар нь нийлүүлж уншаад, зургийг нь олно.</p></li>
@@ -223,7 +225,7 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <p data-msg role="status"></p>
 </div>
 <p id="report"></p>
-<p>Нэг нэгж 3 хичээлтэй: шинэ үсэг, үсгээр үг унших, үг ба өгүүлбэр бичих. Өдөрт нэг хичээл хангалттай.</p>
+<p>Нэг бүлэг 3 хичээл, төгсгөлдөө шалгалттай: шинэ үсэг, үсгээр үг унших, үг ба өгүүлбэр бичих. Шалгалтад 80% ба түүнээс дээш зөв бол дараагийн бүлэг нээгдэнэ, унавал хялбар давталт эхэлнэ. Бүлэг дээр удаан дарвал үзсэн гэж тэмдэглэж, шалгалтыг алгасна. Өдөрт нэг хичээл хангалттай.</p>
 <p>Англи, монгол хоолой: ElevenLabs-ийн хиймэл хоолой.</p>
 <p>Нэвтрээгүй бол ахиц зөвхөн энэ төхөөрөмж дээр хадгалагдана. <a href="privacy.html" style="color:var(--blue)">Нууцлал</a></p>
 <button id="reset" class="soft">Ахицыг арилгах</button>
@@ -243,9 +245,10 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <script src="pen.js"></script>
 <script src="notebook.js"></script>
 <script src="writer.js"></script>
+<script src="merge.js"></script>
+<script src="exam.js"></script>
 <script src="app.js"></script>
 <script src="config.js"></script>
-<script src="merge.js"></script>
 <script src="account.js"></script>
 <script src="pwa.js"></script>
 </body>
