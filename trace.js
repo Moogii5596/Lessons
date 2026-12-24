@@ -42,6 +42,12 @@ const Trace = (() => {
     };
     return t;
   };
+  /* Дараагийн огцом эргэлт хүртэлх хэсгийн төгсгөл (заавар зураас давхцахгүй) */
+  const turn = (pts, from) => {
+    const cos = (i) => { const a = pts[i - 3], b = pts[i], c = pts[i + 3], u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]]; return (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(...u) * Math.hypot(...v)) || 1); };
+    for (let i = Math.max(3, from + 4); i < pts.length - 3; i++) if (cos(i) < -.3) { while (i < pts.length - 4 && cos(i + 1) < cos(i)) i++; return i; }
+    return pts.length - 1;
+  };
   const box = (strokes) => {
     const a = strokes.flat(), xs = a.map((p) => p[0]), ys = a.map((p) => p[1]);
     const x = Math.min(...xs), y = Math.min(...ys);
@@ -59,6 +65,8 @@ const Trace = (() => {
     const stray = ink.filter((p) => !all.some((q) => dist(p, q) < f * .12 * ease)).length / ink.length;
     let j = 0, t = tracker(target[0], tol), ok = true, extra = 0;
     for (const s of us) {
+      /* гараа өргөөд зураасыг өөр газраас үргэлжлүүлбэл (дугуй, дараа нь босоо) зөвшөөрнө; дутууг cover шалгана */
+      if (j < target.length && t.i && !t.last) { const T = target[j], m = T.findIndex((q, i) => i >= t.i && dist(q, s[0]) < tol * .75); if (m > 0 && m < T.length - 4) t.i = m; }
       if (j >= target.length) { extra += f; break; } /* илүү зурлага */
       for (let n = 0; n < s.length; n++) {
         const p = s[n];
@@ -74,6 +82,6 @@ const Trace = (() => {
     if (shape) return 'order';
     return cover <= .86 && stray < .12 ? 'more' : 'shape';
   };
-  return { dist, even, length, tracker, judge, box };
+  return { dist, even, length, tracker, turn, judge, box };
 })();
 if (typeof module !== 'undefined') module.exports = Trace;

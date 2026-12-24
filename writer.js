@@ -54,8 +54,9 @@ const Writer = (() => {
       for (let i = 0; i < k; i++) line(S[i], flash || '#1f5fbf');
       if (k < S.length) {
         if (cur) line(cur, '#5b8fd8');
-        const from = tr && !tr.bad ? Math.min(tr.i, S[k].length - 1) : 0;
-        if (mode === 'guide') { cx.setLineDash([3, 9]); line(S[k].slice(from), '#1b7a43', 3); cx.setLineDash([]); arrow(S[k].slice(from)); }
+        const from = tr ? Math.min(tr.i, S[k].length - 1) : 0;
+        if (from && !cur) line(S[k].slice(0, from + 1), '#5b8fd8');
+        if (mode === 'guide') { cx.setLineDash([3, 9]); const part = S[k].slice(from, Trace.turn(S[k], from) + 1); line(part, '#1b7a43', 3); cx.setLineDash([]); arrow(part); }
         dot(S[k][from], k + 1);
       }
     };
@@ -87,14 +88,19 @@ const Writer = (() => {
       timer = setTimeout(() => { ink = []; busy = false; done(false); }, 1700);
     };
     const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    const tol = () => Math.max(20, f * (Lessons.get().C.age === 0 ? .135 : .115));
+    const tol = () => Math.max(24, f * (Lessons.get().C.age === 0 ? .17 : .15));
 
     canvas.onpointerdown = (e) => {
       e.preventDefault(); if (busy || cur || k >= S.length) return;
       try { canvas.setPointerCapture(e.pointerId); } catch {}
       clearTimeout(idle); cur = [at(e)];
       if (mode === 'memory') ink.push(cur);
-      else { if (tr && !tr.bad && tr.i && Trace.dist(cur[0], S[k][Math.min(tr.i, S[k].length - 1)]) < tol() * 1.6) tr.last = null; else tr = Trace.tracker(S[k], tol()); tr.feed(cur[0]); }
+      else {
+        if (!tr || !tr.i) tr = Trace.tracker(S[k], tol());
+        else if (Trace.dist(cur[0], S[k][Math.min(tr.i, S[k].length - 1)]) < tol() * 1.6) { tr.bad = ''; tr.off = 0; tr.last = null; }
+        else { cur = null; say(HINT.start, 'bad'); return; }
+        tr.feed(cur[0]);
+      }
       paint();
     };
     canvas.onpointermove = (e) => {
@@ -103,8 +109,9 @@ const Writer = (() => {
       paint();
     };
     const drop = (why) => {
-      cur = null; tr = null; errs++; say(HINT[why], 'bad'); paint();
-      if (errs % 3 === 0) { timer = setTimeout(() => demo(() => say('Одоо чи бичээрэй')), 700); busy = true; }
+      /* зурсан хэсэг хэвээр: ногоон цэгээс үргэлжлүүлнэ */
+      cur = null; if (!tr.i) tr = null; errs++; say(tr ? 'Зураасаас гарчихлаа. Ногоон цэгээс үргэлжлүүлээрэй' : HINT[why], 'bad'); paint();
+      if (errs % 3 === 0) { timer = setTimeout(() => { tr = null; demo(() => say('Одоо чи бичээрэй')); }, 700); busy = true; }
     };
     const next = () => { cur = null; tr = null; k++; if (k >= S.length) { win(); return; } say(S.length > 1 ? `Сайн! Одоо ${k + 1}-р зураас` : 'Сайн!', 'good'); paint(); };
     canvas.onpointerup = canvas.onpointercancel = () => {
@@ -122,7 +129,7 @@ const Writer = (() => {
     ro.observe(canvas);
     const reset = () => { stop(); k = 0; ink = []; cur = tr = null; flash = ''; if (layout()) paint(); };
     return {
-      set(t, m, show) { text = t; mode = m; errs = 0; reset(); const hint = { guide: 'Ногоон цэгээс эхэлж, сумны дагуу зураарай', faint: 'Одоо сумгүйгээр. Ногоон цэгээс эхлээрэй', memory: 'Цээжээрээ бичээрэй' }[m]; if (show) demo(() => say(hint)); else say(hint); },
+      set(t, m, show) { text = t; mode = m; errs = 0; reset(); const hint = { guide: 'Ногоон цэгээс эхэлж, сумны дагуу зураарай', faint: 'Одоо сумгүйгээр. Ногоон цэгээс эхлээрэй', memory: 'Дээрхийг хараад тогтоо. Бичиж эхлэхэд далдарна' }[m]; if (show) demo(() => say(hint)); else say(hint); },
       demo: () => { const keep = mode; demo(() => { mode = keep; reset(); say('Одоо чи бичээрэй'); }); },
       clear: () => { reset(); say('Дахиад эхэлье'); },
       errors: () => errs, stop() { stop(); ro.disconnect(); text = ''; },

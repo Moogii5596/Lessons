@@ -62,12 +62,15 @@ const meet = (c) => (next) => {
 const reps = () => [['guide', 'guide', 'faint', 'memory'], ['guide', 'faint', 'memory'], ['faint', 'memory']][P.C.lvl];
 const write = (text, modes, title) => (next) => {
   const one = text.length === 1, plan = [...modes]; let i = 0, wrong = 0, slips = 0;
-  stage(title || (one ? `${text === up(text) ? 'Том' : 'Жижиг'} ${text} бичье` : `«${text}» гэж бичье`), card(`<div class="dots" id="dots"></div>
+  stage(title || (one ? `${text === up(text) ? 'Том' : 'Жижиг'} ${text} бичье` : `«${text}» гэж бичье`), card(`<div class="dots" id="dots"></div><div class="cue" id="cue" hidden></div>
    <canvas id="pad" aria-label="${text} бичих талбар"></canvas><p class="say" id="ws" role="status"></p>
    <div class="row"><button class="soft" id="demo">Үзүүлээч</button><button class="soft" id="clr">Арилгах</button><button class="soft" id="skip">Алгасах</button></div>`), back);
   const NAME = { guide: 'Сумны дагуу', faint: 'Сумгүй', memory: 'Цээжээр' };
   const dots = () => { $('dots').innerHTML = plan.map((m, j) => `<span class="${j < i ? 'on' : j === i ? 'now' : ''}">${NAME[m]}</span>`).join(''); };
-  const run = (demo) => { dots(); W.set(text, plan[i], demo); };
+  /* Цээжээр бичих даалгавар: юу бичихийг харуулна, бичиж эхлэхэд далдална */
+  const about = one ? `<span>${text === up(text) ? 'Том' : 'Жижиг'} <b>«${L[up(text)][0]}»</b> үсэг</span>` : `${pic(text, 56)}<span>${WORDS[text][1]}</span>`;
+  const cue = (open) => { const e = $('cue'); e.hidden = plan[i] !== 'memory'; if (e.hidden) return; const old = !open && e.querySelector('.what'), wide = old ? old.getBoundingClientRect().width : 0; e.innerHTML = `<b class="what">${open ? text : '?'}</b>${about}<button class="soft" id="hear">Сонсох</button>`; if (wide) e.querySelector('.what').style.minWidth = `${wide}px`; $('hear').onclick = () => speak(text); };
+  const run = (demo) => { dots(); cue(true); W.set(text, plan[i], demo); if (plan[i] === 'memory') speak(text); };
   const W = writer = Writer($('pad'), say('ws'), (ok) => {
     const mode = plan[i]; slips += W.errors();
     if (one && mode === 'memory') know(text, ok);
@@ -77,7 +80,8 @@ const write = (text, modes, title) => (next) => {
     if (wrong === 1) plan.splice(i, 0, 'guide'); else plan.splice(i, 1, 'guide');
     run(true);
   });
-  $('demo').onclick = () => W.demo(); $('clr').onclick = () => W.clear();
+  $('demo').onclick = () => { cue(true); W.demo(); }; $('clr').onclick = () => { cue(true); W.clear(); };
+  $('pad').addEventListener('pointerdown', () => { if (plan[i] === 'memory' && $('cue').querySelector('.what').textContent !== '?') cue(false); });
   $('skip').onclick = () => { if (one) { know(text, false); save(); } drop(); next(); };
   document.fonts.load('100px Andika').catch(() => {}).then(() => { if (writer === W) run(plan[0] !== 'memory'); });
 };

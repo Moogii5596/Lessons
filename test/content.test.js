@@ -54,7 +54,7 @@ const size = (c) => (c < 'a' ? ['I' === c ? .3 : 'MW'.includes(c) ? .75 : .52, .
 const letter = (c) => { const [w, h] = size(c); return STROKES[c].map((d) => { const q = path(d); return Trace.length(q) < .01 ? [[w * F / 2 + 50, q[0][1] * h * F + 50]] : Trace.even(q.map(([x, y]) => [x * w * F + 50, y * h * F + 50]), F * .02); }); };
 const ALL = Object.keys(STROKES);
 const shake = (s, a, k = 1, dx = 0) => s.map((q, i) => { const r = i * 2.1; return q.map((p, j) => [(p[0] + Math.sin(j / 5 + r) * a) * k + dx, (p[1] + Math.cos(j / 6 + r) * a) * k + dx]); });
-const follow = (pts, target) => { const t = Trace.tracker(target, F * .115); for (const p of pts) t.feed(p); return t.done() && !t.bad; };
+const follow = (pts, target) => { const t = Trace.tracker(target, F * .15); for (const p of pts) t.feed(p); return t.done() && !t.bad; };
 
 test('52 үсэг бүр зурлагатай; хүүхдийн жаахан чичирсэн зурлагыг зөвшөөрнө', () => {
   assert.equal(ALL.length, 52);
@@ -79,3 +79,7 @@ test('үгийг бүхэлд нь цээжээр бичихэд танина, �
   for (const w of W) assert.equal(Trace.judge(shake(word(w), 6, .5, 20), word(w), F), 'ok', w);
   for (const w of W) for (const v of W) if (v !== w) assert.notEqual(Trace.judge(word(v), word(w), F), 'ok', `${w}←${v}`);
 });
+test('гараа өргөөд босоо зураасыг дээрээс нь зурахыг зөвшөөрнө (a, d, q, u)', () => {
+  for (const c of 'adqu') { const [s] = letter(c), i = Trace.turn(s, Trace.turn(s, 0) > s.length * .5 ? 0 : Trace.turn(s, 0)); assert.equal(Trace.judge([s.slice(0, i - 8), s.slice(i)], letter(c), F), 'ok', c); }
+});
+test('заавар зураас огцом эргэлт дээр тасарна', () => { for (const c of 'abdghmnpqru') { const [s] = letter(c); assert.ok(Trace.turn(s, 0) < s.length - 3, c); } for (const c of 'cosl') { const [s] = letter(c); assert.equal(Trace.turn(s, 0), s.length - 1, c); } });
