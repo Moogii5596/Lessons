@@ -1,5 +1,5 @@
 {
   "name": "lessons",
   "private": true,
-  "scripts": { "check": "node --check app.js && node --check sw.js && node --check account.js && node --check merge.js && node --test test/*.test.js" }
+  "scripts": { "check": "node --check app.js && node --check sw.js && node --check account.js && node --check merge.js && node --check trace.js && node --check writer.js && node --test test/*.test.js" }
 }

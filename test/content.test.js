@@ -2,30 +2,73 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const Trace = require('../trace.js');
 const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, 'utf8');
 const load = (f, names) => vm.runInNewContext(`${read(f)}\n;({${names}})`, { Math });
-
-const { G, L, S, T, WHY, ALL } = load('lessons/english.js', 'G,L,S,T,WHY,ALL');
+const { L, WORDS, UNITS, EXTRA, ALIKE, WHY, T } = load('lessons/english.js', 'L,WORDS,UNITS,EXTRA,ALIKE,WHY,T');
+const { STROKES } = load('lessons/strokes.js', 'STROKES');
 const { MK } = load('lessons/math.js', 'MK');
+const img = (w) => fs.existsSync(`${__dirname}/../img/${w}.png`);
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-test('26 үсэг, тус бүр нэг бүлэгт', () => {
-  assert.equal(G.map((g) => g[2]).join('').split('').sort().join(''), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
-  for (const [c, d] of Object.entries(L)) assert.ok(d[2].includes(c.toLowerCase()), c);
+test('26 үсэг, тус бүр нэг нэгжид, зураг, андуурдаг хэлбэртэй', () => {
+  assert.equal(UNITS.map((u) => u.l).join('').split('').sort().join(''), ABC);
+  for (const c of ABC) { assert.equal(L[c].length, 5, c); assert.ok(L[c][2].includes(c.toLowerCase()), c); assert.ok(img(L[c][2]), c); assert.ok(ALIKE[c.toLowerCase()]); }
 });
-test('үг бүр давхардалгүй, зурагтай, интернэтгүй үед ч нээгдэнэ', () => {
-  const words = ALL.map((w) => w[0]);
-  assert.equal(new Set(words).size, words.length);
-  const offline = read('sw.js').match(/WORDS = '([^']+)'/)[1].split(' ');
-  for (const w of words) { assert.ok(fs.existsSync(`${__dirname}/../img/${w}.png`), w); assert.ok(offline.includes(w), w); }
-  for (const s of S) for (const w of s[1]) assert.equal(w.length, 3);
+test('нэгжийн үг, өгүүлбэр зөвхөн үзсэн үсгээс бүрдэнэ', () => {
+  let known = '';
+  for (const u of UNITS) {
+    known += u.l;
+    for (const t of [...u.w, ...u.s.map((s) => s[0])]) for (const c of t.toUpperCase().replace(/[^A-Z]/g, '')) assert.ok(known.includes(c), `${t}: ${c}`);
+    assert.ok(u.w.length);
+  }
 });
-test('андуурдаг үсгийн асуулт бүр тайлбартай, хариулт нь ялгаатай', () => {
-  for (const [w, c, yes, no] of T) { assert.ok(w.includes(c)); assert.ok(WHY[c]); assert.notEqual(yes, no); }
+test('үг бүр зурагтай, авиагийн задаргаа нь үгтэйгээ таарна, интернэтгүй үед ч бий', () => {
+  const off = read('sw.js').match(/WORDS = '([^']+)'/)[1].split(' ');
+  for (const f of fs.readdirSync(`${__dirname}/../img`)) assert.ok(off.includes(f.slice(0, -4)), f);
+  for (const [w, d] of Object.entries(WORDS)) { assert.ok(img(w), w); assert.equal(d[2].split(' ').map((x) => x.split(':')[0]).join(''), w); }
+  for (const w of [...UNITS.flatMap((u) => u.w), ...EXTRA.flatMap((x) => x[1])]) assert.ok(WORDS[w], w);
+  for (const s of read('index.html').matchAll(/<script src="([^"]+)"/g)) assert.ok(read('sw.js').includes(`'${s[1]}'`), s[1]);
 });
+test('андуурдаг үсгийн асуулт бүр тайлбартай', () => { for (const [w, c, y, n] of T) { assert.ok(w.includes(c)); assert.ok(WHY[c]); assert.notEqual(y, n); } });
 test('бодлогын хариу зөв', () => {
-  MK.forEach((mk, lvl) => { for (let i = 0; i < 500; i++) {
-    const [q, a] = mk();
-    assert.equal(eval(q.replace('−', '-').replace('×', '*').replace('÷', '/')), a, `${lvl + 1}: ${q}`);
-    assert.ok(Number.isInteger(a) && a >= 0 && a <= 100, q);
-  } });
+  MK.forEach((mk, l) => { for (let i = 0; i < 500; i++) { const [q, a] = mk(); assert.equal(eval(q.replace('−', '-').replace('×', '*').replace('÷', '/')), a, `${l + 1}: ${q}`); assert.ok(Number.isInteger(a) && a >= 0 && a <= 100, q); } });
 });
+
+/* ── Бичих дараалал ── */
+const F = 200;
+const path = (d) => {
+  const out = []; let p;
+  for (const [, k, a] of d.matchAll(/([MLC])([^MLC]*)/g)) {
+    const n = a.trim().split(/[ ,]+/).map(Number);
+    if (k === 'C') for (let i = 1; i <= 40; i++) { const t = i / 40, u = 1 - t; out.push([0, 1].map((j) => u ** 3 * p[j] + 3 * u * u * t * n[j] + 3 * u * t * t * n[j + 2] + t ** 3 * n[j + 4])); }
+    else if (k === 'L') for (let i = 1; i <= 40; i++) out.push([p[0] + (n[0] - p[0]) * i / 40, p[1] + (n[1] - p[1]) * i / 40]);
+    else out.push([n[0], n[1]]);
+    p = out[out.length - 1];
+  }
+  return out;
+};
+/* ойролцоо хэмжээ: том .55×.64, жижиг .4×(.42 | .66) */
+const size = (c) => (c < 'a' ? ['I' === c ? .3 : 'MW'.includes(c) ? .75 : .52, .64] : ['il'.includes(c) ? .04 : 'mw'.includes(c) ? .65 : .4, 'bdfhkltgjpqyi'.includes(c) ? .66 : .42]);
+const letter = (c) => { const [w, h] = size(c); return STROKES[c].map((d) => { const q = path(d); return Trace.length(q) < .01 ? [[w * F / 2 + 50, q[0][1] * h * F + 50]] : Trace.even(q.map(([x, y]) => [x * w * F + 50, y * h * F + 50]), F * .02); }); };
+const ALL = Object.keys(STROKES);
+const shake = (s, a, k = 1, dx = 0) => s.map((q, i) => { const r = i * 2.1; return q.map((p, j) => [(p[0] + Math.sin(j / 5 + r) * a) * k + dx, (p[1] + Math.cos(j / 6 + r) * a) * k + dx]); });
+const follow = (pts, target) => { const t = Trace.tracker(target, F * .115); for (const p of pts) t.feed(p); return t.done() && !t.bad; };
+
+test('52 үсэг бүр зурлагатай; хүүхдийн жаахан чичирсэн зурлагыг зөвшөөрнө', () => {
+  assert.equal(ALL.length, 52);
+  for (const c of ALL) letter(c).forEach((s, i) => assert.ok(follow(shake([s], 7)[0], s), `${c} ${i + 1}`));
+});
+test('урвуу чиглэлийг зөвшөөрөхгүй', () => {
+  for (const c of ALL) letter(c).forEach((s, i) => { if (s.length > 1) assert.ok(!follow([...s].reverse(), s), `${c} ${i + 1}`); });
+});
+test('цээжээр: зөв дараалал, өөр хэмжээ, өөр байрлалд ч танина', () => { for (const c of ALL) for (const k of [.7, 1, 1.4]) assert.equal(Trace.judge(shake(letter(c), 6, k, 30), letter(c), F), 'ok', `${c} ${k}`); });
+test('цээжээр: буруу дараалал, буруу чиглэлийг ялгана', () => {
+  for (const c of ALL) { const s = letter(c); if (s.length > 1) assert.notEqual(Trace.judge([...s].reverse(), s, F), 'ok', c); if (s[0].length > 1) assert.notEqual(Trace.judge(s.map((q) => [...q].reverse()), s, F), 'ok', `${c} урвуу`); }
+});
+test('цээжээр: өөр үсгийг зөв гэхгүй', () => {
+  const bad = []; for (const c of ALL) for (const x of ALL) if (x.toLowerCase() !== c.toLowerCase() && Trace.judge(letter(x), letter(c), F) === 'ok') bad.push(`${c}←${x}`);
+  /* хэмжээг тэгшилсний дараа ойролцоо болдог, мөрөн дээр андуурагдахгүй том–жижиг хос */
+  assert.deepEqual(bad.filter((b) => !['I←l', 'l←I', 'a←Q', 'u←M', 'v←U'].includes(b)), []);
+});
+test('дутуу үсгийг зөв гэхгүй', () => { for (const c of ALL) { const s = letter(c); if (s.length > 1) assert.notEqual(Trace.judge(s.slice(0, -1), s, F), 'ok', c); } });

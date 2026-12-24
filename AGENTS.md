@@ -4,8 +4,10 @@
 
 ## Техникийн мэдээлэл
 - Статик сайт, build алхамгүй. Ахиц `localStorage` (`english-kid-1`) дотор, нэвтэрсэн бол `lessons_progress` (s-project-prod, RLS) хүснэгтэд ч; түлхүүр, бүтцийг солиход хуучин ахиц нээгдэх ёстой.
-- `index.html` дэлгэц ба загвар · `app.js` логик · `lessons/*.js` агуулга · `sw.js` интернэтгүй горим.
-- Шинэ үг: `lessons/english.js`-ийн `S`, `img/<үг>.png`, `sw.js`-ийн `WORDS`. Файл өөрчилбөл `sw.js`-ийн `CACHE` дугаарыг нэмнэ.
+- `index.html` дэлгэц ба загвар · `app.js` хичээлийн урсгал · `writer.js` бичих талбар · `trace.js` зурлага шалгах цэвэр логик · `lessons/*.js` агуулга · `sw.js` интернэтгүй горим.
+- Хичээл: 9 нэгж × 3 (`UNITS`): шинэ үсэг → үсгээр үг унших → үг, өгүүлбэр бичих. Нэгжийн үг зөвхөн үзсэн үсгээс бүрдэнэ (тест шалгана). Бичих: үзүүлэх → сумтай → сумгүй → цээжээр. `P.K`-д үсэг бүрийн зөв, буруу; давталтыг `due()` сонгоно.
+- Бичих дараалал: `lessons/strokes.js`. Засвал `npm run check` чиглэл, дараалал, 52 үсгийн ялгааг шалгана.
+- Шинэ үг: `lessons/english.js`-ийн `WORDS` (`UNITS` эсвэл `EXTRA`-д нэмнэ), `img/<үг>.png`, `sw.js`-ийн `WORDS`. Файл өөрчилбөл `sw.js`-ийн `CACHE` дугаарыг нэмнэ.
 - CSP `vercel.json`-д: inline script, гадны хаяг ажиллахгүй.
 - Нэвтрэлт: `account.js` (Supabase Auth, Google, PKCE), нэгтгэх дүрэм `merge.js`, хаяг `config.js`. service_role ашиглахгүй. `vendor/supabase.js` = supabase-js 2.120.0 UMD.
 - Migration: `supabase/migrations/`, зөвхөн `lessons_` угтвар.

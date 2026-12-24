@@ -1,7 +1,7 @@
 /* Интернэттэй үед шинийг авч хадгална, интернэтгүй үед хадгалснаас нээнэ. */
-const CACHE = 'lessons-v2';
-const WORDS = 'cat dog fish bear horse owl monkey tiger panda zebra giraffe lion apple egg sun rose umbrella watch king queen nose violin lollipop ball';
-const FILES = ['./', 'app.js', 'pwa.js', 'config.js', 'merge.js', 'account.js', 'privacy.html', 'vendor/supabase.js', 'manifest.webmanifest', 'lessons/english.js', 'lessons/math.js',
+const CACHE = 'lessons-v3';
+const WORDS = 'ant apple ball bear bee box bus cat cow cup dog duck egg fish fox frog giraffe hat horse jet king lion lollipop milk monkey moon nose nut owl panda pen pig queen rose sun tiger umbrella van violin watch web yo-yo zebra';
+const FILES = ['./', 'app.js', 'pwa.js', 'config.js', 'merge.js', 'account.js', 'privacy.html', 'vendor/supabase.js', 'manifest.webmanifest', 'trace.js', 'writer.js', 'lessons/english.js', 'lessons/strokes.js', 'lessons/math.js',
   'fonts/andika-Regular.woff2', 'fonts/andika-Bold.woff2', 'icons/192.png', ...WORDS.split(' ').map((w) => `img/${w}.png`)];
 
 self.addEventListener('install', (e) => {
