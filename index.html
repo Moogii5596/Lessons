@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>Миний хичээл</title>
+<meta name="description" content="Монгол хүүхдэд зориулсан хичээлийн апп. Англи үсэг давхарлаж бичих, 24 үг цээжлэх, кириллтэй андуурдаг үсэг ялгах тоглоом, мөн тоо бодох дасгалтай. «Өнөөдрийн хичээл» товчоор хүүхэд өөрөө дарааллаар нь хийнэ. Хүүхдийн нас, түвшин, сонирхолд дасгал нь тохирно. Шар дэвсгэр, толгод дээрх амьтадтай. A kids learning app in Mongolian: English letters, spelling and arithmetic practice.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/192.png">
+<meta name="theme-color" content="#ffd23f">
+<style>
+@font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(fonts/andika-Regular.woff2) format("woff2")}
+@font-face{font-family:Andika;font-weight:700;font-display:swap;src:url(fonts/andika-Bold.woff2) format("woff2")}
+</style>
+<style>
+:root{color-scheme:light;--bg:#ffd23f;--ink:#1d2b53;--blue:#1f5fbf;--card:#fff;--red:#c23b22;--ok:#1b7a43;--soft:#e6f0fc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Andika,"Comic Sans MS",sans-serif;overflow-x:clip}
+main{max-width:620px;min-height:100%;margin:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:clamp(28px,7.8vw,46px);line-height:1.05;margin:0}h2{font-size:25px;line-height:1.2;margin:0}p{margin:0}
+[hidden]{display:none!important}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:0;border-radius:16px;min-height:48px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--blue);color:#fff}
+.card{background:var(--card);border-radius:24px;padding:16px}
+.top{display:flex;align-items:center;gap:12px}.top h2{flex:1}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>button{flex:1}
+.say{min-height:27px;text-align:center;font-weight:700}.good{color:var(--ok)}.bad{color:var(--red)}
+#mute{background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+#fbar{display:flex;align-items:center;gap:8px}#fbar i{flex:1;height:12px;border-radius:9px;background:#fff}#fbar i.on{background:var(--ok)}#fbar i.now{background:var(--blue)}
+#day{display:grid;gap:10px;text-align:center}#day .go{font-size:24px;min-height:68px;border-radius:20px}
+.stars{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}.stars svg{width:32px;height:32px}
+</style>
+<div id="fbar" hidden role="progressbar" aria-label="Өнөөдрийн хичээлийн явц"></div>
+<p id="mute" hidden role="status">Энэ төхөөрөмж дээр дуу гарахгүй байна. Хуудсыг Chrome эсвэл Safari-аар нээж үзээрэй.</p>
+
+<style>
+#home{display:flex;flex-direction:column;gap:14px;flex:1}
+.hill{position:relative;height:clamp(150px,42vw,230px);margin:0 -16px;overflow:hidden}
+.hill svg{position:absolute;inset:0;width:100%;height:100%}
+.hill img{position:absolute;bottom:var(--b);left:var(--l);width:var(--w)}
+.menu{display:grid;gap:12px}.menu h2{margin-top:4px;font-size:21px}
+.menu button{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:12px 16px;border-radius:24px}
+.menu b{display:grid;place-items:center;height:60px;border-radius:16px;background:var(--blue);color:#fff;font-size:28px}
+.menu span{font-size:21px;line-height:1.25}.menu small{display:block;font-size:15px;font-weight:400}
+.bar{display:block;height:10px;border-radius:9px;background:var(--soft);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+details p{margin-bottom:8px;font-size:16px}
+</style>
+<section id="home">
+<div class="top"><h1 style="flex:1">Миний хичээл</h1><button id="toprof">Тохируулах</button></div>
+<div class="hill" aria-hidden="true">
+<svg viewBox="0 0 620 230" preserveAspectRatio="none"><path d="M0 130Q150 60 320 120T620 90V230H0Z" fill="#7cc36a"/><path d="M0 185Q180 120 360 175T620 160V230H0Z" fill="#4e9f4a"/></svg>
+<img src="img/sun.png" alt="" style="--w:17%;--l:78%;--b:62%"><img src="img/giraffe.png" alt="" style="--w:27%;--l:3%;--b:30%"><img src="img/horse.png" alt="" style="--w:23%;--l:32%;--b:24%"><img src="img/lion.png" alt="" style="--w:18%;--l:58%;--b:12%"><img src="img/cat.png" alt="" style="--w:15%;--l:80%;--b:20%">
+</div>
+<div class="card" id="day"></div>
+<div class="menu" id="menu"></div>
+<details class="card"><summary>Аав, ээжид</summary>
+<p id="report"></p>
+<p>Өдөрт 10–15 минут хангалттай. Залхвал маргааш нь үргэлжлүүлээрэй.</p>
+<p>Ахиц зөвхөн энэ төхөөрөмж дээр хадгалагдана.</p>
+<button id="reset" style="background:var(--soft)">Ахицыг арилгах</button>
+</details>
+</section>
+
+<style>
+#groups button{padding:8px 6px;font-size:16px;min-width:max-content}
+#groups [aria-pressed=true],.az [aria-pressed=true]{background:var(--ink);color:#fff}
+.az{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.az button{padding:0;font-size:21px}
+.az .done{box-shadow:inset 0 -6px 0 var(--ok)}
+.info{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px;align-items:center}
+.info img{width:76px;height:76px}
+#pad{display:block;width:100%;height:clamp(210px,38vh,320px);border-radius:18px;background:#fff;touch-action:none;cursor:crosshair}
+</style>
+<section id="letters" hidden style="display:flex;flex-direction:column;gap:12px">
+<div class="top"><button data-home>Буцах</button><h2>Үсэг бичих</h2></div>
+<div class="row" id="groups"></div>
+<p id="gnote"></p>
+<div class="az" id="az"></div>
+<div class="card" id="lcard" style="display:grid;gap:10px">
+<div class="info"><div><p id="lname"></p><p id="lex"></p></div><img id="limg" alt=""></div>
+<canvas id="pad" aria-label="Үсэг давхарлаж бичих талбар"></canvas>
+<p class="say" id="lsay" role="status"></p>
+<div class="row"><button id="lhear" style="background:var(--soft)">Сонсох</button><button id="lcase" style="background:var(--soft)"></button><button id="lclear" style="background:var(--soft)">Арилгах</button></div>
+<button class="go" id="lnext">Дараагийн үсэг</button>
+</div>
+</section>
+
+<style>
+.sets{display:grid;gap:10px}.sets button{display:flex;align-items:center;gap:6px;text-align:left}.sets span{flex:1;font-size:19px}.sets img{width:44px;height:44px}
+.study{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.study button{border-radius:20px;padding:12px 6px;font-weight:400;line-height:1.3}.study img{width:84px;height:84px;display:block;margin:auto}.study b{display:block;font-size:25px}.study i{font-style:normal;color:#a3480c}
+.slots,.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.slots button{width:36px;min-height:50px;padding:0;border-radius:8px 8px 0 0;font-size:28px;border-bottom:4px solid var(--red);background:var(--soft)}
+.slots .no{background:#fbd9d2}.slots .yes{background:#d3f0dc}
+.tiles button{width:52px;min-height:54px;padding:0;font-size:28px;background:var(--bg)}
+</style>
+<section id="words" hidden style="display:flex;flex-direction:column;gap:12px">
+<div class="top"><button id="wback">Буцах</button><h2 id="wtitle"></h2></div>
+<div id="wbody" style="display:grid;gap:12px"></div>
+</section>
+
+<style>
+.big{font-size:clamp(54px,18vw,84px);line-height:1.1;font-weight:700;text-align:center}.big em{font-style:normal;color:var(--red)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opts button{font-size:26px;min-height:76px;background:var(--soft)}
+.opts .yes{background:#d3f0dc;opacity:1}.opts .no{background:#fbd9d2;opacity:1}
+</style>
+<section id="end" hidden style="display:flex;flex-direction:column;gap:14px">
+<div class="card" id="endbody" style="display:grid;gap:16px;text-align:center"></div>
+</section>
+<section id="trap" hidden style="display:flex;flex-direction:column;gap:12px">
+<div class="top"><button data-home>Буцах</button><h2>Андуурдаг үсэг</h2></div>
+<div id="tbody" class="card" style="display:grid;gap:14px"></div>
+</section>
+
+<style>
+#prof fieldset{border:0;margin:0;padding:0}#prof legend{font-weight:700;padding:0;margin-bottom:8px}
+#prof .row button{background:var(--soft);font-weight:400}#prof .row [aria-pressed=true]{background:var(--ink);color:#fff}
+</style>
+<section id="prof" hidden style="display:flex;flex-direction:column;gap:12px">
+<div class="top"><button data-home>Буцах</button><h2>Хүүхдэд тохируулах</h2></div>
+<div class="card" style="display:grid;gap:18px" id="pform"></div>
+<button class="go" data-home>Болсон</button>
+</section>
+
+<section id="math" hidden style="display:flex;flex-direction:column;gap:12px">
+<div class="top"><button data-home>Буцах</button><h2>Тоо бодох</h2></div>
+<div id="mbody" class="card" style="display:grid;gap:14px"></div>
+</section>
+<style>
+/* Таб */
+@media(min-width:760px){
+ body{font-size:20px}main{max-width:1040px;padding:24px}
+ #menu{grid-template-columns:repeat(2,minmax(0,1fr))}#menu h2{grid-column:1/-1}
+ .hill{height:clamp(170px,27vh,260px);margin:0;border-radius:28px}.hill img{max-width:112px}.hill img:first-of-type{--l:87%!important;--b:50%!important}.hill img:last-of-type{--l:74%!important}
+ #letters:not([hidden]){display:grid!important;grid-template-columns:300px minmax(0,1fr);align-items:start}
+ #letters .top{grid-column:1/-1}#letters #lcard{grid-column:2;grid-row:2/6}#letters.solo #lcard{grid-column:1/-1}
+ .az{grid-template-columns:repeat(4,minmax(0,1fr))}.az button{min-height:60px;font-size:26px}
+ #groups{display:grid;grid-template-columns:1fr 1fr}
+ #pad{height:min(46vh,440px)}
+ .study{grid-template-columns:repeat(3,minmax(0,1fr))}.study img{width:120px;height:120px}.study b{font-size:32px}
+ .slots button{width:56px;min-height:68px;font-size:40px}.tiles button{width:72px;min-height:72px;font-size:38px}
+ .opts button{font-size:36px;min-height:104px}.sets{grid-template-columns:1fr 1fr}.sets span{font-size:22px}
+ button{min-height:56px}
+}
+</style>
+</main>
+
+<script src="lessons/english.js"></script>
+<script src="lessons/math.js"></script>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+/* Тоо бодох: MK[түвшин-1]() нь [бодлого, хариу] буцаана. Шинэ түвшнийг жагсаалтын төгсгөлд нэмнэ. */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const MK=[()=>{const a=rnd(1,8),b=rnd(1,10-a);return[`${a} + ${b}`,a+b]},()=>{const a=rnd(2,10),b=rnd(1,a);return[`${a} − ${b}`,a-b]},()=>{const a=rnd(5,15),b=rnd(2,20-a);return Math.random()<.5?[`${a} + ${b}`,a+b]:[`${a+b} − ${b}`,a]},()=>{const a=rnd(12,70),b=rnd(5,99-a);return Math.random()<.5?[`${a} + ${b}`,a+b]:[`${a+b} − ${b}`,a]},()=>{const a=rnd(2,10),b=rnd(2,10);return[`${a} × ${b}`,a*b]},()=>{const a=rnd(2,10),b=rnd(2,10);return[`${a*b} ÷ ${b}`,a]}];
