@@ -16,3 +16,8 @@ test('арилгасан ахиц буцаж ирэхгүй', () => {
   assert.deepEqual(m(reset, a), reset);
 });
 test('хоосон тал', () => { assert.equal(m(null, a), a); assert.equal(m(a, undefined), a); });
+test('дундаа яваа хичээл: сүүлд өөрчилсөн талынх үлдэнэ, дуусгасан бол буцаж гарахгүй', () => {
+  const I = { k: '0-0', i: 4, s: [['meet', 'A']] };
+  assert.deepEqual(m({ U: 2, I }, { U: 1, I: null }).I, I);
+  assert.equal(m({ U: 1, I }, { U: 2, I: null, Q: { '0-0': 1 } }).I, null);
+});
