@@ -109,8 +109,9 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Дуу нээх, хаах: дэлгэц бүрд баруун дээд буланд. Дор нь зай үлдээнэ */
 #sound{position:fixed;z-index:5;top:max(16px,env(safe-area-inset-top));right:16px;width:52px;height:52px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 0 2px var(--ink)}#sound svg{width:28px;height:28px}#sound.off{background:var(--red);color:#fff}
+#replay{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 14px}#replay svg{width:22px;height:22px;flex:none}#stage .top{flex-wrap:wrap}#stage .top h2{flex:1 1 0}#stage .top #replay{flex:1 0 calc(100% + 64px);margin-right:-64px}
 .top{min-height:52px}#land .top,#stage .top,#prof .top,#home .top h1{padding-right:64px}#fbar{margin-right:64px}
-@media(min-width:760px){#sound{top:24px;right:24px}#home .top{padding-right:64px}#home .top h1{padding-right:0}}
+@media(min-width:760px){#stage .top{flex-wrap:nowrap}#stage .top #replay{flex:none;margin-right:0;min-height:52px}#sound{top:24px;right:24px}#home .top{padding-right:64px}#home .top h1{padding-right:0}}
 .key{display:block;font-size:16px;font-weight:400}.key::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:6px}
 /* Үгийн карт */
 .deck{display:grid;justify-items:center;position:relative;padding:8px 0 14px;touch-action:none}.deck::before{content:"";position:absolute;top:18px;bottom:4px;width:min(84%,400px);background:var(--card);opacity:.55;border-radius:28px}
@@ -223,7 +224,7 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 </details>
 </section>
 
-<section id="stage" hidden><div class="top"><button id="back">Буцах</button><h2 id="title"></h2></div><div id="body" class="grid"></div></section>
+<section id="stage" hidden><div class="top"><button id="back">Буцах</button><h2 id="title"></h2><button id="replay" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path d="M15.500 9.500a3.500 3.500 0 010 5M18 7a7 7 0 010 10"/></svg><span>Заавар дахин сонсох</span></button></div><div id="body" class="grid"></div></section>
 
 <section id="prof" hidden><div class="top"><button data-home>Буцах</button><h2>Тохируулах</h2></div><div class="card grid" id="pform"></div><button class="go" data-home>Болсон</button></section>
 </main>

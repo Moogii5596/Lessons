@@ -42,9 +42,9 @@ const sound = () => {
   const b = $('sound'); b.className = off ? 'off' : ''; b.setAttribute('aria-label', off ? 'Дуу нээх' : 'Дуу хаах'); b.title = off ? 'Дуу нээх' : 'Дуу хаах';
   b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/>${off ? '<path d="M16 9.500l5 5M21 9.500l-5 5"/>' : '<path d="M15.500 9.500a3.500 3.500 0 010 5M18 7a7 7 0 010 10"/>'}</svg>`;
 };
-$('sound').onclick = () => { off = !off; try { localStorage.setItem('lessons-sound', off ? '0' : '1'); } catch {} if (off) quiet(); sound(); };
+$('sound').onclick = () => { off = !off; try { localStorage.setItem('lessons-sound', off ? '0' : '1'); } catch {} if (off) quiet(); sound(); guideBtn(); };
 sound();
-const add = (xs) => { if (off) return; const join = queue.length && performance.now() - toldAt < 500; if (!join) quiet(); queue.push(...xs); if (!join) run(); };
+const add = (xs, force) => { if (off && !force) return; const join = queue.length && performance.now() - toldAt < 500; if (!join) quiet(); queue.push(...xs); if (!join) run(); };
 const speak = (t) => add([{ k: `audio/${slug(t)}`, t }]);
 /* Монгол заавар (voice/). 'NAME' нь хүүхдийн нэр; бичлэггүй нэрийг алгасна */
 const bare = (n) => (n || '').toLowerCase().replace(/[^\p{L}\p{M}]/gu, '');
@@ -61,6 +61,10 @@ let calledAt = -1e9;
 const named = (k) => { const now = performance.now(); const key = P.C.call ? nameKey(NAME) : ''; if (!key || !(k === 'hi' || k.startsWith('done-') || now - calledAt > 3e5)) return ''; calledAt = now; return key; };
 const tell = (...ks) => { if (!P.C.say) return; const xs = ks.map((k) => (k === 'NAME' ? named(ks[0]) : `voice/${k}`)).filter(Boolean).map((k) => ({ k })); if (xs.length) { add(xs); toldAt = performance.now(); } };
 const hint = (...ks) => { if (said.has(ks[0])) return; ks.forEach((k) => said.add(k)); tell(...ks); };
+/* «Заавар дахин сонсох»: одоогийн дасгалын заавар. Дуу хаалттай ч дарсан үед нь хэлнэ */
+let guideOf = null;
+const guideBtn = (k = guideOf) => { guideOf = k; const b = $('replay'); b.hidden = !k; b.lastElementChild.textContent = off || !P.C.say ? 'Заавар сонсох' : 'Заавар дахин сонсох'; };
+$('replay').onclick = () => { quiet(); add([{ k: `voice/${guideOf}` }], true); };
 const praise = () => { if (Math.random() < .4) tell('good', 'NAME'); };
 const robot = (t) => {
   const y = window.speechSynthesis; if (!y || !window.SpeechSynthesisUtterance) { $('mute').hidden = false; return; }
@@ -78,7 +82,7 @@ const drop = () => { if (writer) { writer.stop(); writer = null; } };
 const show = (id) => { drop(); for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id; if (id === 'home') home(); scrollTo(0, 0); };
 /* Дэлгэцийн гарчгаар зааврыг нь хэлнэ, нэг хичээлд нэг удаа */
 const GUIDE = { 'Шинэ үсэг': 'meet', 'Үсгээ олоорой': 'find', 'Хосыг нь олоорой': 'pair', 'Аль үсэг вэ?': 'hear', 'Шинэ үгс': 'intro', 'Үг уншъя': 'read', 'Сонсоод олоорой': 'listen', 'Дутуу үсэг': 'gap', 'Цээжээр бичье': 'spell', 'Хосыг нь холбоорой': 'match', 'Өгүүлбэр уншъя': 'grasp', 'Өгүүлбэр бичье': 'sentence', 'Андуурдаг үсэг': 'trap', 'Тоо бодох': 'math', 'Миний дэвтэр': 'book', 'Үгийн карт': 'card' };
-const stage = (title, html, onBack) => { drop(); if ($('stage').hidden) show('stage'); $('title').textContent = title; $('body').innerHTML = html; back = onBack || (() => show('home')); scrollTo(0, 0); if (GUIDE[title]) hint(GUIDE[title]); };
+const stage = (title, html, onBack) => { drop(); if ($('stage').hidden) show('stage'); $('title').textContent = title; $('body').innerHTML = html; back = onBack || (() => show('home')); scrollTo(0, 0); guideBtn(GUIDE[title] || null); if (GUIDE[title]) hint(GUIDE[title]); };
 const bar = (n, i) => { $('fbar').hidden = !n; if (n) { $('fbar').firstElementChild.style.width = `${i / n * 100}%`; $('fbar').setAttribute('aria-valuenow', i); $('fbar').setAttribute('aria-valuemax', n); } };
 $('back').onclick = () => { quiet(); bar(0); back(); };
 document.querySelectorAll('[data-home]').forEach((b) => (b.onclick = () => show('home')));
@@ -113,7 +117,7 @@ const write = (text, modes, title) => (next) => {
   /* Цээжээр бичих даалгавар: юу бичихийг харуулна, бичиж эхлэхэд далдална */
   const about = one ? `<span>${text === up(text) ? 'Том' : 'Жижиг'} <b>«${L[up(text)][0]}»</b> үсэг</span>` : `${pic(text, 56)}<span>${WORDS[text][1]}</span>`;
   const cue = (open) => { const e = $('cue'); e.hidden = plan[i] !== 'memory'; if (e.hidden) return; const old = !open && e.querySelector('.what'), wide = old ? old.getBoundingClientRect().width : 0; e.innerHTML = `<b class="what">${open ? text : '?'}</b>${about}<button class="soft" id="hear">Сонсох</button>`; if (wide) e.querySelector('.what').style.minWidth = `${wide}px`; $('hear').onclick = () => speak(text); };
-  const go = (demo) => { dots(); cue(true); W.set(text, plan[i], demo); if (plan[i] === 'memory') { hint('memory'); speak(text); } else if (demo) hint('demo', 'guide'); };
+  const go = (demo) => { dots(); cue(true); guideBtn(plan[i]); W.set(text, plan[i], demo); if (plan[i] === 'memory') { hint('memory'); speak(text); } else if (demo) hint('demo', 'guide'); };
   const W = writer = Writer($('pad'), (t, c) => { say('ws')(t, c); if (c === 'bad') { if (/^Зураасаас/.test(t)) hint('cont'); else if (/^Ногоон/.test(t)) hint('start'); } }, (ok, why) => {
     const mode = plan[i]; slips += W.errors();
     if (one && mode === 'memory') know(text, ok);
@@ -167,7 +171,7 @@ const read = (w, u) => (next) => {
   [...$('body').querySelectorAll('.parts button')].forEach((b, i) => (b.onclick = () => {
     const s = b.querySelector('span'); if (s.textContent === '?') seen++; s.textContent = parts[i][1]; b.className = 'yes';
     if (seen === parts.length && $('q').hidden) {
-      const o = options(w, pool.filter((x) => x !== w), 3); $('q').hidden = false; hint('read2');
+      const o = options(w, pool.filter((x) => x !== w), 3); $('q').hidden = false; guideBtn('read2'); hint('read2');
       $('q').innerHTML = `<p class="c"><b>Энэ ямар үг вэ? Зургийг нь олоорой.</b></p><div class="opts pics">${o.map((x) => `<button>${pic(x, 84)}</button>`).join('')}</div><button class="go" id="n" hidden>Дараах</button>`;
       const bs = [...$('q').querySelectorAll('.opts button')];
       bs.forEach((x, j) => (x.onclick = () => { const ok = o[j] === w; bs.forEach((y, m) => { y.disabled = true; if (o[m] === w) y.classList.add('yes'); else if (m === j) y.classList.add('no'); });
