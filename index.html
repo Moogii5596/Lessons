@@ -105,13 +105,17 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 }
 /* Таблет: бичих талбар том, «Миний дэвтэр» */
 [data-device=tablet] button{min-height:56px}[data-device=tablet] #pad{height:min(56vh,560px)}
-#m0{grid-column:1/-1}#m0:disabled{opacity:.6}
+#m5:first-child{grid-column:1/-1}#m0:disabled,#m5:disabled{opacity:.6}
 canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Дуу нээх, хаах: дэлгэц бүрд баруун дээд буланд. Дор нь зай үлдээнэ */
 #sound{position:fixed;z-index:5;top:max(16px,env(safe-area-inset-top));right:16px;width:52px;height:52px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 0 2px var(--ink)}#sound svg{width:28px;height:28px}#sound.off{background:var(--red);color:#fff}
 .top{min-height:52px}#land .top,#stage .top,#prof .top,#home .top h1{padding-right:64px}#fbar{margin-right:64px}
 @media(min-width:760px){#sound{top:24px;right:24px}#home .top{padding-right:64px}#home .top h1{padding-right:0}}
 .key{display:block;font-size:16px;font-weight:400}.key::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:6px}
+/* Үгийн карт */
+.deck{display:grid;justify-items:center;position:relative;padding:8px 0 14px;touch-action:none}.deck::before{content:"";position:absolute;top:18px;bottom:4px;width:min(84%,400px);background:var(--card);opacity:.55;border-radius:28px}
+.fc{position:relative;width:min(92%,440px);height:min(48vh,360px);min-height:250px;background:var(--card);border-radius:28px;box-shadow:0 0 0 2px var(--ink);display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fc img{pointer-events:none}.fc b{font-size:40px;line-height:1.1}.fc .big{font-size:clamp(52px,14vw,84px)}.fc i{font-style:normal;color:#a3480c}.fc span{font-size:26px}.fc.up{box-shadow:0 0 0 6px var(--ok)}.fc:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.trio button{padding:8px 6px}#stage{overflow-x:clip}.study>div{display:grid;gap:6px;align-content:start}.study .again{min-height:44px;font-weight:700;font-size:16px;background:none;text-decoration:underline;padding:4px}
 #note.ro{touch-action:auto;cursor:default}.nbp .row button{padding:8px 10px}
 .pgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.pgs button{padding:10px;display:grid;gap:6px;border-radius:20px}.pgs canvas{display:block;width:100%;aspect-ratio:10/7}.pgs span{display:flex;justify-content:space-between;align-items:center;font-weight:400}.pgs b{display:grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:17px;background:var(--blue);color:#fff}
 .pf [aria-pressed=true]{background:var(--ink);color:#fff}

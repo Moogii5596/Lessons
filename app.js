@@ -4,9 +4,9 @@ const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { co
 const low = (c) => c.toLowerCase(), up = (c) => c.toUpperCase();
 
 /* ── Ахиц ──
-   L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q хичээл ("0-1"): 1 хийсэн, 2 мэддэг гэж үзсэн болгосон, 0 болиулсан · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · D хичээллэсэн өдөр · T, N тоглоом, тоо · I дундаа яваа хичээл: {k аль, i алхам, s алхмууд, b, m эхлэх үеийн алдаа} */
+   L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q хичээл ("0-1"): 1 хийсэн, 2 мэддэг гэж үзсэн болгосон, 0 болиулсан · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · B үгийн картаар цээжилсэн үг: 1, буцаасан бол 0 · D хичээллэсэн өдөр · T, N тоглоом, тоо · I дундаа яваа хичээл: {k аль, i алхам, s алхмууд, b, m эхлэх үеийн алдаа} */
 const C0 = { age: 1, lvl: 0, say: 1, call: 1 };
-const blank = () => ({ L: {}, K: {}, Q: {}, W: {}, V: {}, M: {}, T: 0, N: 0, D: {}, I: null, C: { ...C0 } });
+const blank = () => ({ L: {}, K: {}, Q: {}, W: {}, V: {}, M: {}, B: {}, T: 0, N: 0, D: {}, I: null, C: { ...C0 } });
 const GUEST = 'english-kid-1'; /* нэвтрээгүй үеийн ахиц; хэрэглэгч бүрийнх lessons-p-<id> */
 let P = blank(), KEY = GUEST;
 const fill = (s) => ({ ...blank(), ...s, C: { ...C0, ...(s && s.C) } });
@@ -77,7 +77,7 @@ let writer = null, back = null;
 const drop = () => { if (writer) { writer.stop(); writer = null; } };
 const show = (id) => { drop(); for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id; if (id === 'home') home(); scrollTo(0, 0); };
 /* Дэлгэцийн гарчгаар зааврыг нь хэлнэ, нэг хичээлд нэг удаа */
-const GUIDE = { 'Шинэ үсэг': 'meet', 'Үсгээ ол': 'find', 'Хосыг нь ол': 'pair', 'Аль үсэг вэ?': 'hear', 'Шинэ үгс': 'intro', 'Үг уншъя': 'read', 'Сонсоод ол': 'listen', 'Дутуу үсэг': 'gap', 'Цээжээр бичье': 'spell', 'Хосыг нь холбо': 'match', 'Өгүүлбэр уншъя': 'grasp', 'Өгүүлбэр бичье': 'sentence', 'Андуурдаг үсэг': 'trap', 'Тоо бодох': 'math', 'Миний дэвтэр': 'book' };
+const GUIDE = { 'Шинэ үсэг': 'meet', 'Үсгээ ол': 'find', 'Хосыг нь ол': 'pair', 'Аль үсэг вэ?': 'hear', 'Шинэ үгс': 'intro', 'Үг уншъя': 'read', 'Сонсоод ол': 'listen', 'Дутуу үсэг': 'gap', 'Цээжээр бичье': 'spell', 'Хосыг нь холбо': 'match', 'Өгүүлбэр уншъя': 'grasp', 'Өгүүлбэр бичье': 'sentence', 'Андуурдаг үсэг': 'trap', 'Тоо бодох': 'math', 'Миний дэвтэр': 'book', 'Үгийн карт': 'card' };
 const stage = (title, html, onBack) => { drop(); if ($('stage').hidden) show('stage'); $('title').textContent = title; $('body').innerHTML = html; back = onBack || (() => show('home')); scrollTo(0, 0); if (GUIDE[title]) hint(GUIDE[title]); };
 const bar = (n, i) => { $('fbar').hidden = !n; if (n) { $('fbar').firstElementChild.style.width = `${i / n * 100}%`; $('fbar').setAttribute('aria-valuenow', i); $('fbar').setAttribute('aria-valuemax', n); } };
 $('back').onclick = () => { quiet(); bar(0); back(); };
@@ -316,6 +316,7 @@ function home() {
   const row = (id, t, h, s, v) => `<button id="${id}"><b>${t}</b><span>${h}<small>${s}</small><span class="mini"><i style="width:${v * 100}%"></i></span></span></button>`;
   $('menu').innerHTML = row('m1', 'Aa', 'Үсэг бичих', `Сурсан: ${l} / 26`, l / 26) + row('m2', 'cat', 'Үг цээжлэх', `Цээжилсэн: ${w} / ${all.length}`, w / all.length) + row('m3', 'B?', 'Андуурдаг үсэг', P.T ? `Хамгийн өндөр оноо: ${P.T} / 8` : '«в» үү, «б» үү?', P.T / 8) + row('m4', '7+5', 'Тоо бодох', P.N ? `Түвшин: ${P.N} / ${MK.length}` : 'Насанд нь тохирсон бодлогууд', P.N / MK.length);
   if (Device.kind() === 'tablet') { const x = learned(); $('menu').insertAdjacentHTML('afterbegin', `<button id="m0"><b>${PENCIL}</b><span>Миний дэвтэр<small>${x.length ? `${x.filter((y) => y.length === 1).length} үсэг, ${x.filter((y) => y.length > 1).length} үгээ давтаж бичнэ` : 'Эхний үсгээ сурсны дараа нээгдэнэ'}</small></span></button>`); $('m0').disabled = !x.length; $('m0').onclick = notebook; }
+  { const x = taught(), y = x.filter((v) => P.B[v]).length; $('m1').insertAdjacentHTML('beforebegin', row('m5', '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 012 2v12"/></svg>', 'Үгийн карт', x.length ? `Цээжлэх: ${x.length - y}, цээжилсэн: ${y}` : 'Эхний үгсээ үзсэний дараа нээгдэнэ', x.length ? y / x.length : 0)); $('m5').disabled = !x.length; $('m5').onclick = () => { said = new Set(); cards(0); }; }
   $('m1').onclick = letters; $('m2').onclick = sets; $('m3').onclick = traps; $('m4').onclick = () => math();
   const bad = Object.keys(P.M).filter((x) => P.M[x] > 0), weak = Object.keys(P.K).filter((c) => P.K[c].b > P.K[c].g).map(up);
   $('report').textContent = `Дууссан хичээл: ${done} / 27. ` + (bad.length || weak.length ? `Одоогоор хэцүү байгаа: ${[...weak, ...bad].slice(0, 10).join(', ')}. Хичээл эдгээрийг өөрөө буцааж давтуулна.` : 'Одоогоор хүндрэлтэй үсэг, үг алга.');
@@ -378,6 +379,60 @@ function page(list, i, out) {
    <canvas id="note" class="ro" aria-label="${p.n}-р хуудас, засахгүй"></canvas><div class="row"><button class="soft" id="pa">Өмнөх</button><button class="soft" id="pb">Дараах</button></div></div>`, out);
   const c = $('note'), ro = new ResizeObserver(() => drawPage(c, pageText(p.x), p.m, p.s)); ro.observe(c); writer = { stop: () => ro.disconnect() };
   $('nv').onclick = () => speak(p.x); $('pa').disabled = !i; $('pb').disabled = i === list.length - 1; $('pa').onclick = () => page(list, i - 1, out); $('pb').onclick = () => page(list, i + 1, out);
+}
+
+/* ── Үгийн карт ── хичээлээр заасан үг. Хажуу тийш: дараагийнх, дээш: цээжилсэн */
+const taught = () => [...new Set(UNITS.flatMap((x, u) => x.w.filter((w) => P.V[w] || P.W[w] || P.Q[`${u}-1`] || P.Q[`${u}-2`])))];
+function cards(tab) {
+  const all = taught(), todo = all.filter((w) => !P.B[w]), done = all.filter((w) => P.B[w]);
+  const tabs = `<div class="row pf"><button aria-pressed="${!tab}">Цээжлэх: ${todo.length}</button><button aria-pressed="${!!tab}">Цээжилсэн: ${done.length}</button></div>`;
+  const wire = () => $('body').querySelectorAll('.pf button').forEach((b, i) => (b.onclick = () => { quiet(); cards(i); }));
+  const keep = (w, v) => { P.B[w] = v; save(); };
+  if (tab) {
+    stage('Үгийн карт', tabs + (done.length ? `<div class="study">${done.map((w) => `<div><button>${pic(w, 84)}<b>${w}</b><i>[${WORDS[w][0]}]</i><br>${WORDS[w][1]}</button><button class="again">Дахин цээжлэх</button></div>`).join('')}</div>` : card('<p class="c">Одоогоор цээжилсэн үг алга. Картыг дээш шударвал энд орж ирнэ.</p>')));
+    [...$('body').querySelectorAll('.study > div')].forEach((d, i) => { d.children[0].onclick = () => speak(done[i]); d.children[1].onclick = () => { keep(done[i], 0); cards(1); }; });
+    return wire();
+  }
+  if (!todo.length) { stage('Үгийн карт', tabs + card(`<div class="c">${pic('lion', 120)}</div><h2 class="c">Бүх картаа цээжиллээ!</h2><p class="c">Дараагийн хичээлээр шинэ үг нэмэгдэнэ.</p>`)); return wire(); }
+  stage('Үгийн карт', `${tabs}<div class="deck" id="dk"></div><p class="undo" id="cu" role="status" hidden></p><div class="row trio"><button id="ch">Сонсох</button><button id="cn">Дараах</button><button class="go" id="cy">Цээжилсэн</button></div><p class="c">Карт дээр дарвал утга нь гарна. Хажуу тийш шударвал дараагийнх, дээш шударвал цээжилсэн болно.</p>`);
+  wire();
+  let deck = shuffle(todo), i = 0, busy = false;
+  const front = () => {
+    const w = deck[i], e = document.createElement('div'); let open = false, from = null, dx = 0, dy = 0;
+    e.className = 'fc'; e.tabIndex = 0; e.setAttribute('role', 'button');
+    const face = () => { e.innerHTML = open ? `${pic(w, 150)}<b>${w}</b><i>[${WORDS[w][0]}]</i><span>${WORDS[w][1]}</span>` : `<b class="big">${w}</b>`; };
+    const move = (t) => { e.style.transition = t ? 'transform .2s' : 'none'; e.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 30}deg)`; e.classList.toggle('up', dy < -70 && -dy > Math.abs(dx)); };
+    e.onpointerdown = (ev) => { if (busy || from || ev.button > 0) return; from = [ev.clientX, ev.clientY, ev.pointerId]; try { e.setPointerCapture(ev.pointerId); } catch {} };
+    e.onpointermove = (ev) => { if (!from || ev.pointerId !== from[2]) return; dx = ev.clientX - from[0]; dy = Math.min(40, ev.clientY - from[1]); move(); };
+    e.onpointerup = (ev) => {
+      if (!from || ev.pointerId !== from[2]) return; from = null;
+      if (Math.hypot(dx, dy) < 10) { dx = dy = 0; move(1); open = !open; face(); return; }
+      if (dy < -70 && -dy > Math.abs(dx)) return go(0, -1); if (Math.abs(dx) > 60) return go(Math.sign(dx), 0);
+      dx = dy = 0; move(1);
+    };
+    e.onpointercancel = () => { from = null; dx = dy = 0; move(1); };
+    e.flip = () => { open = !open; face(); }; e.fly = (x, y) => { dx = x * innerWidth; dy = y * innerHeight; move(1); };
+    face(); $('dk').replaceChildren(e); speak(w);
+  };
+  const go = (x, y) => {
+    if (busy) return; busy = true; const w = deck[i]; $('dk').firstChild.fly(x, y); $('cu').hidden = true;
+    if (y) keep(w, 1);
+    setTimeout(() => {
+      if (!$('dk') || $('stage').hidden) return; busy = false;
+      if (y) {
+        deck.splice(i, 1); const b = $('body').querySelectorAll('.pf button'), n = all.filter((v) => P.B[v]).length; b[0].textContent = `Цээжлэх: ${all.length - n}`; b[1].textContent = `Цээжилсэн: ${n}`;
+        if (!deck.length) { quiet(); tell('good', 'NAME'); return cards(0); }
+        $('cu').innerHTML = `<span><b>${w}</b> цээжилсэн боллоо.</span><button>Буцаах</button>`; $('cu').hidden = false; $('cu').querySelector('button').onclick = () => { keep(w, 0); cards(0); };
+      } else i++;
+      /* Дуусвал дахин холино, сүүлийн карт дараалж давтагдахгүй */
+      if (i >= deck.length) { deck = shuffle(deck); if (deck.length > 1 && deck[0] === w) deck.push(deck.shift()); i = 0; }
+      front();
+    }, 200);
+  };
+  $('ch').onclick = () => speak(deck[i]); $('cn').onclick = () => go(-1, 0); $('cy').onclick = () => go(0, -1);
+  const key = (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') go(e.key === 'ArrowLeft' ? -1 : 1, 0); else if (e.key === 'ArrowUp') { e.preventDefault(); go(0, -1); } else if ((e.key === ' ' || e.key === 'Enter') && e.target.className === 'fc') { e.preventDefault(); e.target.flip(); } };
+  addEventListener('keydown', key); writer = { stop: () => removeEventListener('keydown', key) };
+  front();
 }
 
 /* ── Чөлөөт дасгал ── */
