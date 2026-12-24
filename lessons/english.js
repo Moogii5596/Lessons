@@ -46,6 +46,16 @@ const WORDS = {
   tiger: ['тайгэр', 'бар', 't:т i:ай g:г er:эр'], panda: ['пэндэ', 'панда', 'p:п a:э n:н d:д a:э'], giraffe: ['жэраф', 'анааш', 'g:ж i:э r:р a:а ffe:ф'], lion: ['лайэн', 'арслан', 'l:л i:ай o:э n:н'],
   apple: ['эпл', 'алим', 'a:э pp:п le:л'], rose: ['роуз', 'сарнай', 'r:р o:оу se:з'], umbrella: ['амбрэла', 'шүхэр', 'u:а m:м b:б r:р e:э ll:л a:а'], watch: ['уоч', 'бугуйн цаг', 'w:у a:о tch:ч'],
   nose: ['ноуз', 'хамар', 'n:н o:оу se:з'], violin: ['вайэлин', 'хийл', 'v:в i:ай o:э l:л i:и n:н'], lollipop: ['лолипоп', 'савхтай чихэр', 'l:л o:о ll:л i:и p:п o:о p:п'],
+  /* Бүлэг 2: хос үсгийн үгс */
+  ship: ['шип', 'хөлөг онгоц', 'sh:ш i:и p:п'], shell: ['шэл', 'хясаа', 'sh:ш e:э ll:л'], shrimp: ['шримп', 'сам хорхой', 'sh:ш r:р i:и m:м p:п'], brush: ['браш', 'бийр', 'b:б r:р u:а sh:ш'],
+  chips: ['чипс', 'шарсан төмс', 'ch:ч i:и p:п s:с'], chess: ['чэс', 'шатар', 'ch:ч e:э ss:с'], cherry: ['чэри', 'интоор', 'ch:ч e:э rr:р y:и'], torch: ['торч', 'гар чийдэн', 't:т or:ор ch:ч'],
+  bath: ['бааth', 'ванн', 'b:б a:аа th:th'], think: ['thинк', 'бодох', 'th:th i:и n:н k:к'], thumb: ['thам', 'эрхий хуруу', 'th:th u:а mb:м'], thread: ['thрэд', 'оёдлын утас', 'th:th r:р ea:э d:д'],
+  sock: ['сок', 'оймс', 's:с o:о ck:к'], clock: ['клок', 'цаг', 'c:к l:л o:о ck:к'], truck: ['трак', 'ачааны машин', 't:т r:р u:а ck:к'], chick: ['чик', 'дэгдээхэй', 'ch:ч i:и ck:к'],
+  ring: ['ринг', 'бөгж', 'r:р i:и ng:нг'], song: ['сонг', 'дуу', 's:с o:о ng:нг'], wing: ['уинг', 'далавч', 'w:у i:и ng:нг'], strong: ['стронг', 'хүчтэй', 's:с t:т r:р o:о ng:нг'],
+  tree: ['трии', 'мод', 't:т r:р ee:ии'], sheep: ['шийп', 'хонь', 'sh:ш ee:ий p:п'], cheese: ['чийз', 'бяслаг', 'ch:ч ee:ий se:з'], sleep: ['слийп', 'унтах', 's:с l:л ee:ий p:п'],
+  spoon: ['спуун', 'халбага', 's:с p:п oo:уу n:н'], tooth: ['тууth', 'шүд', 't:т oo:уу th:th'], boot: ['буут', 'түрийтэй гутал', 'b:б oo:уу t:т'], broom: ['бруум', 'шүүр', 'b:б r:р oo:уу m:м'],
+  rain: ['рэйн', 'бороо', 'r:р ai:эй n:н'], train: ['трэйн', 'галт тэрэг', 't:т r:р ai:эй n:н'], snail: ['снэйл', 'эмгэн хумс', 's:с n:н ai:эй l:л'], nail: ['нэйл', 'хуруун хумс', 'n:н ai:эй l:л'],
+  boat: ['боут', 'завь', 'b:б oa:оу t:т'], coat: ['коут', 'пальто', 'c:к oa:оу t:т'], soap: ['соуп', 'саван', 's:с oa:оу p:п'], road: ['роуд', 'зам', 'r:р oa:оу d:д'],
 };
 
 /* нэгж: шинэ үсэг, түүгээр бүтэх үг, өгүүлбэр [англи, монгол, зургийн үг, буруу хоёр зураг] */
@@ -59,6 +69,30 @@ const UNITS = [
   { l: 'LKM', w: ['milk', 'moon', 'duck', 'ball'], s: [['I like milk.', 'Би сүүнд дуртай.', 'milk', 'moon egg'], ['The cat likes fish.', 'Муур загасанд дуртай.', 'fish', 'duck ball']] },
   { l: 'WVY', w: ['cow', 'owl', 'van', 'web'], s: [['I love my dog.', 'Би нохойдоо хайртай.', 'dog', 'cow owl'], ['We have a cow.', 'Бид үнээтэй.', 'cow', 'goat pig']] },
   { l: 'JQZ', w: ['jet', 'king', 'queen', 'zebra'], s: [['The queen has a zebra.', 'Хатан тахьтай.', 'zebra', 'king jet'], ['The king has a jet.', 'Хаан онгоцтой.', 'jet', 'van queen']] },
+];
+/* хос үсэг: [авиа, жишээ үг, тайлбар] */
+const PAIRS = {
+  sh: ['ш', 'ship', 'S, H хоёр нийлээд нэг «ш» авиа болно. «с», «х» гэж тусад нь уншихгүй.'],
+  ch: ['ч', 'chips', 'C, H хоёр нийлээд нэг «ч» авиа болно.'],
+  th: ['th', 'bath', 'Монгол хэлэнд ийм авиа байхгүй. Хэлнийхээ үзүүрийг шүднийхээ завсраар жаахан гаргаад зөөлөн үлээнэ.'],
+  ck: ['к', 'sock', 'C, K хоёр хамтдаа ганц «к» гэж дуудагдана. Үгийн төгсгөлд ирдэг.'],
+  ng: ['нг', 'ring', '«Монгол» гэдэг үгийн «нг» шиг. Төгсгөлийн «г»-г тод хэлэхгүй.'],
+  ee: ['ий', 'tree', 'Хоёр E нийлээд урт «ий» авиа болно.'],
+  oo: ['уу', 'spoon', 'Хоёр O нийлээд урт «уу» авиа болно. «оо» биш.'],
+  ai: ['эй', 'rain', 'A, I хоёр нийлээд «эй» авиа болно. «ай» биш.'],
+  oa: ['оу', 'boat', 'O, A хоёр нийлээд «оу» авиа болно. «оа» биш.'],
+};
+/* Бүлэг 2-ын хэсэг: d хос үсэг, w үг, s өгүүлбэр (UNITS-ийнхтэй ижил хэлбэр) */
+const UNITS2 = [
+  { d: 'sh', w: ['ship', 'shell', 'shrimp', 'brush'], s: [['A big ship has a red flag.', 'Том хөлөг онгоц улаан тугтай.', 'ship', 'shell brush'], ['The shell is in the wet sand.', 'Хясаа нойтон элсэнд байна.', 'shell', 'ship shrimp']] },
+  { d: 'ch', w: ['chips', 'chess', 'cherry', 'torch'], s: [['The man has hot chips for lunch.', 'Тэр хүн үдийн хоолондоо халуун шарсан төмстэй.', 'chips', 'cherry torch'], ['We can win a game of chess.', 'Бид шатрын тоглолтод хожиж чадна.', 'chess', 'chips torch']] },
+  { d: 'th', w: ['bath', 'think', 'thumb', 'thread'], s: [['The wet cat is in the bath.', 'Нойтон муур ваннд байна.', 'bath', 'thumb thread'], ['Put the red thread in the box.', 'Улаан утсыг хайрцагт хий.', 'thread', 'bath thumb']] },
+  { d: 'ck', w: ['sock', 'clock', 'truck', 'chick'], s: [['The chick sits on top of a hat.', 'Дэгдээхэй малгайн дээр сууж байна.', 'chick', 'sock truck'], ['The red truck is stuck in the mud.', 'Улаан ачааны машин шаварт суужээ.', 'truck', 'clock sock']] },
+  { d: 'ng', w: ['ring', 'song', 'wing', 'strong'], s: [['Mum has a big gold ring.', 'Ээж том алтан бөгжтэй.', 'ring', 'wing song'], ['We sing a long song.', 'Бид урт дуу дуулдаг.', 'song', 'ring wing']] },
+  { d: 'ee', w: ['tree', 'sheep', 'cheese', 'sleep'], s: [['I can see six black sheep.', 'Би зургаан хар хонь харж байна.', 'sheep', 'tree cheese'], ['We keep the cheese in a box.', 'Бид бяслагаа хайрцагт хадгалдаг.', 'cheese', 'sheep tree']] },
+  { d: 'oo', w: ['spoon', 'tooth', 'boot', 'broom'], s: [['Mix the milk with a spoon.', 'Сүүг халбагаар хутга.', 'spoon', 'boot broom'], ['Get the broom and help me.', 'Шүүрээ аваад надад туслаач.', 'broom', 'tooth spoon']] },
+  { d: 'ai', w: ['rain', 'train', 'snail', 'nail'], s: [['We wait for the next train.', 'Бид дараагийн галт тэргийг хүлээж байна.', 'train', 'snail rain'], ['The snail left a wet trail.', 'Эмгэн хумс нойтон мөр үлдээв.', 'snail', 'train nail']] },
+  { d: 'oa', w: ['boat', 'coat', 'soap', 'road'], s: [['The boat has a big sail.', 'Завь том далбаатай.', 'boat', 'coat soap'], ['Put on a coat, it is cold.', 'Пальтогоо өмс, хүйтэн байна.', 'coat', 'road boat']] },
 ];
 const PARTS = ['Шинэ үсэг', 'Үсгээр үг уншъя', 'Үг, өгүүлбэр бичье'];
 const EXTRA = [['Нэмэлт: амьтад', ['bear', 'horse', 'monkey', 'tiger', 'panda', 'giraffe', 'lion']], ['Нэмэлт: эд зүйлс', ['apple', 'rose', 'umbrella', 'watch', 'nose', 'violin', 'lollipop']]];

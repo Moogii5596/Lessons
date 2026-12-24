@@ -44,3 +44,8 @@ test('E-гүй хуучин тал: хуучин ахиц нь тооцогдо�
   assert.deepEqual(m({ U: 1, E: {} }, old).E, { 0: { s: 1, t: 1 } });
   assert.equal(m(old, { U: 1, E: { 0: { s: 0, t: 50, w: [] } } }).E[0].s, 0);
 });
+test('Бүлэг 2-ын ахиц нэгдэнэ; E-тэй ахицад u=10+ нь 9-р шалгалтыг давсанд тооцуулахгүй', () => {
+  const a = { U: 2, Q: { '10-0': 1 }, K: { sh: { g: 1, b: 0, t: 1 } }, E: { 10: { s: 1, t: 5, w: [] } } }, b = { U: 1, Q: { '11-0': 1 }, E: { 19: { s: -1, t: 9, w: ['sh'] } } };
+  const r = m(a, b); assert.deepEqual(r, m(b, a)); assert.deepEqual(r.Q, { '10-0': 1, '11-0': 1 }); assert.deepEqual(Object.keys(r.E), ['10', '19']);
+  assert.equal(m({ U: 3, Q: { '10-0': 1 } }, { U: 1, E: {} }).E[9], undefined);
+});
