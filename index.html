@@ -47,7 +47,7 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px}button:dis
 #path span{display:flex;gap:6px}#path i{width:16px;height:16px;border-radius:50%;background:#d5dcea}#path i.on{background:var(--ok)}
 #path .now{box-shadow:0 0 0 4px var(--blue)}
 #path i.ex{border-radius:2px;transform:rotate(45deg) scale(.9)}
-#path button{position:relative}#path .lock{background:#e6e9f2;color:#465273}#path .lock i:not(.on){background:#c3cbdc}#path .lk{position:absolute;top:-7px;right:-5px;width:24px;height:24px;padding:4px;border-radius:50%;background:#465273;color:#fff}#ex:disabled{opacity:.6}
+#path button{position:relative}#path .lock{background:#e6e9f2;color:#465273}#path .lock i:not(.on){background:#c3cbdc}#path .lk{position:absolute;top:-7px;right:-5px;width:24px;height:24px;padding:4px;border-radius:50%;background:#465273;color:#fff}#ex:disabled{opacity:.6}#path .final{grid-column:1/-1}#path .final b{font-size:20px}
 .menu{display:grid;gap:10px}.menu button,.list button{display:flex;gap:14px;align-items:center;text-align:left;padding:12px 16px;border-radius:22px}
 .menu b{flex:none;display:grid;place-items:center;width:60px;height:56px;border-radius:16px;background:var(--blue);color:#fff;font-size:22px}
 .menu button>span,.list button>span{flex:1;font-size:19px;line-height:1.25}.menu small,.list small{display:block}
@@ -155,7 +155,7 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <div class="grid"><h2>Хүүхдэдээ өөрөө заах гэж үзсэн үү?</h2><p>Нэг аав оролдоод үзжээ. 38 секундийн хошин яриа, монгол хадмалтай.</p><div class="acts"><button class="go" data-login>Google-ээр эхлэх</button></div></div>
 </div>
 <div>
-<h2>Бүлэг бүр гурван хичээлтэй</h2>
+<h2>Хэсэг бүр гурван хичээлтэй</h2>
 <ol class="steps">
 <li><div class="ex"><span>A</span><span>a</span></div><h3>Үсгээ бичнэ</h3><p>Хэрхэн зурахыг хараад дагаж бичнэ. Дараа нь цээжээрээ бичнэ.</p></li>
 <li><div class="ex"><span>c</span><span>a</span><span>t</span><img src="img/cat.png" alt="муур"></div><h3>Үг уншина</h3><p>Үзсэн үсгээ авиагаар нь нийлүүлж уншаад, зургийг нь олно.</p></li>
@@ -213,7 +213,7 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <img src="img/sun.png" alt="" style="--w:17%;--l:78%;--b:62%"><img src="img/giraffe.png" alt="" style="--w:27%;--l:3%;--b:30%"><img src="img/horse.png" alt="" style="--w:23%;--l:32%;--b:24%"><img src="img/lion.png" alt="" style="--w:18%;--l:58%;--b:12%"><img src="img/cat.png" alt="" style="--w:15%;--l:80%;--b:20%">
 </div>
 <div class="card" id="day"></div>
-<h2>Миний зам</h2>
+<h2>Бүлэг 1</h2>
 <div id="path"></div>
 <p class="undo" id="pnote" role="status" hidden></p>
 <h2>Чөлөөт дасгал</h2>
@@ -225,7 +225,7 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <p data-msg role="status"></p>
 </div>
 <p id="report"></p>
-<p>Нэг бүлэг 3 хичээл, төгсгөлдөө шалгалттай: шинэ үсэг, үсгээр үг унших, үг ба өгүүлбэр бичих. Шалгалтад 80% ба түүнээс дээш зөв бол дараагийн бүлэг нээгдэнэ, унавал хялбар давталт эхэлнэ. Бүлэг дээр удаан дарвал үзсэн гэж тэмдэглэж, шалгалтыг алгасна. Өдөрт нэг хичээл хангалттай.</p>
+<p>Бүлэг 1: 27 хичээл, 9 хэсэгтэй. 3 хичээл тутамд жижиг шалгалт: шинэ үсэг, үсгээр үг унших, үг ба өгүүлбэр бичих. 80% ба түүнээс дээш зөв бол дараагийн 3 хичээл нээгдэнэ, унавал хялбар давталт эхэлнэ. Төгсгөлд нь бүлгийн шалгалт. Хэсэг дээр удаан дарвал үзсэн гэж тэмдэглэж, жижиг шалгалтыг нь алгасна. Өдөрт нэг хичээл хангалттай.</p>
 <p>Англи, монгол хоолой: ElevenLabs-ийн хиймэл хоолой.</p>
 <p>Нэвтрээгүй бол ахиц зөвхөн энэ төхөөрөмж дээр хадгалагдана. <a href="privacy.html" style="color:var(--blue)">Нууцлал</a></p>
 <button id="reset" class="soft">Ахицыг арилгах</button>
