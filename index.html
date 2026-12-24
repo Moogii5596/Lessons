@@ -90,7 +90,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .line{min-height:52px;font-size:26px;text-align:center;border-bottom:4px solid var(--red)}
 .az{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.az button{padding:0;font-size:22px;min-height:56px}.az .done{box-shadow:inset 0 -6px 0 var(--ok)}
 .study{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.study button{border-radius:20px;padding:12px 6px;font-weight:400;line-height:1.3}.study img{display:block;margin:auto}.study b{display:block;font-size:25px}.study i{font-style:normal;color:#a3480c}
-#prof fieldset{border:0;margin:0;padding:0}#prof legend{font-weight:700;padding:0;margin-bottom:8px}#prof .row button{background:var(--soft);font-weight:400}#prof .row [aria-pressed=true]{background:var(--ink);color:#fff}#prof small{display:block;margin-top:6px}
+#prof fieldset{border:0;margin:0;padding:0}#prof legend{font-weight:700;padding:0;margin-bottom:8px}#prof .row button{background:var(--soft);font-weight:400}#prof .row [aria-pressed=true]{background:var(--ink);color:#fff}#prof .two button{flex:1 0 40%}#prof small{display:block;margin-top:6px}
 @media(min-width:760px){
  .faces:not(.demo){grid-template-columns:repeat(auto-fit,minmax(150px,170px))}#home .top{flex-wrap:nowrap}#home .top h1{flex:1}#home .top button{flex:none}
  #land{gap:64px}.hero{grid-template-columns:1.1fr 1fr;align-items:center;gap:32px}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.twin{grid-template-columns:repeat(4,minmax(0,1fr))}#make .card{max-width:620px;width:100%;margin:auto}
@@ -103,6 +103,16 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
  .opts button{font-size:36px;min-height:100px}.az{grid-template-columns:repeat(9,minmax(0,1fr))}.study{grid-template-columns:repeat(4,minmax(0,1fr))}
  .slots button{width:56px;min-height:68px;font-size:40px}.tiles button{width:72px;min-height:72px;font-size:38px}.tiles.wide button{font-size:30px}.line{font-size:34px}
 }
+/* Таблет: бичих талбар том, «Миний дэвтэр» */
+[data-device=tablet] button{min-height:56px}[data-device=tablet] #pad{height:min(56vh,560px)}
+#m0{grid-column:1/-1}#m0:disabled{opacity:.6}
+canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.key{display:block;font-size:16px;font-weight:400}.key::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:6px}
+main:has(.nb){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:relative;display:flex;gap:8px;overflow:auto;padding:4px}.nbl button{flex:none;font-size:24px;position:relative;padding:8px 18px}.nbl [aria-pressed=true]{background:var(--blue);color:#fff}
+.nbl .due::after{content:"";position:absolute;top:7px;right:7px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #fff}
+.nbp{background:var(--card);border-radius:24px;padding:14px;display:grid;gap:10px;justify-items:center}.nbp .row{width:100%}.nbp .say:empty{display:none}.nbp button:disabled{opacity:.45}
+#note{display:block;width:min(100%,(100vh - 330px)*10/7);min-width:min(100%,520px);aspect-ratio:10/7;background:#fff;touch-action:none;cursor:crosshair}
+@media(orientation:landscape){.nb{grid-template-columns:136px 1fr}.nbl{flex-direction:column;max-height:calc(100vh - 130px)}.nbl button{padding:8px 6px}#note{width:min(100%,(100vh - 290px)*10/7)}}
 </style>
 </head>
 <body>
@@ -210,6 +220,9 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <script src="lessons/math.js"></script>
 <script src="voice.js"></script>
 <script src="trace.js"></script>
+<script src="device.js"></script>
+<script src="pen.js"></script>
+<script src="notebook.js"></script>
 <script src="writer.js"></script>
 <script src="app.js"></script>
 <script src="config.js"></script>

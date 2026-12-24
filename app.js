@@ -47,7 +47,10 @@ const nameKey = (n) => {
   if (!clips[`name/${k}`]) { const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: 'audio/mpeg' })); clips[`name/${k}`] = Object.assign(Promise.resolve(url), { url }); }
   return `name/${k}`;
 };
-const tell = (...ks) => { if (!P.C.say) return; const xs = ks.map((k) => (k === 'NAME' ? NAME : `voice/${k}`)).filter(Boolean).map((k) => ({ k })); if (xs.length) { add(xs); toldAt = performance.now(); } };
+/* Нэрийг мэндлэх, хичээл дуусахад үргэлж, бусад үед 5 минутад нэгээс олонгүй хэлнэ */
+let calledAt = -1e9;
+const named = (k) => { const now = performance.now(); if (!NAME || !(k === 'hi' || k.startsWith('done-') || now - calledAt > 3e5)) return ''; calledAt = now; return NAME; };
+const tell = (...ks) => { if (!P.C.say) return; const xs = ks.map((k) => (k === 'NAME' ? named(ks[0]) : `voice/${k}`)).filter(Boolean).map((k) => ({ k })); if (xs.length) { add(xs); toldAt = performance.now(); } };
 const hint = (...ks) => { if (said.has(ks[0])) return; ks.forEach((k) => said.add(k)); tell(...ks); };
 const praise = () => { if (Math.random() < .4) tell(['good1', 'good2', 'good3'][Math.floor(Math.random() * 3)], 'NAME'); };
 const robot = (t) => {
@@ -65,7 +68,7 @@ let writer = null, back = null;
 const drop = () => { if (writer) { writer.stop(); writer = null; } };
 const show = (id) => { drop(); for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id; if (id === 'home') home(); scrollTo(0, 0); };
 /* Дэлгэцийн гарчгаар зааврыг нь хэлнэ, нэг хичээлд нэг удаа */
-const GUIDE = { 'Шинэ үсэг': 'meet', 'Үсгээ ол': 'find', 'Хосыг нь ол': 'pair', 'Аль үсэг вэ?': 'hear', 'Шинэ үгс': 'intro', 'Үг уншъя': 'read', 'Сонсоод ол': 'listen', 'Дутуу үсэг': 'gap', 'Цээжээр бичье': 'spell', 'Хосыг нь холбо': 'match', 'Өгүүлбэр уншъя': 'grasp', 'Өгүүлбэр бичье': 'sentence', 'Андуурдаг үсэг': 'trap', 'Тоо бодох': 'math' };
+const GUIDE = { 'Шинэ үсэг': 'meet', 'Үсгээ ол': 'find', 'Хосыг нь ол': 'pair', 'Аль үсэг вэ?': 'hear', 'Шинэ үгс': 'intro', 'Үг уншъя': 'read', 'Сонсоод ол': 'listen', 'Дутуу үсэг': 'gap', 'Цээжээр бичье': 'spell', 'Хосыг нь холбо': 'match', 'Өгүүлбэр уншъя': 'grasp', 'Өгүүлбэр бичье': 'sentence', 'Андуурдаг үсэг': 'trap', 'Тоо бодох': 'math', 'Миний дэвтэр': 'book' };
 const stage = (title, html, onBack) => { drop(); if ($('stage').hidden) show('stage'); $('title').textContent = title; $('body').innerHTML = html; back = onBack || (() => show('home')); scrollTo(0, 0); if (GUIDE[title]) hint(GUIDE[title]); };
 const bar = (n, i) => { $('fbar').hidden = !n; if (n) { $('fbar').firstElementChild.style.width = `${i / n * 100}%`; $('fbar').setAttribute('aria-valuenow', i); $('fbar').setAttribute('aria-valuemax', n); } };
 $('back').onclick = () => { quiet(); bar(0); back(); };
@@ -303,6 +306,7 @@ function home() {
   const l = Object.keys(L).filter((c) => P.L[c] && P.L[low(c)]).length, all = Object.keys(WORDS), w = all.filter((x) => P.W[x]).length;
   const row = (id, t, h, s, v) => `<button id="${id}"><b>${t}</b><span>${h}<small>${s}</small><span class="mini"><i style="width:${v * 100}%"></i></span></span></button>`;
   $('menu').innerHTML = row('m1', 'Aa', 'Үсэг бичих', `Сурсан: ${l} / 26`, l / 26) + row('m2', 'cat', 'Үг цээжлэх', `Цээжилсэн: ${w} / ${all.length}`, w / all.length) + row('m3', 'B?', 'Андуурдаг үсэг', P.T ? `Хамгийн өндөр оноо: ${P.T} / 8` : '«в» үү, «б» үү?', P.T / 8) + row('m4', '7+5', 'Тоо бодох', P.N ? `Түвшин: ${P.N} / ${MK.length}` : 'Насанд нь тохирсон бодлогууд', P.N / MK.length);
+  if (Device.kind() === 'tablet') { const x = learned(); $('menu').insertAdjacentHTML('afterbegin', `<button id="m0"><b>${PENCIL}</b><span>Миний дэвтэр<small>${x.length ? `${x.filter((y) => y.length === 1).length} үсэг, ${x.filter((y) => y.length > 1).length} үгээ давтаж бичнэ` : 'Эхний үсгээ сурсны дараа нээгдэнэ'}</small></span></button>`); $('m0').disabled = !x.length; $('m0').onclick = notebook; }
   $('m1').onclick = letters; $('m2').onclick = sets; $('m3').onclick = traps; $('m4').onclick = () => math();
   const bad = Object.keys(P.M).filter((x) => P.M[x] > 0), weak = Object.keys(P.K).filter((c) => P.K[c].b > P.K[c].g).map(up);
   $('report').textContent = `Дууссан хичээл: ${done} / 27. ` + (bad.length || weak.length ? `Одоогоор хэцүү байгаа: ${[...weak, ...bad].slice(0, 10).join(', ')}. Хичээл эдгээрийг өөрөө буцааж давтуулна.` : 'Одоогоор хүндрэлтэй үсэг, үг алга.');
@@ -312,6 +316,37 @@ function unit(u) {
   stage(`${u + 1}-р нэгж: ${[...x.l].join(' ')}`, `<div class="list">${PARTS.map((t, p) => `<button><b class="num ${P.Q[`${u}-${p}`] ? 'on' : ''}">${number(u, p)}</b><span>${t}<small>${p ? x.w.join(', ') : [...x.l].slice(0, 2).map((c) => c + low(c)).join(' ')}</small></span></button>`).join('')}</div><p class="undo" id="unote" role="status" hidden></p><button class="soft" id="all">${[0, 1, 2].every((p) => P.Q[`${u}-${p}`]) ? 'Энэ нэгжийг үзээгүй болгох' : 'Энэ нэгжийг үзсэн болгох'}</button><p class="c">Нэг хичээлийг үзсэн болгох бол дээр нь удаан дараарай.</p>`);
   [...$('body').querySelectorAll('.list button')].forEach((b, p) => hold(b, () => runLesson(u, p), () => seen(u, [p], () => unit(u))));
   $('all').onclick = () => seen(u, [0, 1, 2], () => unit(u));
+}
+
+/* ── Миний дэвтэр (таблет) ── */
+const PENCIL = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg>';
+/* Сурсан үсэг (том, жижиг хоёулаа), үг: бичиж, цээжилсэн, эсвэл үзсэн болгосон */
+const learned = () => {
+  const ok = (u, p) => !!P.Q[`${u}-${p}`];
+  return [...UNITS.flatMap((x, u) => [...x.l].filter((c, i) => (P.L[c] && P.L[low(c)]) || ok(u, i < 2 ? 0 : 1))), ...Object.keys(WORDS).filter((w) => P.W[w] || P.V[w] || UNITS.some((x, u) => x.w.includes(w) && ok(u, 2)))];
+};
+const shaky = (x) => (x.length === 1 ? (P.K[low(x)]?.b || 0) > (P.K[low(x)]?.g || 0) : P.M[x] > 0 || dueWords(99).includes(x));
+let hidden = false;
+function notebook() {
+  const items = learned(), who = KEY; if (!items.length) return show('home');
+  said = new Set();
+  stage('Миний дэвтэр', `<div class="nb"><div class="nbl" id="nl">${items.map((x) => `<button data-x="${x}" class="${shaky(x) ? 'due' : ''}">${x.length === 1 ? x + low(x) : x}</button>`).join('')}</div>
+   <div class="nbp"><div class="cue" id="nc"></div><canvas id="note" aria-label="Дэвтрийн хуудас"></canvas>
+   <div class="row"><button class="soft" id="nh"></button><button class="soft" id="nu">Сүүлийн зураасыг болих</button><button class="soft" id="nx">Бүгдийг арилгах</button></div><p class="say" id="ns" role="status"></p></div></div>`);
+  $('title').insertAdjacentHTML('beforeend', items.some(shaky) ? '<small class="key">Цэгтэйг нь давтаарай</small>' : '');
+  let now = '';
+  const N = writer = Notebook($('note'), async (s) => { tools(); const x = now, ok = await Notes.put(who, x, s); if (writer === N) say('ns')(ok ? '' : 'Энэ хөтөч дээр хадгалагдахгүй байна. Хуудсаа хаавал арилна', ok ? '' : 'bad'); });
+  const tools = () => { const s = N.state(); $('nu').disabled = !s.back; $('nx').disabled = !s.some; $('nh').textContent = hidden ? 'Загвар харах' : 'Цээжээр бичих'; };
+  /* Загварыг нуухад үгийн зураг, утга л үлдэнэ */
+  const cue = () => { const one = now.length === 1; $('nc').innerHTML = `${one ? '' : pic(now, 56)}<b class="what">${hidden ? '?' : one ? now + low(now) : now}</b><span>${one ? `<b>«${L[now][0]}»</b> үсэг` : WORDS[now][1]}</span><button class="soft" id="nv">Сонсох</button>`; $('nv').onclick = () => speak(now); };
+  const open = async (x) => {
+    now = x; [...$('nl').children].forEach((b) => { const on = b.dataset.x === x; b.setAttribute('aria-pressed', on); if (on) { const l = $('nl'); l.scrollTo({ left: b.offsetLeft - l.clientWidth / 2 + b.clientWidth / 2, top: b.offsetTop - l.clientHeight / 2 + b.clientHeight / 2 }); } });
+    cue(); N.open('', []); const s = await Notes.get(who, x); if (now !== x || writer !== N) return;
+    N.model(!hidden); N.open(x.length === 1 ? `${x} ${low(x)}` : x, s); tools();
+  };
+  [...$('nl').children].forEach((b) => (b.onclick = () => { if (b.dataset.x !== now) { open(b.dataset.x); speak(b.dataset.x); } }));
+  $('nh').onclick = () => { hidden = !hidden; N.model(!hidden); cue(); tools(); }; $('nu').onclick = () => { N.undo(); }; $('nx').onclick = () => { N.clear(); };
+  document.fonts.load('100px Andika').catch(() => {}).then(() => { if (writer === N) open(items.find(shaky) || items[0]); });
 }
 
 /* ── Чөлөөт дасгал ── */
@@ -360,12 +395,13 @@ function math() {
 /* ── Тохиргоо ── */
 const F = [['age', 'Нас', ['5–6', '7–8', '9–12', '13+'], 'Өнгө, загвар, бичих нарийвчлал, үг эвлүүлэх нэмэлт үсэг, тооны хүндийг тохируулна.'], ['lvl', 'Англи үсгээ мэдэх үү?', ['Мэдэхгүй', 'Зарим', 'Бүгдийг'], 'Үсэг бүрийг хэдэн удаа бичихийг тохируулна.'], ['say', 'Монгол дуут заавар', ['Унтраах', 'Асаах'], 'Хийх зүйлийг монголоор хэлж өгнө. Англи дуудлага хэвээр.']];
 function prof() {
-  $('pform').innerHTML = F.map((f) => `<fieldset><legend>${f[1]}</legend><div class="row">${f[2].map((o, i) => `<button aria-pressed="${P.C[f[0]] === i}" data-k="${f[0]}" data-i="${i}">${o}</button>`).join('')}</div><small>${f[3]}</small></fieldset>`).join('') ;
-  $('pform').querySelectorAll('button').forEach((b) => (b.onclick = () => { if (b.dataset.k === 'age' && P.C.age !== +b.dataset.i) P.N = 0; P.C[b.dataset.k] = +b.dataset.i; save(); theme(); prof(); }));
+  $('pform').innerHTML = F.map((f) => `<fieldset><legend>${f[1]}</legend><div class="row">${f[2].map((o, i) => `<button aria-pressed="${P.C[f[0]] === i}" data-k="${f[0]}" data-i="${i}">${o}</button>`).join('')}</div><small>${f[3]}</small></fieldset>`).join('') + `<fieldset><legend>Төхөөрөмж</legend><div class="row two">${[['', `Өөрөө таних (${Device.KINDS[Device.auto()].toLowerCase()})`], ...Object.entries(Device.KINDS)].map(([v, t]) => `<button aria-pressed="${Device.chosen() === v}" data-dev="${v}">${t}</button>`).join('')}</div><small>«Миний дэвтэр» зөвхөн таблетад гарна. Буруу танисан бол эндээс сонгоорой.</small></fieldset>`;
+  $('pform').querySelectorAll('[data-dev]').forEach((b) => (b.onclick = () => { Device.choose(b.dataset.dev); prof(); }));
+  $('pform').querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { if (b.dataset.k === 'age' && P.C.age !== +b.dataset.i) P.N = 0; P.C[b.dataset.k] = +b.dataset.i; save(); theme(); prof(); }));
 }
 $('toprof').onclick = () => { prof(); show('prof'); };
 let sure = 0;
-$('reset').onclick = (e) => { if (!sure) { sure = 1; e.target.textContent = 'Үнэхээр арилгах уу? Дахин дарна уу'; setTimeout(() => { sure = 0; e.target.textContent = 'Ахицыг арилгах'; }, 4000); return; } sure = 0; P = { ...blank(), C: P.C, R: Date.now() }; save(); home(); e.target.textContent = 'Арилгалаа'; };
+$('reset').onclick = (e) => { if (!sure) { sure = 1; e.target.textContent = 'Үнэхээр арилгах уу? Дахин дарна уу'; setTimeout(() => { sure = 0; e.target.textContent = 'Ахицыг арилгах'; }, 4000); return; } sure = 0; P = { ...blank(), C: P.C, R: Date.now() }; Notes.forget(KEY); save(); home(); e.target.textContent = 'Арилгалаа'; };
 /* Насны бүлгээр загвар солигдоно (index.html-ийн [data-age]) */
 const theme = () => { document.documentElement.dataset.age = P.C.age; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); };
 /* Дууг ар талд урьдчилж ачаална */

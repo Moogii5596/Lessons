@@ -14,5 +14,8 @@
 - CSP `vercel.json`-д: inline script, гадны хаяг ажиллахгүй.
 - Нэвтрэлт, танилцуулга, хэрэглэгч сонгох: `account.js` (Supabase Auth, Google, PKCE), нэгтгэх дүрэм `merge.js`, хаяг `config.js`. Нэг бүртгэлд 8 хүртэл хэрэглэгч (`lessons_profiles`), ахиц нь `localStorage`-д `lessons-p-<id>`; `english-kid-1` нь зочных. `lessons_progress` нь хуучин нэг мөрийн ахиц, эхний хэрэглэгчид шилжинэ. Насны загвар: `index.html`-ийн `[data-age]`. service_role ашиглахгүй. `vendor/supabase.js` = supabase-js 2.120.0 UMD.
 - Migration: `supabase/migrations/`, зөвхөн `lessons_` угтвар. `public` схем API-д хаалттай: клиент `ubzamch_api.lessons_progress` view-ээр (security_invoker) ханддаг.
+- Төхөөрөмж: `device.js` (`Device.kind()`, `html[data-device]`); гараар сонгосон нь `lessons-device`. Үзэг: `pen.js` (даралт, алга тоохгүй), бичих талбар бүр `Pen.bind`-ээр холбогдоно.
+- «Миний дэвтэр» (зөвхөн таблет): `notebook.js`, зураас IndexedDB `lessons-notebook`, түлхүүр `<ахицын түлхүүр>|<үсэг, үг>`; серверт илгээхгүй. Хэрэглэгч устгахад `Notes.forget`.
+- Нэр хэлэх: мэндлэх, хичээл дуусахад үргэлж, бусад үед 5 минутад нэгээс олонгүй (`named`).
 - Шалгалт: `npm run check`.
 - Фонт Andika (OFL, `fonts/OFL.txt`), зураг Noto Emoji.

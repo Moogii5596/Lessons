@@ -104,7 +104,7 @@
         const data = { ...base, C: { ...base.C, age }, U: Date.now() }, row = { id: crypto.randomUUID(), kind, name, avatar, age };
         const { error } = await table().insert({ ...row, data }); if (error) throw error;
         list.push(row); keep(); ls.set(keyOf(row.id), JSON.stringify(data));
-        if (take) { ls.set(GUEST, null); old = null; client.from('lessons_progress').update({ data: { moved: row.id } }).eq('user_id', user.id).then(() => {}, () => {}); }
+        if (take) { await Notes.move(GUEST, keyOf(row.id)); ls.set(GUEST, null); old = null; client.from('lessons_progress').update({ data: { moved: row.id } }).eq('user_id', user.id).then(() => {}, () => {}); }
         if (!window.Lessons.voiced(name)) { say('Нэрийг нь хэлж сурч байна…'); await within(voice(name), 9000); }
         enter(row.id);
       } catch (e) { $('msave').disabled = false; say(/limit/.test(e?.message || '') ? 'Нэг бүртгэлд 8 хүртэл хэрэглэгч нээнэ.' : 'Хадгалж чадсангүй. Интернэтээ шалгаад дахин оролдоорой.', true); }
@@ -116,7 +116,7 @@
     };
     paint();
   };
-  const forget = (id) => { list = list.filter((x) => x.id !== id); keep(); ls.set(keyOf(id), null); dirty.delete(id); };
+  const forget = (id) => { list = list.filter((x) => x.id !== id); keep(); ls.set(keyOf(id), null); Notes.forget(keyOf(id)); dirty.delete(id); };
 
   /* ── Ахиц: татах → нэгтгэх → илгээх. Зэрэг дуудвал дараалуулна ── */
   const once = async (id) => {
@@ -155,7 +155,7 @@
     c.auth.onAuthStateChange((ev, s) => { if (s) user = s.user; });
     const owner = ls.get(OWNER); if (owner && owner !== user.id) clean();
     const { data: rows, error: e1 } = await table().select('id,kind,name,avatar,age,data').order('created_at'); if (e1) throw e1;
-    for (const x of list) if (!rows.some((r) => r.id === x.id)) ls.set(keyOf(x.id), null);
+    for (const x of list) if (!rows.some((r) => r.id === x.id)) { ls.set(keyOf(x.id), null); Notes.forget(keyOf(x.id)); }
     for (const r of rows) {
       const mine = json(ls.get(keyOf(r.id))), next = mergeProgress(mine, some(r.data) || r.data.U ? r.data : null);
       if (next && r.id !== active) ls.set(keyOf(r.id), JSON.stringify(next));
@@ -187,7 +187,7 @@
     clearTimeout(timer); if (running) await running;
     try { await load(); for (const t of ['lessons_profiles', 'lessons_progress']) { const { error } = await client.from(t).delete().eq('user_id', user.id); if (error) throw error; } }
     catch { return say('Устгаж чадсангүй. Дахин оролдоорой.', true); }
-    ls.set(GUEST, null); await leave('Бүх хэрэглэгч, ахицыг устгаж, бүртгэлээс гарлаа.');
+    for (const x of list) Notes.forget(keyOf(x.id)); Notes.forget(GUEST); ls.set(GUEST, null); await leave('Бүх хэрэглэгч, ахицыг устгаж, бүртгэлээс гарлаа.');
   };
   $('glogout').onclick = out; $('wout').onclick = out; $('wedit').onclick = () => who(!managing);
   all('[data-login]').forEach((b) => (b.onclick = () => login(b))); all('[data-guest]').forEach((b) => (b.onclick = guest));

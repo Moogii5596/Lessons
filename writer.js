@@ -29,11 +29,7 @@ const Writer = (() => {
       }
       return true;
     };
-    const line = (pts, color, lw = f * PEN) => {
-      cx.strokeStyle = color; cx.lineWidth = lw; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath();
-      pts.forEach((p, i) => (i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])));
-      if (pts.length === 1) cx.lineTo(pts[0][0] + .1, pts[0][1]); cx.stroke();
-    };
+    const line = (pts, color, lw = f * PEN) => Pen.line(cx, pts, color, lw);
     const dot = (p, n) => {
       const r = Math.max(11, f * .062); cx.fillStyle = '#1b7a43'; cx.beginPath(); cx.arc(p[0], p[1], r, 0, 7); cx.fill();
       cx.fillStyle = '#fff'; cx.font = `700 ${r * 1.35}px ${FONT}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(n, p[0], p[1] + r * .06); cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
@@ -87,25 +83,24 @@ const Writer = (() => {
       say({ order: 'Хэлбэр нь зөв. Гэхдээ зурах дараалал нь өөр. Дахиад харъя', more: 'Дутуу байна. Дахиад харъя', shape: 'Арай өөр боллоо. Дахиад харъя' }[why], 'bad');
       timer = setTimeout(() => { ink = []; busy = false; done(false, why); }, 1700);
     };
-    const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const tol = () => Math.max(24, f * (Lessons.get().C.age === 0 ? .17 : .15));
 
-    canvas.onpointerdown = (e) => {
-      e.preventDefault(); if (busy || cur || k >= S.length) return;
-      try { canvas.setPointerCapture(e.pointerId); } catch {}
-      clearTimeout(idle); cur = [at(e)];
+    let was = 0; /* алга хүрсэн бол буцаах байр */
+    const down = (p) => {
+      if (busy || cur || k >= S.length) return false;
+      clearTimeout(idle); cur = [p]; was = tr ? tr.i : 0;
       if (mode === 'memory') ink.push(cur);
       else {
         if (!tr || !tr.i) tr = Trace.tracker(S[k], tol());
         else if (Trace.dist(cur[0], S[k][Math.min(tr.i, S[k].length - 1)]) < tol() * 1.6) { tr.bad = ''; tr.off = 0; tr.last = null; }
-        else { cur = null; say(HINT.start, 'bad'); return; }
+        else { cur = null; say(HINT.start, 'bad'); return false; }
         tr.feed(cur[0]);
       }
       paint();
     };
-    canvas.onpointermove = (e) => {
-      if (!cur) return; const p = at(e); cur.push(p);
-      if (mode !== 'memory') { tr.feed(p); if (tr.bad) return drop(tr.bad); if (tr.done()) return next(); }
+    const move = (p) => {
+      if (!cur) return false; cur.push(p);
+      if (mode !== 'memory') { tr.feed(p); if (tr.bad) { drop(tr.bad); return false; } if (tr.done()) { next(); return false; } }
       paint();
     };
     const drop = (why) => {
@@ -114,7 +109,7 @@ const Writer = (() => {
       if (errs % 3 === 0) { timer = setTimeout(() => { tr = null; demo(() => say('Одоо чи бичээрэй')); }, 700); busy = true; }
     };
     const next = () => { cur = null; tr = null; k++; if (k >= S.length) { win(); return; } say(S.length > 1 ? `Сайн! Одоо ${k + 1}-р зураас` : 'Сайн!', 'good'); paint(); };
-    canvas.onpointerup = canvas.onpointercancel = () => {
+    const up = () => {
       if (!cur) return;
       if (mode !== 'memory') {
         if (tr.bad) return drop(tr.bad);
@@ -125,6 +120,8 @@ const Writer = (() => {
       if (r === 'ok') return win();
       idle = setTimeout(() => lose(Trace.judge(ink, S, f, Lessons.get().C.age === 0 ? 1.2 : 1)), 1600);
     };
+    const cancel = () => { if (!cur) return; cur = null; if (mode === 'memory') ink.pop(); else if (was) { tr.i = was; tr.bad = ''; tr.off = 0; tr.last = null; } else tr = null; paint(); };
+    Pen.bind(canvas, { start: down, move, end: up, cancel });
     const ro = new ResizeObserver(() => { if (text && !busy && canvas.clientWidth && (Math.abs(canvas.clientWidth - w) > 1 || Math.abs(canvas.clientHeight - h) > 1)) { k = 0; ink = []; cur = tr = null; if (layout()) paint(); } });
     ro.observe(canvas);
     const reset = () => { stop(); k = 0; ink = []; cur = tr = null; flash = ''; if (layout()) paint(); };
