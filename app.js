@@ -21,7 +21,18 @@ const word = (w, ok) => { const v = P.V[w] || { s: 0 }; P.V[w] = { s: ok ? Math.
 const dueWords = (n) => Object.keys(P.V).filter((w) => WORDS[w] && Date.now() - P.V[w].t >= GAP[P.V[w].s] * DAY - DAY / 3).sort((a, b) => P.V[a].t - P.V[b].t).slice(0, n);
 
 /* ── Дуу ── */
+/* Бэлэн бичлэг (audio/): үсэг, үг, өгүүлбэр. Нээгдэхгүй бол төхөөрөмжийн хоолойгоор уншина */
+const slug = (t) => (/^[a-z]$/i.test(t) ? `letter-${low(t)}` : low(t).replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''));
+const clips = {}, player = new Audio(); let turn = 0;
+const clip = (k) => (clips[k] ||= fetch(`audio/${k}.mp3`).then((r) => { if (!r.ok) throw new Error('audio'); return r.blob(); }).then((b) => (clips[k].url = URL.createObjectURL(b))).catch((e) => { delete clips[k]; throw e; }));
 const speak = (t) => {
+  const me = ++turn, k = slug(t); player.pause(); try { window.speechSynthesis?.cancel(); } catch {}
+  const play = (url) => { if (me !== turn) return; player.src = url; $('mute').hidden = true; return player.play(); };
+  const fail = (e) => { if (me === turn && !/NotAllowed|Abort/.test(e.name)) robot(t); };
+  if (clips[k]?.url) { play(clips[k].url).catch(fail); return; } /* товч дарсан агшинд нь шууд тоглуулна (iOS) */
+  clip(k).then(play).catch(fail);
+};
+const robot = (t) => {
   const y = window.speechSynthesis; if (!y || !window.SpeechSynthesisUtterance) { $('mute').hidden = false; return; }
   try {
     y.cancel(); const u = new SpeechSynthesisUtterance(t), v = y.getVoices().filter((x) => /^en/i.test(x.lang));
@@ -307,4 +318,6 @@ $('toprof').onclick = () => { prof(); show('prof'); };
 let sure = 0;
 $('reset').onclick = (e) => { if (!sure) { sure = 1; e.target.textContent = 'Үнэхээр арилгах уу? Дахин дарна уу'; setTimeout(() => { sure = 0; e.target.textContent = 'Ахицыг арилгах'; }, 4000); return; } sure = 0; P = { ...blank(), C: P.C, R: Date.now() }; save(); home(); e.target.textContent = 'Арилгалаа'; };
 home();
+/* Дууг ар талд урьдчилж ачаална */
+(async () => { for (const t of [...Object.keys(L), ...Object.keys(WORDS), 'yo-yo', ...UNITS.flatMap((x) => x.s.map((y) => y[0]))]) await clip(slug(t)).catch(() => {}); })();
 }

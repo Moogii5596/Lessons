@@ -83,3 +83,10 @@ test('гараа өргөөд босоо зураасыг дээрээс нь з
   for (const c of 'adqu') { const [s] = letter(c), i = Trace.turn(s, Trace.turn(s, 0) > s.length * .5 ? 0 : Trace.turn(s, 0)); assert.equal(Trace.judge([s.slice(0, i - 8), s.slice(i)], letter(c), F), 'ok', c); }
 });
 test('заавар зураас огцом эргэлт дээр тасарна', () => { for (const c of 'abdghmnpqru') { const [s] = letter(c); assert.ok(Trace.turn(s, 0) < s.length - 3, c); } for (const c of 'cosl') { const [s] = letter(c); assert.equal(Trace.turn(s, 0), s.length - 1, c); } });
+test('дуугаргах үсэг, үг, өгүүлбэр бүр бичлэгтэй, интернэтгүй үед ч байна', () => {
+  const slug = (t) => (/^[a-z]$/i.test(t) ? `letter-${t.toLowerCase()}` : t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''));
+  const need = [...ABC, ...Object.keys(WORDS), ...Object.values(L).map((x) => x[2]), ...T.map((x) => x[0]), ...UNITS.flatMap((u) => u.s.map((x) => x[0]))].map(slug);
+  const { FILES } = vm.runInNewContext(`${read('sw.js')}\n;({FILES})`, { self: { addEventListener() {} } });
+  for (const n of need) { assert.ok(fs.existsSync(`${__dirname}/../audio/${n}.mp3`), n); assert.ok(FILES.includes(`audio/${n}.mp3`), `sw ${n}`); }
+  for (const f of FILES) if (/\.(mp3|png)$/.test(f)) assert.ok(fs.existsSync(`${__dirname}/../${f}`), f);
+});
