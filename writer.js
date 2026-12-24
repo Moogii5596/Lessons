@@ -80,7 +80,7 @@ const Writer = (() => {
     const win = () => { busy = true; flash = '#1b7a43'; paint(); say('Зөв!', 'good'); timer = setTimeout(() => { flash = ''; busy = false; done(true); }, 750); };
     const lose = (why) => {
       errs++; busy = true;
-      say({ order: 'Хэлбэр нь зөв. Гэхдээ зурах дараалал нь өөр. Дахиад харъя', more: 'Дутуу байна. Дахиад харъя', shape: 'Арай өөр боллоо. Дахиад харъя' }[why], 'bad');
+      say({ order: 'Хэлбэр нь зөв. Гэхдээ зурах дараалал нь өөр. Дахиад харъя', more: 'Жаахан дутуу байна. Дахиад харъя', shape: 'Арай өөр боллоо. Дахиад харъя' }[why], 'bad');
       timer = setTimeout(() => { ink = []; busy = false; done(false, why); }, 1700);
     };
     const tol = () => Math.max(24, f * (Lessons.get().C.age === 0 ? .17 : .15));
@@ -106,7 +106,7 @@ const Writer = (() => {
     const drop = (why) => {
       /* зурсан хэсэг хэвээр: ногоон цэгээс үргэлжлүүлнэ */
       cur = null; if (!tr.i) tr = null; errs++; say(tr ? 'Зураасаас гарчихлаа. Ногоон цэгээс үргэлжлүүлээрэй' : HINT[why], 'bad'); paint();
-      if (errs % 3 === 0) { timer = setTimeout(() => { tr = null; demo(() => say('Одоо чи бичээрэй')); }, 700); busy = true; }
+      if (errs % 3 === 0) { timer = setTimeout(() => { tr = null; demo(() => say('Одоо өөрөө бичээрэй')); }, 700); busy = true; }
     };
     const next = () => { cur = null; tr = null; k++; if (k >= S.length) { win(); return; } say(S.length > 1 ? `Сайн! Одоо ${k + 1}-р зураас` : 'Сайн!', 'good'); paint(); };
     const up = () => {
@@ -126,8 +126,8 @@ const Writer = (() => {
     ro.observe(canvas);
     const reset = () => { stop(); k = 0; ink = []; cur = tr = null; flash = ''; if (layout()) paint(); };
     return {
-      set(t, m, show) { text = t; mode = m; errs = 0; reset(); const hint = { guide: 'Ногоон цэгээс эхэлж, сумны дагуу зураарай', memory: 'Дээрхийг хараад тогтоо. Бичиж эхлэхэд далдарна' }[m]; if (show) demo(() => say(hint)); else say(hint); },
-      demo: () => { const keep = mode; demo(() => { mode = keep; reset(); say('Одоо чи бичээрэй'); }); },
+      set(t, m, show) { text = t; mode = m; errs = 0; reset(); const hint = { guide: 'Ногоон цэгээс эхэлж, сумны дагуу зураарай', memory: 'Дээрхийг хараад тогтоогоорой. Бичиж эхлэхэд арилна' }[m]; if (show) demo(() => say(hint)); else say(hint); },
+      demo: () => { const keep = mode; demo(() => { mode = keep; reset(); say('Одоо өөрөө бичээрэй'); }); },
       clear: () => { reset(); say('Дахиад эхэлье'); },
       errors: () => errs, stop() { stop(); ro.disconnect(); text = ''; },
       /* туршилтад */ targets: () => S,
