@@ -4,7 +4,7 @@ const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { co
 const low = (c) => c.toLowerCase(), up = (c) => c.toUpperCase();
 
 /* ── Ахиц ──
-   L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q дууссан хичээл ("0-1") · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · D хичээллэсэн өдөр · T, N тоглоом, тоо · I дундаа яваа хичээл: {k аль, i алхам, s алхмууд, b, m эхлэх үеийн алдаа} */
+   L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q хичээл ("0-1"): 1 хийсэн, 2 мэддэг гэж үзсэн болгосон, 0 болиулсан · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · D хичээллэсэн өдөр · T, N тоглоом, тоо · I дундаа яваа хичээл: {k аль, i алхам, s алхмууд, b, m эхлэх үеийн алдаа} */
 const C0 = { age: 1, lvl: 0 };
 const blank = () => ({ L: {}, K: {}, Q: {}, W: {}, V: {}, M: {}, T: 0, N: 0, D: {}, I: null, C: { ...C0 } });
 let P = blank(), older = false;
@@ -241,7 +241,7 @@ const runLesson = (u, p) => {
   back = () => show('home');
   const go = () => { bar(steps.length, i); if (i >= steps.length) return end(); const keep = back; const [n, ...a] = steps[i]; STEP[n](...a)(() => { i++; if (P.I?.k === k) P.I.i = i; if (i * 2 >= steps.length) P.D[today()] = 1; save(); go(); }); back = keep; };
   const end = () => {
-    bar(0); P.Q[k] = 1; P.D[today()] = 1; P.I = null; save();
+    bar(0); P.Q[k] ||= 1; P.D[today()] = 1; P.I = null; save();
     const weak = Object.keys(P.K).filter((c) => P.K[c].b > (B0[c] || 0)).map((c) => `${up(c)}${c}`), bad = Object.keys(P.M).filter((w) => P.M[w] > (M0[w] || 0)), n = nextLesson();
     stage('Хичээл дууслаа', card(`<div class="c">${pic('lion', 130)}</div><h2 class="c">Хичээл ${number(u, p)} дууслаа!</h2>${stars()}
       ${weak.length || bad.length ? `<p class="c">Дараа дахин давтах: <b>${[...weak, ...bad].join(', ')}</b></p>` : '<p class="c">Бүгдийг нь зөв хийлээ. Маш сайн!</p>'}
@@ -253,7 +253,8 @@ const runLesson = (u, p) => {
 
 /* ── Нүүр ── */
 const star = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.6 5.7 21.500l1.700-7.200L2 9.600 9 9z" fill="${on ? '#f2a900' : '#fff'}" stroke="#1d2b53" stroke-width="1.500" stroke-linejoin="round"/></svg>`;
-const stars = () => { const n = Object.keys(P.D).length, k = n ? (n - 1) % 8 + 1 : 0; return `<div class="stars" role="img" aria-label="${n} өдөр хичээллэсэн">${Array.from({ length: 8 }, (_, i) => star(i < k)).join('')}</div>`; };
+/* Од: хичээллэсэн өдөр бүрд нэг, үзсэн болгосон хичээл бүрд нэг. Эгнээ 8, илүү бол нийтийг нь бичнэ */
+const stars = () => { const n = Object.keys(P.D).length + Object.values(P.Q).filter((v) => v === 2).length, k = n ? (n - 1) % 8 + 1 : 0; return `<div class="stars" role="img" aria-label="Нийт ${n} од">${Array.from({ length: 8 }, (_, i) => star(i < k)).join('')}</div>${n > 8 ? `<p class="c">Нийт <b>${n}</b> од</p>` : ''}`; };
 /* Удаан дарах (0.6 сек): хичээлийг үзсэн болгох, эсвэл болиулах. Q-д 0 гэж үлдээдэг нь өөр төхөөрөмжөөс буцаж орохоос сэргийлнэ */
 const hold = (b, tap, long) => {
   let t = 0, held = false, x = 0, y = 0; const stop = () => { clearTimeout(t); b.classList.remove('hold'); };
@@ -265,7 +266,7 @@ const hold = (b, tap, long) => {
 };
 const seen = (u, ps, redraw) => {
   const was = JSON.stringify([P.Q, P.V, P.I]), on = !ps.every((p) => P.Q[`${u}-${p}`]);
-  for (const p of ps) { const k = `${u}-${p}`; P.Q[k] = on ? 1 : 0; if (on && P.I?.k === k) P.I = null; }
+  for (const p of ps) { const k = `${u}-${p}`; P.Q[k] = on ? P.Q[k] || 2 : 0; if (on && P.I?.k === k) P.I = null; }
   if (on && ps.includes(2)) for (const w of UNITS[u].w) P.V[w] ||= { s: 0, t: Date.now() }; /* үгийг нь маргаашаас давтуулна */
   save(); redraw();
   const what = ps.length > 1 ? `${u + 1}-р нэгж` : `Хичээл ${number(u, ps[0])}`, e = $('stage').hidden ? $('pnote') : $('unote');
