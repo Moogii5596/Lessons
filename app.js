@@ -4,7 +4,7 @@ const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { co
 const low = (c) => c.toLowerCase(), up = (c) => c.toUpperCase();
 
 /* ── Ахиц ──
-   L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q хичээл ("0-1"): 1 хийсэн, 2 мэддэг гэж үзсэн болгосон, 0 болиулсан · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · B үгийн картаар цээжилсэн үг: 1, буцаасан бол 0 · D хичээллэсэн өдөр · T, N тоглоом, тоо · I дундаа яваа хичээл: {k аль, i алхам, s алхмууд, b, m эхлэх үеийн алдаа, r шалгалтын дүн [зүйл, зөв эсэх]} · E бүлгийн шалгалт (exam.js) */
+   L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q хичээл ("0-1"): 1 хийсэн, 2 мэддэг гэж үзсэн болгосон, 0 болиулсан · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · B үгийн картаар цээжилсэн үг: 1, буцаасан бол 0 · D хичээллэсэн өдөр · T, N тоглоом, тоо · I дундаа яваа хичээл: {k аль, i алхам, s алхмууд, b, m эхлэх үеийн алдаа, r шалгалтын дүн [зүйл, зөв эсэх]} · E хэсэг, бүлгийн шалгалт (exam.js) */
 const C0 = { age: 1, lvl: 0, say: 1, call: 1 };
 const blank = () => ({ L: {}, K: {}, Q: {}, W: {}, V: {}, M: {}, B: {}, T: 0, N: 0, D: {}, I: null, E: {}, C: { ...C0 } });
 const GUEST = 'english-kid-1'; /* нэвтрээгүй үеийн ахиц; хэрэглэгч бүрийнх lessons-p-<id> */
@@ -285,18 +285,35 @@ const D = Object.fromEntries(Object.keys(STEP).map((n) => [n, (...a) => [n, ...a
 const recall = (c) => D.write(Math.random() < .65 ? low(c) : c, ['memory'], 'Санаж бичье');
 /* Сурчихсан үсгийг дахин эхнээс нь заахгүй, цээжээр шалгана */
 const learn = (c, u) => P.L[c] && P.L[low(c)] ? [D.write(c, ['memory'], 'Санаж бичье'), D.write(low(c), ['memory'], 'Санаж бичье'), D.find(c, u)] : [D.meet(c), D.write(c, reps()), D.write(low(c), reps()), D.find(c, u)];
+/* Бүх хичээл нэг бүлэг: UNITS бол хэсгүүд, FINAL бол бүлгийн шалгалтын дугаар */
+const FINAL = UNITS.length, unitOf = (c) => UNITS.findIndex((x) => x.l.includes(c));
+const two = ['guide', 'guide', 'memory'];
+/* Хялбар давталт: алдсан үсгийг дахин бичиж, алдсан үгийг уншиж эвлүүлнэ */
+const relearn = (c, u) => [D.meet(c), D.write(c, two), D.write(low(c), two), D.hear(c, u)];
+const reword = (ws, u) => [...ws.map((w) => D.read(w, u)), ...shuffle(ws).slice(0, 4).map((w) => D.spell(w))];
+const either = (c) => (Math.random() < .5 ? c : low(c));
+/* Бүлгийн шалгалт: бүх хэсгээс 5 үсэг (хэцүүг нь түлхүү), 5 үг (алдсанаас эхэлнэ), 2 өгүүлбэр */
+const final = (p) => {
+  if (p === 4) {
+    const miss = P.E[FINAL]?.w || [], lost = miss.filter((w) => WORDS[w]).slice(0, 6);
+    return [...miss.filter((c) => L[c]).flatMap((c) => relearn(c, unitOf(c))), ...(lost.length ? [D.intro(lost), ...reword(lost, FINAL - 1)] : [])];
+  }
+  const letters = due(UNITS.map((x) => x.l).join(''), 5).map((c, i) => (i % 2 ? (i === 1 ? D.hear : D.pair)(c, unitOf(c)) : D.write(either(c), ['memory'])));
+  const words = shuffle([...new Set(UNITS.flatMap((x) => x.w))]).sort((a, b) => (P.M[b] > 0) - (P.M[a] > 0)).slice(0, 5).map((w, i) => (i % 2 ? D.pick(w) : D.spell(w)));
+  return [...shuffle(letters), ...shuffle([...words, ...shuffle(UNITS.flatMap((x) => x.s)).slice(0, 2).map((x) => D.grasp(x))])];
+};
 const build = (u, p) => {
+  if (u === FINAL) return final(p);
   const X = [...UNITS[u].l], old = before(u), W = UNITS[u].w, S = UNITS[u].s, oldW = UNITS.slice(0, u).flatMap((x) => x.w), all = [...oldW, ...W];
   if (p === 3) {
-    const letters = X.flatMap((c, i) => [D.write(Math.random() < .5 ? c : low(c), ['memory']), i % 2 ? D.pair(c, u) : D.hear(c, u)]);
+    const letters = X.flatMap((c, i) => [D.write(either(c), ['memory']), i % 2 ? D.pair(c, u) : D.hear(c, u)]);
     const words = W.length <= 2 ? W.flatMap((w) => [D.pick(w), D.spell(w)]) : shuffle(W).slice(0, 4).map((w, i) => (i % 2 ? D.pick(w) : D.spell(w)));
     return [...shuffle(letters), ...shuffle([...words, ...shuffle(S).slice(0, 1).map((x) => D.grasp(x))])];
   }
   /* Хялбар давталт: шалгалтад алдсан үсэг, үгийг дахин үзнэ */
   if (p === 4) {
-    const miss = P.E[u]?.w || [], lost = miss.filter((w) => WORDS[w]), two = ['guide', 'guide', 'memory'];
-    return [...X.flatMap((c) => (miss.includes(c) ? [D.meet(c), D.write(c, two), D.write(low(c), two), D.hear(c, u)] : [D.hear(c, u)])),
-      D.intro(W), ...(lost.length ? lost : shuffle(W).slice(0, 1)).map((w) => D.read(w, u)), ...shuffle(lost).slice(0, 4).map((w) => D.spell(w))];
+    const miss = P.E[u]?.w || [], lost = miss.filter((w) => WORDS[w]);
+    return [...X.flatMap((c) => (miss.includes(c) ? relearn(c, u) : [D.hear(c, u)])), D.intro(W), ...(lost.length ? reword(lost, u) : [D.read(shuffle(W)[0], u)])];
   }
   /* Эхлэл: үсэг санаж бичих, хугацаа нь болсон үг. Үг бүрийг өөр төрлийн дасгалаар давтана */
   const again = shuffle([...new Set([...oldW.filter((w) => P.M[w] > 0), ...dueWords(4)])]).slice(0, 2), warm = again.map((w, i) => (i % 2 ? D.gap(w) : D.listen(w, all)));
@@ -308,8 +325,8 @@ const build = (u, p) => {
 };
 const nextLesson = () => nextStep(P, UNITS.length);
 const number = (u, p) => u * 3 + p + 1;
-const title = (u, p) => (p < 3 ? `Хичээл ${number(u, p)}` : `${u + 1}-р бүлгийн ${p === 3 ? 'шалгалт' : 'давталт'}`);
-const onward = (n) => (n[1] === 3 ? 'Бүлгийн шалгалт өгөх' : n[1] === 4 ? 'Хялбар давталт эхлэх' : 'Дараагийн хичээл');
+const title = (u, p) => (p < 3 ? `Хичээл ${number(u, p)}` : `${u === FINAL ? 'Бүлэг 1-ийн' : `${u + 1}-р хэсгийн`} ${p === 3 ? 'шалгалт' : 'давталт'}`);
+const onward = (n) => (n[1] === 3 ? `${n[0] === FINAL ? 'Бүлгийн' : 'Жижиг'} шалгалт өгөх` : n[1] === 4 ? 'Хялбар давталт эхлэх' : 'Дараагийн хичээл');
 const resumable = (k) => P.I && P.I.k === k && (P.I.i > 0 || P.I.r?.length > 0) && P.I.i < P.I.s?.length && P.I.s.every((x) => STEP[x[0]]);
 const runLesson = (u, p) => {
   const k = `${u}-${p}`, fresh = !resumable(k);
@@ -335,16 +352,19 @@ const runLesson = (u, p) => {
   };
   go();
 };
-/* Шалгалтын дүн. Давсан бүлгийг дахин өгөөд унавал давсан хэвээр */
+/* Шалгалтын дүн. Давсан шалгалтыг дахин өгөөд унавал давсан хэвээр */
 const marked = (u, res, total) => {
   const done = res.filter(Boolean), right = done.filter((x) => x[1]).length, miss = [...new Set(done.filter((x) => !x[1]).map((x) => x[0]))];
-  const ok = right >= need(total), was = passed(P, u), last = u === UNITS.length - 1;
+  const ok = right >= need(total), was = passed(P, u), whole = u === FINAL;
   if (ok) P.E[u] = { s: 1, t: Date.now(), w: [] }; else if (!was) P.E[u] = { s: -1, t: Date.now(), w: miss };
   save(); mode = '';
   const n = nextLesson(), home = '<button class="soft" id="a">Нүүр хуудас</button>', sum = `Зөв: ${right} / ${total}`;
-  stage('Шалгалт', card(ok ? `<div class="c">${pic('lion', 130)}</div><h2 class="c">Шалгалтаа давлаа!</h2><p class="c">${sum}</p>${stars()}<p class="c">${last ? 'Бүх бүлгээ дуусгалаа!' : `${u + 2}-р бүлэг нээлттэй боллоо.`}</p><button class="go" id="a">Нүүр хуудас</button>${n ? '<button class="soft" id="b">Дараагийн хичээл</button>' : ''}`
+  /* Давсан үед: бүлгийн шалгалт үлдсэн бол түүнийг, эс бөгөөс нээгдсэн хэсгийг хэлнэ */
+  const what = whole ? '' : n?.[0] === FINAL ? 'Одоо Бүлэг 1-ийн шалгалт үлдлээ.' : u + 1 < FINAL ? `${u + 2}-р хэсэг нээлттэй боллоо.` : '';
+  stage('Шалгалт', card(ok ? `<div class="c">${pic('lion', 130)}</div><h2 class="c">${whole ? 'Бүлэг 1-ээ дуусгалаа!' : 'Шалгалтаа давлаа!'}</h2><p class="c">${sum}</p>${stars()}${what ? `<p class="c">${what}</p>` : ''}<button class="go" id="a">Нүүр хуудас</button>${n ? `<button class="soft" id="b">${n[1] < 3 ? 'Дараагийн хичээл' : onward(n)}</button>` : ''}`
     : `<div class="c">${pic('owl', 110)}</div><h2 class="c">${sum}</h2><p class="c">Давтах зүйл: <b>${miss.map((x) => (L[x] ? x + low(x) : x)).join(', ')}</b></p>${was ? '' : '<p class="c">Хамт жаахан давтаад дахин оролдъё.</p><button class="go" id="b">Хялбар давталт эхлэх</button>'}${home}`));
-  quiet(); if (ok) { if (last) tell('alldone'); else tell('pass', 'NAME'); } else if (!was) tell('fail', 'NAME');
+  quiet(); /* 'pass' бичлэг «дараагийн хичээл нээгдлээ» гэдэг тул сүүлийн хэсэгт 'good' */
+  if (ok) { if (whole) tell('alldone'); else tell(u === FINAL - 1 ? 'good' : 'pass', 'NAME'); } else if (!was) tell('fail', 'NAME');
   $('a').onclick = () => show('home'); if ($('b')) $('b').onclick = () => runLesson(...(ok ? n : [u, 4]));
 };
 const reviewed = (u) => {
@@ -373,22 +393,25 @@ const seen = (u, ps, redraw) => {
   const whole = ps.length > 1, was = JSON.stringify([P.Q, P.V, P.I, P.E]), on = !(ps.every((p) => P.Q[`${u}-${p}`]) && (!whole || passed(P, u)));
   for (const p of ps) { const k = `${u}-${p}`; P.Q[k] = on ? P.Q[k] || 2 : 0; if (on && P.I?.k === k) P.I = null; }
   if (on && ps.includes(2)) for (const w of UNITS[u].w) P.V[w] ||= { s: 0, t: Date.now() }; /* үгийг нь маргаашаас давтуулна */
-  /* Бүлгийг бүхэлд нь тэмдэглэвэл шалгалтыг алгасна */
+  /* Хэсгийг бүхэлд нь тэмдэглэвэл шалгалтыг алгасна */
   if (whole) { P.E[u] = { s: on ? 1 : 0, t: Date.now(), w: [] }; if (P.I?.k === `${u}-3` || P.I?.k === `${u}-4`) P.I = null; }
   save(); redraw();
-  const what = whole ? `${u + 1}-р бүлэг` : `Хичээл ${number(u, ps[0])}`, e = $('stage').hidden ? $('pnote') : $('unote');
+  const what = whole ? `${u + 1}-р хэсэг` : `Хичээл ${number(u, ps[0])}`, e = $('stage').hidden ? $('pnote') : $('unote');
   e.innerHTML = `<span><b>${what}</b> ${on ? 'үзсэн боллоо.' : 'үзээгүй боллоо.'}</span><button>Буцаах</button>`; e.hidden = false;
   e.querySelector('button').onclick = () => { [P.Q, P.V, P.I, P.E] = JSON.parse(was); for (const p of ps) P.Q[`${u}-${p}`] ??= 0; if (whole) P.E[u] = { s: 0, w: [], ...P.E[u], t: Date.now() }; save(); redraw(); };
 };
 function home() {
   $('pnote').hidden = true;
   bar(0); const n = nextLesson(), half = n && resumable(n.join('-')), done = Object.values(P.Q).filter(Boolean).length;
-  $('day').innerHTML = `${stars()}${n ? `<button class="go" id="sd">${title(...n)}${half ? ' үргэлжлүүлэх' : ''}</button>${half ? `<p>${P.I.s.length} алхмаас ${P.I.i}-г хийсэн байна.</p>` : ''}<p>${n[1] === 3 ? 'Энэ бүлгийн үсэг, үгээ өөрөө хийж шалгана. 10 орчим асуулт.' : n[1] === 4 ? 'Алдсан үсэг, үгээ хялбараар давтаад, шалгалтаа дахин өгнө.' : `<b>${PARTS[n[1]]}:</b> ${n[1] === 2 && UNITS[n[0]].w.length ? UNITS[n[0]].w.join(', ') : [...UNITS[n[0]].l].slice(0, n[1] ? 3 : 2).map((c) => c + low(c)).join(' ')}. 10–15 минут.`}</p>` : '<p><b>Бүх бүлгээ дуусгалаа!</b> Доороос хүссэнээ давтаарай.</p>'}${P.D[today()] ? '<p>Өнөөдөр хичээллэчихсэн байна. Сайн байна!</p>' : ''}`;
+  $('day').innerHTML = `${stars()}${n ? `<button class="go" id="sd">${title(...n)}${half ? ' үргэлжлүүлэх' : ''}</button>${half ? `<p>${P.I.s.length} алхмаас ${P.I.i}-г хийсэн байна.</p>` : ''}<p>${n[1] === 3 ? (n[0] === FINAL ? 'Бүлэг 1-ийн үсэг, үгээ өөрөө хийж шалгана. 12 асуулт.' : 'Энэ хэсгийн үсэг, үгээ өөрөө хийж шалгана. 10 орчим асуулт.') : n[1] === 4 ? 'Алдсан үсэг, үгээ хялбараар давтаад, шалгалтаа дахин өгнө.' : `<b>${PARTS[n[1]]}:</b> ${n[1] === 2 && UNITS[n[0]].w.length ? UNITS[n[0]].w.join(', ') : [...UNITS[n[0]].l].slice(0, n[1] ? 3 : 2).map((c) => c + low(c)).join(' ')}. 10–15 минут.`}</p>` : '<p><b>Бүлэг 1-ээ дуусгалаа!</b> Доороос хүссэнээ давтаарай.</p>'}${P.D[today()] ? '<p>Өнөөдөр хичээллэчихсэн байна. Сайн байна!</p>' : ''}`;
   if (n) $('sd').onclick = () => runLesson(...n);
-  $('path').innerHTML = UNITS.map((x, u) => { const d = [0, 1, 2].map((p) => !!P.Q[`${u}-${p}`]), lock = !openUnit(P, u), ok = passed(P, u); return `<button class="${lock ? 'lock' : n && n[0] === u ? 'now' : ''}" aria-label="${u + 1}-р бүлэг, ${[...x.l].join(' ')}, 3-аас ${d.filter(Boolean).length} хичээл хийсэн, шалгалт ${ok ? 'давсан' : 'давоогүй'}${lock ? ', түгжээтэй' : ''}">${lock ? LOCK : ''}<b>${[...x.l].join(' ')}</b><span>${d.map((v) => `<i class="${v ? 'on' : ''}"></i>`).join('')}<i class="ex ${ok ? 'on' : ''}"></i></span></button>`; }).join('');
-  /* Түгжээтэй бүлэг: эхний давоогүй бүлгийг хэлнэ. Удаан дарвал эцэг эх нээнэ */
-  const locked = () => { const e = $('pnote'); e.innerHTML = `<span>Эхлээд ${UNITS.findIndex((x, u) => !passed(P, u)) + 1}-р бүлгийн шалгалтаа давна.</span>`; e.hidden = false; };
-  [...$('path').children].forEach((b, u) => hold(b, () => (openUnit(P, u) ? unit(u) : locked()), () => seen(u, [0, 1, 2], home)));
+  $('path').innerHTML = UNITS.map((x, u) => { const d = [0, 1, 2].map((p) => !!P.Q[`${u}-${p}`]), lock = !openUnit(P, u), ok = passed(P, u); return `<button class="${lock ? 'lock' : n && n[0] === u ? 'now' : ''}" aria-label="${u + 1}-р хэсэг, ${[...x.l].join(' ')}, 3-аас ${d.filter(Boolean).length} хичээл хийсэн, шалгалт ${ok ? 'давсан' : 'давоогүй'}${lock ? ', түгжээтэй' : ''}">${lock ? LOCK : ''}<b>${[...x.l].join(' ')}</b><span>${d.map((v) => `<i class="${v ? 'on' : ''}"></i>`).join('')}<i class="ex ${ok ? 'on' : ''}"></i></span></button>`; }).join('');
+  const top = openFinal(P, FINAL), won = passed(P, FINAL);
+  $('path').insertAdjacentHTML('beforeend', `<button class="final ${!top ? 'lock' : n && n[0] === FINAL ? 'now' : ''}" aria-label="Бүлэг 1-ийн шалгалт, ${won ? 'давсан' : 'давоогүй'}${top ? '' : ', түгжээтэй'}">${top ? '' : LOCK}<b>Бүлэг 1-ийн шалгалт</b><span><i class="ex ${won ? 'on' : ''}"></i></span></button>`);
+  /* Түгжээтэй хэсэг: эхний давоогүй хэсгийг хэлнэ. Удаан дарвал эцэг эх нээнэ */
+  const locked = (t) => { const e = $('pnote'); e.innerHTML = `<span>${t}</span>`; e.hidden = false; };
+  [...$('path').children].slice(0, FINAL).forEach((b, u) => hold(b, () => (openUnit(P, u) ? unit(u) : locked(`Эхлээд ${UNITS.findIndex((x, v) => !passed(P, v)) + 1}-р хэсгийн шалгалтаа давна.`)), () => seen(u, [0, 1, 2], home)));
+  $('path').lastElementChild.onclick = () => (top ? runLesson(FINAL, !won && P.E[FINAL]?.s === -1 ? 4 : 3) : locked('Эхлээд 9 хэсгээ давна.'));
   const l = Object.keys(L).filter((c) => P.L[c] && P.L[low(c)]).length, all = Object.keys(WORDS), w = all.filter((x) => P.W[x]).length;
   const row = (id, t, h, s, v) => `<button id="${id}"><b>${t}</b><span>${h}<small>${s}</small><span class="mini"><i style="width:${v * 100}%"></i></span></span></button>`;
   $('menu').innerHTML = row('m1', 'Aa', 'Үсэг бичих', `Сурсан: ${l} / 26`, l / 26) + row('m2', 'cat', 'Үг цээжлэх', `Цээжилсэн: ${w} / ${all.length}`, w / all.length) + row('m3', 'B?', 'Андуурдаг үсэг', P.T ? `Хамгийн өндөр оноо: ${P.T} / 8` : '«в» үү, «б» үү?', P.T / 8) + row('m4', '7+5', 'Тоо бодох', P.N ? `Түвшин: ${P.N} / ${MK.length}` : 'Насанд нь тохирсон бодлогууд', P.N / MK.length);
@@ -396,12 +419,12 @@ function home() {
   { const x = taught(), y = x.filter((v) => P.B[v]).length; $('m1').insertAdjacentHTML('beforebegin', row('m5', '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 012 2v12"/></svg>', 'Үгийн карт', x.length ? `Цээжлэх: ${x.length - y}, цээжилсэн: ${y}` : 'Эхний үгсээ үзсэний дараа нээгдэнэ', x.length ? y / x.length : 0)); $('m5').disabled = !x.length; $('m5').onclick = () => { said = new Set(); cards(0); }; }
   $('m1').onclick = letters; $('m2').onclick = sets; $('m3').onclick = traps; $('m4').onclick = () => math();
   const bad = Object.keys(P.M).filter((x) => P.M[x] > 0), weak = Object.keys(P.K).filter((c) => P.K[c].b > P.K[c].g).map(up);
-  $('report').textContent = `Дууссан хичээл: ${done} / 27. Давсан шалгалт: ${UNITS.filter((x, u) => passed(P, u)).length} / ${UNITS.length}. ` + (bad.length || weak.length ? `Одоогоор хэцүү байгаа: ${[...weak, ...bad].slice(0, 10).join(', ')}. Хичээл эдгээрийг өөрөө буцааж давтуулна.` : 'Одоогоор хүндрэлтэй үсэг, үг алга.');
+  $('report').textContent = `Дууссан хичээл: ${done} / 27. Давсан жижиг шалгалт: ${UNITS.filter((x, u) => passed(P, u)).length} / ${UNITS.length}. Бүлэг 1-ийн шалгалт: ${passed(P, FINAL) ? 'давсан' : 'давоогүй'}. ` + (bad.length || weak.length ? `Одоогоор хэцүү байгаа: ${[...weak, ...bad].slice(0, 10).join(', ')}. Хичээл эдгээрийг өөрөө буцааж давтуулна.` : 'Одоогоор хүндрэлтэй үсэг, үг алга.');
 }
 function unit(u) {
   const x = UNITS[u], done = [0, 1, 2].every((p) => P.Q[`${u}-${p}`]), ok = passed(P, u), easy = !ok && P.E[u]?.s === -1;
   const exam = ok ? 'Давсан' : easy ? 'Эхлээд хялбар давталтаа хийнэ' : done ? 'Бэлэн' : 'Эхлээд 3 хичээлээ дуусгана';
-  stage(`${u + 1}-р бүлэг: ${[...x.l].join(' ')}`, `<div class="list">${PARTS.map((t, p) => `<button><b class="num ${P.Q[`${u}-${p}`] ? 'on' : ''}">${number(u, p)}</b><span>${t}<small>${p ? x.w.join(', ') : [...x.l].slice(0, 2).map((c) => c + low(c)).join(' ')}</small></span></button>`).join('')}<button id="ex" ${ok || easy || done ? '' : 'disabled'}><b class="num ${ok ? 'on' : ''}">◆</b><span>Бүлгийн шалгалт<small>${exam}</small></span></button></div><p class="undo" id="unote" role="status" hidden></p><button class="soft" id="all">${done && ok ? 'Энэ бүлгийг үзээгүй болгох' : 'Энэ бүлгийг үзсэн болгох'}</button><p class="c">Нэг хичээлийг үзсэн болгох бол дээр нь удаан дараарай.</p>`);
+  stage(`${u + 1}-р хэсэг: ${[...x.l].join(' ')}`, `<div class="list">${PARTS.map((t, p) => `<button><b class="num ${P.Q[`${u}-${p}`] ? 'on' : ''}">${number(u, p)}</b><span>${t}<small>${p ? x.w.join(', ') : [...x.l].slice(0, 2).map((c) => c + low(c)).join(' ')}</small></span></button>`).join('')}<button id="ex" ${ok || easy || done ? '' : 'disabled'}><b class="num ${ok ? 'on' : ''}">◆</b><span>Жижиг шалгалт<small>${exam}</small></span></button></div><p class="undo" id="unote" role="status" hidden></p><button class="soft" id="all">${done && ok ? 'Энэ хэсгийг үзээгүй болгох' : 'Энэ хэсгийг үзсэн болгох'}</button><p class="c">Нэг хичээлийг үзсэн болгох бол дээр нь удаан дараарай.</p>`);
   [...$('body').querySelectorAll('.list button')].slice(0, 3).forEach((b, p) => hold(b, () => runLesson(u, p), () => seen(u, [p], () => unit(u))));
   $('ex').onclick = () => runLesson(u, easy ? 4 : 3);
   $('all').onclick = () => seen(u, [0, 1, 2], () => unit(u));
@@ -521,8 +544,8 @@ function letters() {
   $('body').querySelectorAll('.az button').forEach((b) => (b.onclick = () => { back = letters; const c = b.dataset.c; chain([meet(c), write(c, reps()), write(low(c), reps())], letters); }));
 }
 function sets() {
-  const all = [...UNITS.map((x, i) => [`${i + 1}-р бүлэг`, x.w]).filter((x) => x[1].length > 1), ...EXTRA];
-  all.unshift(['1, 2-р бүлэг', ['cat', 'dog']]);
+  const all = [...UNITS.map((x, i) => [`${i + 1}-р хэсэг`, x.w]).filter((x) => x[1].length > 1), ...EXTRA];
+  all.unshift(['1, 2-р хэсэг', ['cat', 'dog']]);
   stage('Үг цээжлэх', `<div class="list">${all.map(([t, w]) => `<button><span>${t}<small>Цээжилсэн: ${w.filter((x) => P.W[x]).length} / ${w.length}</small></span>${w.slice(0, 3).map((x) => pic(x, 44)).join('')}</button>`).join('')}</div>`);
   [...$('body').querySelectorAll('.list button')].forEach((b, i) => (b.onclick = () => study(...all[i])));
 }
