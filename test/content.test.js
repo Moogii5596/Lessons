@@ -21,6 +21,7 @@ test('нэгжийн үг, өгүүлбэр зөвхөн үзсэн үсгээс
     known += u.l;
     for (const t of [...u.w, ...u.s.map((s) => s[0])]) for (const c of t.toUpperCase().replace(/[^A-Z]/g, '')) assert.ok(known.includes(c), `${t}: ${c}`);
     assert.ok(u.w.length);
+    for (const [, mn, w, no] of u.s) { assert.ok(mn); for (const x of [w, ...no.split(' ')]) assert.ok(WORDS[x], x); assert.ok(!no.split(' ').includes(w)); }
   }
 });
 test('үг бүр зурагтай, авиагийн задаргаа нь үгтэйгээ таарна, интернэтгүй үед ч бий', () => {
@@ -72,3 +73,9 @@ test('цээжээр: өөр үсгийг зөв гэхгүй', () => {
   assert.deepEqual(bad.filter((b) => !['I←l', 'l←I', 'a←Q', 'u←M', 'v←U'].includes(b)), []);
 });
 test('дутуу үсгийг зөв гэхгүй', () => { for (const c of ALL) { const s = letter(c); if (s.length > 1) assert.notEqual(Trace.judge(s.slice(0, -1), s, F), 'ok', c); } });
+test('үгийг бүхэлд нь цээжээр бичихэд танина, өөр үгийг ялгана', () => {
+  const word = (w) => { let x = 0; return [...w].flatMap((c) => { const base = 'gjpqy'.includes(c) || 'bdfhklti'.includes(c) ? 0 : .24, s = letter(c).map((q) => q.map((p) => [p[0] + x, p[1] + (('gjpqy'.includes(c) ? .24 : base) * F)])); x += (size(c)[0] + .16) * F; return s; }); };
+  const W = UNITS.flatMap((u) => u.w);
+  for (const w of W) assert.equal(Trace.judge(shake(word(w), 6, .5, 20), word(w), F), 'ok', w);
+  for (const w of W) for (const v of W) if (v !== w) assert.notEqual(Trace.judge(word(v), word(w), F), 'ok', `${w}←${v}`);
+});

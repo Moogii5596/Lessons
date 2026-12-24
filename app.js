@@ -4,9 +4,9 @@ const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { co
 const low = (c) => c.toLowerCase(), up = (c) => c.toUpperCase();
 
 /* ── Ахиц ──
-   L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q дууссан хичээл ("0-1") · W цээжилсэн үг · M алдсан үг · D хичээллэсэн өдөр · T, N тоглоом, тоо */
+   L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q дууссан хичээл ("0-1") · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · D хичээллэсэн өдөр · T, N тоглоом, тоо */
 const C0 = { age: 1, lvl: 0 };
-const blank = () => ({ L: {}, K: {}, Q: {}, W: {}, M: {}, T: 0, N: 0, D: {}, C: { ...C0 } });
+const blank = () => ({ L: {}, K: {}, Q: {}, W: {}, V: {}, M: {}, T: 0, N: 0, D: {}, C: { ...C0 } });
 let P = blank();
 const fill = (s) => ({ ...blank(), ...s, C: { ...C0, ...(s && s.C) } });
 try { const s = JSON.parse(localStorage.getItem('english-kid-1')); if (s) P = fill(s); } catch {}
@@ -14,6 +14,11 @@ const put = () => { try { localStorage.setItem('english-kid-1', JSON.stringify(P
 const save = () => { P.U = Date.now(); put(); window.onProgress?.(); };
 window.Lessons = { get: () => P, blank, set: (p) => { P = fill(p); put(); if (!$('home').hidden) home(); } };
 const know = (c, ok) => { c = low(c); const k = P.K[c] || { g: 0, b: 0 }; P.K[c] = { g: k.g + (ok ? 1 : 0), b: k.b + (ok ? 0 : 1), t: Date.now() }; };
+
+/* Үгийг сунгасан зайтай давтана: 1, 3, 7, 14, 30 хоног */
+const GAP = [0, 1, 3, 7, 14, 30], DAY = 864e5;
+const word = (w, ok) => { const v = P.V[w] || { s: 0 }; P.V[w] = { s: ok ? Math.min(v.s + 1, GAP.length - 1) : 0, t: Date.now() }; };
+const dueWords = (n) => Object.keys(P.V).filter((w) => WORDS[w] && Date.now() - P.V[w].t >= GAP[P.V[w].s] * DAY - DAY / 3).sort((a, b) => P.V[a].t - P.V[b].t).slice(0, n);
 
 /* ── Дуу ── */
 const speak = (t) => {
@@ -137,11 +142,43 @@ const spell = (w, end) => (next) => {
   };
   const judge = () => {
     mark = true;
-    if (f.every((t, i) => tiles[t] === w[i])) { ok = true; say('s')(erred ? 'Одоо зөв боллоо!' : 'Зөв! Сайн байна!', 'good'); if (!erred) { P.W[w] = 1; if (P.M[w]) P.M[w]--; } save(); speak(w); $('n').hidden = false; if (end) end(!erred); }
+    if (f.every((t, i) => tiles[t] === w[i])) { ok = true; say('s')(erred ? 'Одоо зөв боллоо!' : 'Зөв! Сайн байна!', 'good'); if (!erred) { P.W[w] = 1; if (P.M[w]) P.M[w]--; } word(w, !erred); save(); speak(w); $('n').hidden = false; if (end) end(!erred); }
     else { if (!erred) { erred = true; P.M[w] = (P.M[w] || 0) + 1; save(); } say('s')('Улаан үсгүүд дээр дарж буцаагаад засаарай', 'bad'); }
   };
   $('h').onclick = () => speak(w); $('n').onclick = next; paint();
 };
+/* Шинэ үгийн утга, дуудлагыг эхлээд таниулна */
+const intro = (ws) => (next) => {
+  const seen = new Set();
+  stage('Шинэ үгс', card(`<p class="c">Зураг бүр дээр дарж сонсоод, чангаар давтаж хэлээрэй.</p><div class="study">${ws.map((w) => `<button>${pic(w, 96)}<b>${w}</b><i>[${WORDS[w][0]}]</i><br>${WORDS[w][1]}</button>`).join('')}</div><button class="go" id="n" hidden>Дараах</button>`), back);
+  [...$('body').querySelectorAll('.study button')].forEach((b, i) => (b.onclick = () => { speak(ws[i]); b.className = 'yes'; seen.add(i); if (seen.size === ws.length) $('n').hidden = false; }));
+  $('n').onclick = next;
+};
+const others = (w, pool, n) => shuffle([w, ...shuffle([...new Set([...pool, 'sun', 'pig', 'ball', 'fox', 'bus'])].filter((x) => x !== w)).slice(0, n - 1)]);
+const drill = (w) => (ok) => { word(w, ok); if (!ok) P.M[w] = (P.M[w] || 0) + 1; save(); speak(w); };
+const told = (w) => `${w} [${WORDS[w][0]}] гэдэг нь «${WORDS[w][1]}».`;
+/* Сонсоод зургийг нь олох (бичгээр нь зөвхөн дуудлага) */
+const listen = (w, pool) => ask('Сонсоод ол', `<p class="c">Аль зураг вэ?</p><div class="huge c" style="font-size:44px">[${WORDS[w][0]}]</div><button class="soft" id="h">Дахин сонсох</button>`, w, others(w, pool, 3), { wide: true, draw: (x) => pic(x, 84), why: told(w), start: () => { $('h').onclick = () => speak(w); speak(w); }, end: drill(w) });
+/* Дутуу үсгийг олох */
+const gap = (w) => {
+  const i = Math.floor(Math.random() * w.length), c = w[i], near = [...(ALIKE[c] || ''), ...'aeioumst'].filter((x) => x !== c && !WORDS[w.slice(0, i) + x + w.slice(i + 1)]);
+  return ask('Дутуу үсэг', `<div class="c">${pic(w, 110)}</div><div class="huge c">${w.slice(0, i)}<em>_</em>${w.slice(i + 1)}</div>`, c, options(c, near, 4), { why: told(w), end: drill(w) });
+};
+/* Зураг, үгийг холбох */
+const match = (ws) => (next) => {
+  const a = shuffle(ws), b = shuffle(ws); let got = null, left = ws.length;
+  stage('Хосыг нь холбо', card(`<p class="c">Зураг дээр дараад, дараа нь үгийг нь дараарай.</p><div class="match"><div>${a.map((w) => `<button>${pic(w, 72)}</button>`).join('')}</div><div>${b.map((w) => `<button>${w}</button>`).join('')}</div></div><p class="say" id="s" role="status"></p><button class="go" id="n" hidden>Дараах</button>`), back);
+  const [A, B] = [...$('body').querySelectorAll('.match > div')].map((x) => [...x.children]);
+  A.forEach((x, i) => (x.onclick = () => { A.forEach((y) => y.classList.remove('pick')); x.classList.add('pick'); got = i; speak(a[i]); }));
+  B.forEach((x, i) => (x.onclick = () => {
+    if (got === null) return say('s')('Эхлээд зураг дээр дараарай');
+    if (a[got] === b[i]) { for (const y of [x, A[got]]) { y.classList.remove('pick'); y.classList.add('yes'); y.disabled = true; } got = null; left--; say('s')(left ? told(b[i]) : 'Бүгдийг холболоо!', 'good'); if (!left) $('n').hidden = false; }
+    else { x.classList.add('no'); setTimeout(() => x.classList.remove('no'), 700); say('s')(`Энэ бол ${b[i]}. Дахиад хараарай`, 'bad'); }
+  }));
+  $('n').onclick = next;
+};
+/* Өгүүлбэрийг уншиж ойлгох */
+const grasp = ([en, mn, w, no]) => ask('Өгүүлбэр уншъя', `<p class="c">Өгүүлбэрийг уншаад, тохирох зургийг ол.</p><p class="c word"><b>${en}</b></p><button class="soft" id="h">Сонсох</button>`, w, shuffle([w, ...no.split(' ')]), { wide: true, draw: (x) => pic(x, 84), why: `«${mn}»`, start: () => { $('h').onclick = () => speak(en); }, end: () => speak(en) });
 /* Өгүүлбэр эвлүүлэх */
 const sentence = ([en, mn]) => (next) => {
   const ws = en.split(' '), t = shuffle(ws.map((x, i) => i)); let got = [];
@@ -165,11 +202,14 @@ const due = (pool, n) => [...pool].map((c) => { const k = P.K[low(c)] || { g: 0,
 const recall = (c) => write(Math.random() < .65 ? low(c) : c, ['memory'], 'Санаж бичье');
 const learn = (c, u) => [meet(c), write(c, reps()), write(low(c), reps()), find(c, u)];
 const build = (u, p) => {
-  const X = [...UNITS[u].l], old = before(u), W = UNITS[u].w, oldW = UNITS.slice(0, u).flatMap((x) => x.w), some = shuffle(oldW);
-  if (p === 0) return [...due(old, 2).map(recall), ...X.slice(0, 2).flatMap((c) => learn(c, u)), ...shuffle(X.slice(0, 2)).map((c) => pair(c, u)), ...due(old, 2).map((c) => pair(c, u))];
-  if (p === 1) return [...X.slice(0, 2).map(recall), ...X.slice(2).flatMap((c) => learn(c, u)), ...shuffle(X).map((c) => hear(c, u)), ...due(old, 1).map((c) => hear(c, u)), ...W.map((w) => read(w, u)), ...some.slice(0, W.length < 3 ? 1 : 0).map((w) => read(w, u))];
-  const missed = Object.keys(P.M).filter((w) => P.M[w] > 0 && oldW.includes(w)).slice(0, 2), traps = shuffle(T.filter((t) => X.includes(up(t[1])))).slice(0, 2);
-  return [...due(old + X.join(''), 3).map(recall), ...shuffle(W).slice(0, 2).map((w) => write(w, ['guide', 'faint'])), ...shuffle([...new Set([...W, ...missed])]).map((w) => spell(w)), ...traps.map((t) => trap(t)), ...UNITS[u].s.map(sentence)];
+  const X = [...UNITS[u].l], old = before(u), W = UNITS[u].w, S = UNITS[u].s, oldW = UNITS.slice(0, u).flatMap((x) => x.w), all = [...oldW, ...W];
+  /* Эхлэл: үсэг санаж бичих, хугацаа нь болсон үг. Үг бүрийг өөр төрлийн дасгалаар давтана */
+  const again = shuffle([...new Set([...oldW.filter((w) => P.M[w] > 0), ...dueWords(4)])]).slice(0, 2), warm = again.map((w, i) => (i % 2 ? gap(w) : listen(w, all)));
+  if (p === 0) return [...due(old, 2).map(recall), ...warm, ...X.slice(0, 2).flatMap((c) => learn(c, u)), ...shuffle(X.slice(0, 2)).map((c) => pair(c, u)), ...due(old, 1).map((c) => hear(c, u)), ...(oldW.length > 2 ? [match(shuffle(oldW).slice(0, 4))] : [])];
+  if (p === 1) return [...X.slice(0, 2).map(recall), ...X.slice(2).flatMap((c) => learn(c, u)), ...shuffle(X).map((c) => hear(c, u)), intro(W), ...shuffle(W).map((w) => read(w, u)), ...shuffle(W).slice(0, 2).map((w) => listen(w, all)), ...warm.slice(0, 1)];
+  const X2 = shuffle(W), traps = shuffle(T.filter((t) => X.includes(up(t[1])))).slice(0, 2);
+  return [...due(old + X.join(''), 2).map(recall), ...warm, write(X2[0], ['guide', 'faint', 'memory']), ...X2.slice(1, 2).map((w) => write(w, ['guide', 'faint'])), ...shuffle(W).map((w) => spell(w)), ...shuffle(W).slice(0, 2).map(gap), ...traps.map((t) => trap(t)),
+    ...(all.length > 2 ? [match([...W, ...shuffle(oldW)].slice(0, 4))] : []), ...S.map(grasp), ...shuffle(S).slice(0, 1).map(sentence)];
 };
 const nextLesson = () => { for (let u = 0; u < UNITS.length; u++) for (let p = 0; p < 3; p++) if (!P.Q[`${u}-${p}`]) return [u, p]; return null; };
 const number = (u, p) => u * 3 + p + 1;

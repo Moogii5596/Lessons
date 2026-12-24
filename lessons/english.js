@@ -33,7 +33,7 @@ const L = {
 
 /* үг: [дуудлага, утга, авиагаар задалсан нь] */
 const WORDS = {
-  cat: ['кэт', 'муур', 'c:к a:э t:т'], dog: ['дог', 'нохой', 'd:д o:о g:г'],
+  cat: ['кэт', 'муур', 'c:к a:э t:т'], dog: ['дог', 'нохой', 'd:д o:о g:г'], goat: ['гоут', 'ямаа', 'g:г oa:оу t:т'],
   sun: ['сан', 'нар', 's:с u:а n:н'], nut: ['нат', 'самар', 'n:н u:а t:т'], ant: ['энт', 'шоргоолж', 'a:э n:н t:т'],
   pen: ['пэн', 'үзэг', 'p:п e:э n:н'], cup: ['кап', 'аяга', 'c:к u:а p:п'], egg: ['эг', 'өндөг', 'e:э gg:г'],
   pig: ['пиг', 'гахай', 'p:п i:и g:г'], hat: ['хэт', 'малгай', 'h:х a:э t:т'], bus: ['бас', 'автобус', 'b:б u:а s:с'], bee: ['бии', 'зөгий', 'b:б ee:ии'],
@@ -48,17 +48,17 @@ const WORDS = {
   nose: ['ноуз', 'хамар', 'n:н o:оу se:з'], violin: ['вайэлин', 'хийл', 'v:в i:ай o:э l:л i:и n:н'], lollipop: ['лолипоп', 'савхтай чихэр', 'l:л o:о ll:л i:и p:п o:о p:п'],
 };
 
-/* нэгж: шинэ үсэг, түүгээр бүтэх үг, өгүүлбэр */
+/* нэгж: шинэ үсэг, түүгээр бүтэх үг, өгүүлбэр [англи, монгол, зургийн үг, буруу хоёр зураг] */
 const UNITS = [
   { l: 'ATC', w: ['cat'], s: [] },
-  { l: 'ODG', w: ['dog'], s: [] },
-  { l: 'SUN', w: ['sun', 'nut', 'ant'], s: [] },
-  { l: 'PE', w: ['pen', 'cup', 'egg'], s: [] },
-  { l: 'BIH', w: ['pig', 'hat', 'bus', 'bee'], s: [['It is a pig.', 'Энэ бол гахай.'], ['It is a bus.', 'Энэ бол автобус.']] },
-  { l: 'FRX', w: ['fox', 'box', 'frog', 'fish'], s: [['It is a big fox.', 'Энэ бол том үнэг.'], ['A frog is in a box.', 'Мэлхий хайрцагт байна.']] },
-  { l: 'LKM', w: ['milk', 'moon', 'duck', 'ball'], s: [['I like milk.', 'Би сүүнд дуртай.'], ['The cat likes fish.', 'Муур загасанд дуртай.']] },
-  { l: 'WVY', w: ['cow', 'owl', 'van', 'web'], s: [['I love my dog.', 'Би нохойдоо хайртай.'], ['We have a cow.', 'Бид үнээтэй.']] },
-  { l: 'JQZ', w: ['jet', 'king', 'queen', 'zebra'], s: [['The queen has a zebra.', 'Хатан тахьтай.'], ['The king has a jet.', 'Хаан онгоцтой.']] },
+  { l: 'ODG', w: ['dog', 'goat'], s: [] },
+  { l: 'SUN', w: ['sun', 'nut', 'ant'], s: [['An ant sat on a nut.', 'Шоргоолж самар дээр суув.', 'ant', 'dog cat']] },
+  { l: 'PE', w: ['pen', 'cup', 'egg'], s: [['Get a pen.', 'Үзэг ав.', 'pen', 'cup egg'], ['A cat sat on a cup.', 'Муур аяган дээр суув.', 'cup', 'pen nut']] },
+  { l: 'BIH', w: ['pig', 'hat', 'bus', 'bee'], s: [['It is a pig.', 'Энэ бол гахай.', 'pig', 'goat bee'], ['It is a bus.', 'Энэ бол автобус.', 'bus', 'hat sun']] },
+  { l: 'FRX', w: ['fox', 'box', 'frog', 'fish'], s: [['It is a big fox.', 'Энэ бол том үнэг.', 'fox', 'fish frog'], ['A frog is in a box.', 'Мэлхий хайрцагт байна.', 'box', 'bus cup']] },
+  { l: 'LKM', w: ['milk', 'moon', 'duck', 'ball'], s: [['I like milk.', 'Би сүүнд дуртай.', 'milk', 'moon egg'], ['The cat likes fish.', 'Муур загасанд дуртай.', 'fish', 'duck ball']] },
+  { l: 'WVY', w: ['cow', 'owl', 'van', 'web'], s: [['I love my dog.', 'Би нохойдоо хайртай.', 'dog', 'cow owl'], ['We have a cow.', 'Бид үнээтэй.', 'cow', 'goat pig']] },
+  { l: 'JQZ', w: ['jet', 'king', 'queen', 'zebra'], s: [['The queen has a zebra.', 'Хатан тахьтай.', 'zebra', 'king jet'], ['The king has a jet.', 'Хаан онгоцтой.', 'jet', 'van queen']] },
 ];
 const PARTS = ['Шинэ үсэг', 'Үсгээр үг уншъя', 'Үг, өгүүлбэр бичье'];
 const EXTRA = [['Нэмэлт: амьтад', ['bear', 'horse', 'monkey', 'tiger', 'panda', 'giraffe', 'lion']], ['Нэмэлт: эд зүйлс', ['apple', 'rose', 'umbrella', 'watch', 'nose', 'violin', 'lollipop']]];
