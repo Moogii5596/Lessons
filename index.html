@@ -14,7 +14,11 @@
 @font-face{font-family:Andika;font-weight:700;font-display:swap;src:url(fonts/andika-Bold.woff2) format("woff2")}
 </style>
 <style>
-:root{color-scheme:light;--bg:#ffd23f;--ink:#1d2b53;--blue:#1f5fbf;--card:#fff;--red:#c23b22;--ok:#1b7a43;--soft:#e6f0fc}
+:root{color-scheme:light;--bg:#ffd23f;--ink:#1d2b53;--blue:#1f5fbf;--card:#fff;--red:#c23b22;--ok:#1b7a43;--soft:#e6f0fc;--tile:#ffd23f}
+/* Насны загвар: 5–6 тэнгэр, 7–8 шар, 9–12 ногоон, 13+ тайван */
+[data-age="0"]{--bg:#9bdcff;--tile:#ffd23f}
+[data-age="2"]{--bg:#a5e3cb;--tile:#a5e3cb}
+[data-age="3"]{--bg:#e9edf3;--tile:#d5e0f0}[data-age="3"] .hill{display:none}[data-age="3"] .stars svg{width:22px;height:22px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Andika,"Comic Sans MS",sans-serif;overflow-x:clip}
@@ -57,19 +61,39 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 #path button,.list button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .5s}.hold{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){#path button,.list button{transition:none}}
 .cue{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}.cue[hidden]{display:none}.cue .what{font-size:46px;line-height:1.15;color:var(--blue);font-weight:400;min-width:1ch;text-align:center}.cue .soft{width:auto;padding:8px 16px}
+/* Танилцуулга */
+#land{gap:44px;padding-bottom:32px}#land h1{font-size:clamp(34px,9.4vw,58px);text-wrap:balance}#land h2{font-size:clamp(26px,6vw,36px);text-wrap:balance}
+.hero{display:grid;gap:22px}.hero p{max-width:34em}.hero .go{font-size:22px;min-height:60px;padding:8px 24px}.acts{display:flex;flex-wrap:wrap;gap:10px}
+.try{background:var(--card);border-radius:28px;padding:14px;display:grid;gap:6px}#lpad{display:block;width:100%;height:clamp(220px,58vw,330px);touch-action:none;cursor:crosshair}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}.steps li{background:var(--card);border-radius:24px;padding:18px;display:grid;gap:8px;align-content:start}
+.steps .ex{min-height:92px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:30px;font-weight:700}.steps .ex span{background:var(--soft);border-radius:12px;padding:2px 14px;font-size:38px}.steps .ex img{width:72px;height:72px}.steps h3{margin:0;font-size:22px}
+.twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.twin div{background:var(--card);border-radius:24px;padding:12px;text-align:center}.twin b{display:block;font-size:58px;line-height:1.15;font-weight:400}.twin em{font-style:normal;font-weight:700;color:var(--ok)}.twin s{color:var(--red)}
+.join{background:var(--card);border-radius:28px;padding:24px;display:grid;gap:14px;justify-items:start}.foot{font-size:16px;display:flex;flex-wrap:wrap;gap:6px 20px}.foot a{color:var(--ink)}
+/* Хэн хичээллэх вэ */
+#who,#make{padding-top:min(6vh,48px)}#who h1,#make h1{text-align:center}
+.faces{display:grid;grid-template-columns:repeat(2,minmax(0,150px));justify-content:center;gap:18px 14px}.faces button{background:none;padding:0;display:grid;gap:8px;justify-items:center;align-content:start;font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+.face{display:grid;place-items:center;width:132px;height:132px;border-radius:36px;background:var(--card)}.face img{width:92px;height:92px}.face.plus{font-size:64px;font-weight:400;background:none;border:4px dashed var(--ink)}
+.demo{margin-top:16px;justify-content:start;grid-template-columns:repeat(3,minmax(0,132px))}.demo .face{width:min(100%,132px);height:auto;aspect-ratio:1}.demo .face img{width:68%;height:auto}#home .top{flex-wrap:wrap}#home .top h1{flex:1 0 100%;overflow-wrap:anywhere}#home .top button{flex:1}.demo div{display:grid;gap:8px;justify-items:center;font-weight:700}
+.pickrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pickrow button{padding:4px;background:var(--soft)}.pickrow img{width:100%;max-width:64px;aspect-ratio:1}
+#make [aria-pressed=true]{box-shadow:0 0 0 4px var(--blue)}#make .row button{background:var(--soft)}#make label,#make legend{font-weight:700;padding:0;margin-bottom:8px;display:block}#make fieldset{border:0;margin:0;padding:0}
+#make input[type=text]{width:100%;font:inherit;font-size:24px;padding:10px 14px;border:3px solid var(--ink);border-radius:16px;color:var(--ink);background:#fff}#make input:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+#make .chk{display:flex;gap:12px;align-items:flex-start;font-weight:400}#make .chk input{width:26px;height:26px;flex:none;margin:2px 0 0}
+.me{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px}.me img{width:36px;height:36px}
 .find{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.find button{font-size:36px;font-weight:400;min-height:72px;background:var(--soft);padding:0}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opts button{font-size:28px;min-height:76px;background:var(--soft)}.pics{grid-template-columns:repeat(3,minmax(0,1fr))}.pics button{padding:8px 2px}.pics img{max-width:100%;height:auto!important}
 .opts button:disabled:not(.yes):not(.no){opacity:.45}
 .parts{display:flex;justify-content:center;gap:8px}.parts button{background:var(--soft);display:grid;justify-items:center;min-width:62px;padding:8px 12px}.parts b{font-size:42px;line-height:1.15}.parts span{font-size:20px;color:#a3480c}
 .slots,.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .slots button{width:36px;min-height:50px;padding:0;border-radius:8px 8px 0 0;font-size:28px;border-bottom:4px solid var(--red);background:var(--soft)}
-.tiles button{width:52px;min-height:54px;padding:0;font-size:28px;background:var(--bg)}.tiles button:disabled{opacity:.4}.tiles.wide button{width:auto;padding:0 16px;font-size:24px}
+.tiles button{width:52px;min-height:54px;padding:0;font-size:28px;background:var(--tile)}.tiles button:disabled{opacity:.4}.tiles.wide button{width:auto;padding:0 16px;font-size:24px}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:12px}.match>div{display:grid;gap:10px;align-content:start}.match button{background:var(--soft);font-size:26px;height:88px;display:grid;place-items:center;padding:4px}.match .pick{box-shadow:0 0 0 4px var(--blue)}
 .line{min-height:52px;font-size:26px;text-align:center;border-bottom:4px solid var(--red)}
 .az{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.az button{padding:0;font-size:22px;min-height:56px}.az .done{box-shadow:inset 0 -6px 0 var(--ok)}
 .study{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.study button{border-radius:20px;padding:12px 6px;font-weight:400;line-height:1.3}.study img{display:block;margin:auto}.study b{display:block;font-size:25px}.study i{font-style:normal;color:#a3480c}
 #prof fieldset{border:0;margin:0;padding:0}#prof legend{font-weight:700;padding:0;margin-bottom:8px}#prof .row button{background:var(--soft);font-weight:400}#prof .row [aria-pressed=true]{background:var(--ink);color:#fff}#prof small{display:block;margin-top:6px}
 @media(min-width:760px){
+ .faces:not(.demo){grid-template-columns:repeat(auto-fit,minmax(150px,170px))}#home .top{flex-wrap:nowrap}#home .top h1{flex:1}#home .top button{flex:none}
+ #land{gap:64px}.hero{grid-template-columns:1.1fr 1fr;align-items:center;gap:32px}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.twin{grid-template-columns:repeat(4,minmax(0,1fr))}#make .card{max-width:620px;width:100%;margin:auto}
  body{font-size:20px}main{max-width:900px;padding:24px}button{min-height:56px}
  .hill{height:clamp(150px,22vh,220px);margin:0;border-radius:28px}.hill img{max-width:100px}.hill img:first-of-type{--l:86%!important;--b:50%!important}.hill img:last-of-type{--l:73%!important}
  #path{grid-template-columns:repeat(9,minmax(0,1fr))}#path b{font-size:20px}#path i{width:12px;height:12px}#path span{gap:4px}
@@ -86,8 +110,73 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <p id="mute" hidden role="status">Энэ төхөөрөмж дээр дуу гарахгүй байна. Хуудсыг Chrome эсвэл Safari-аар нээж үзээрэй.</p>
 <div id="fbar" hidden role="progressbar" aria-label="Хичээлийн явц"><i></i></div>
 
-<section id="home">
-<div class="top"><h1>Миний хичээл</h1><button id="toprof">Тохируулах</button></div>
+<section id="wait"><p class="c" style="padding-top:40vh">Түр хүлээнэ үү…</p></section>
+
+<section id="land" hidden>
+<div class="top"><b style="flex:1;font-size:22px">Миний хичээл</b><button data-login>Нэвтрэх</button></div>
+<div class="hero">
+<div class="grid">
+<h1>Монголоор тайлбарладаг англи&nbsp;хэлний хичээл</h1>
+<p>Үсгийг зөв дарааллаар бичиж, авиагаар нь уншиж, эхний үг, өгүүлбэрээ эвлүүлнэ. Хүүхэд таблет, утсан дээрээ өөрөө хийнэ.</p>
+<div class="acts"><button class="go" data-login>Google-ээр эхлэх</button><button data-guest>Нэвтрэхгүй турших</button></div>
+<p data-msg role="status"></p>
+</div>
+<div class="try"><p class="c"><b>Энд бичээд үзээрэй</b></p><canvas id="lpad" aria-label="Жижиг a үсэг бичиж үзэх талбар"></canvas><p class="say" id="lsay" role="status"></p></div>
+</div>
+<div>
+<h2>Нэгж бүр гурван хичээлтэй</h2>
+<ol class="steps">
+<li><div class="ex"><span>A</span><span>a</span></div><h3>Үсгээ бичнэ</h3><p>Хэрхэн зурахыг хараад дагаж бичнэ. Дараа нь цээжээрээ бичнэ.</p></li>
+<li><div class="ex"><span>c</span><span>a</span><span>t</span><img src="img/cat.png" alt="муур"></div><h3>Үг уншина</h3><p>Үзсэн үсгээ авиагаар нь нийлүүлж уншаад, зургийг нь олно.</p></li>
+<li><div class="ex">It is a pig.</div><h3>Өгүүлбэр эвлүүлнэ</h3><p>Үгээ цээжээр бичиж, эхний өгүүлбэрээ эвлүүлж уншина.</p></li>
+</ol>
+</div>
+<div>
+<h2>Кирилл үсэгтэй андуурахгүй</h2>
+<p style="margin-top:8px">Монгол хүүхэд эдгээр үсгийг кириллээр уншчихдаг. Хичээл дунд тусад нь дасгалжуулна.</p>
+<div class="twin"><div><b>B</b><em>«б»</em> <s>«в»</s></div><div><b>H</b><em>«х»</em> <s>«н»</s></div><div><b>P</b><em>«п»</em> <s>«р»</s></div><div><b>C</b><em>«к»</em> <s>«с»</s></div></div>
+</div>
+<div>
+<h2>Нэг бүртгэл, гэр бүлээрээ</h2>
+<p style="margin-top:8px">Хүүхэд бүр өөрийн нэр, зурагтай, ахиц нь тусдаа хадгалагдана. Та өөрөө ч хичээллэж болно.</p>
+<div class="faces demo" aria-hidden="true"><div><span class="face"><img src="img/cat.png" alt=""></span>Сараа</div><div><span class="face"><img src="img/lion.png" alt=""></span>Тэмүүлэн</div><div><span class="face"><img src="img/owl.png" alt=""></span>Ээж</div></div>
+</div>
+<div class="join">
+<h2>Өнөөдөр эхний хичээлээ хийгээрэй</h2>
+<p>27 хичээл, 43 үг бэлэн. Нэг хичээл 10–15 минут. Нэг удаа нээсний дараа интернэтгүй ч ажиллана. Одоогоор үнэгүй.</p>
+<p>Хичээл одоогоор бүх насанд ижил: англи хэлийг эхнээс нь сурах хүнд зориулсан.</p>
+<button class="go" data-login>Google-ээр нэвтрэх, бүртгүүлэх</button>
+<small>Шинэ бол бүртгэл үүснэ. Бүртгэлтэй бол шууд нэвтэрнэ.</small>
+</div>
+<p class="foot"><a href="privacy.html">Нууцлал</a><a href="https://gobiverse.com">Gobiverse</a></p>
+</section>
+
+<section id="who" hidden>
+<h1>Хэн хичээллэх вэ?</h1>
+<div class="faces" id="faces"></div>
+<p class="c" data-msg role="status"></p>
+<div class="row mid" style="gap:10px"><button id="wedit" style="flex:none">Засах</button><button id="wout" style="flex:none">Бүртгэлээс гарах</button></div>
+</section>
+
+<section id="make" hidden>
+<h1 id="mtitle"></h1>
+<div class="card grid">
+<fieldset id="mkind"><legend>Хэн хичээллэх вэ?</legend><div class="row"><button data-kind="child">Хүүхэд маань</button><button data-kind="self">Би өөрөө</button></div></fieldset>
+<div id="mrest" class="grid" hidden>
+<div><label for="mname" id="mlabel"></label><input type="text" id="mname" maxlength="30" autocomplete="off"><small>Овог хэрэггүй. Хоч ч болно.</small></div>
+<fieldset id="mage"><legend>Нас</legend><div class="row"><button data-age-pick="0">5–6</button><button data-age-pick="1">7–8</button><button data-age-pick="2">9–12</button><button data-age-pick="3">13+</button></div></fieldset>
+<fieldset><legend>Зураг</legend><div class="pickrow" id="mface"></div></fieldset>
+<label class="chk" id="mold" hidden><input type="checkbox" id="mtake" checked><span id="moldt"></span></label>
+<button class="go" id="msave"></button>
+</div>
+<p class="c" data-msg role="status"></p>
+<button class="soft" id="mdel" hidden></button>
+<button class="soft" id="mback"></button>
+</div>
+</section>
+
+<section id="home" hidden>
+<div class="top"><h1 id="hello">Миний хичээл</h1><button class="me" id="switch"></button><button id="toprof">Тохируулах</button></div>
 <div class="hill" aria-hidden="true">
 <svg viewBox="0 0 620 230" preserveAspectRatio="none"><path d="M0 130Q150 60 320 120T620 90V230H0Z" fill="#7cc36a"/><path d="M0 185Q180 120 360 175T620 160V230H0Z" fill="#4e9f4a"/></svg>
 <img src="img/sun.png" alt="" style="--w:17%;--l:78%;--b:62%"><img src="img/giraffe.png" alt="" style="--w:27%;--l:3%;--b:30%"><img src="img/horse.png" alt="" style="--w:23%;--l:32%;--b:24%"><img src="img/lion.png" alt="" style="--w:18%;--l:58%;--b:12%"><img src="img/cat.png" alt="" style="--w:15%;--l:80%;--b:20%">
@@ -98,11 +187,11 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <p class="undo" id="pnote" role="status" hidden></p>
 <h2>Чөлөөт дасгал</h2>
 <div class="menu" id="menu"></div>
-<details class="card" id="parents"><summary>Аав, ээжид</summary>
+<details class="card" id="parents"><summary>Бүртгэл, эцэг эхэд</summary>
 <div id="account" style="display:grid;gap:8px;margin-bottom:16px">
-<div id="ain" style="display:grid;gap:8px"><p>Ахицыг алдахгүй, өөр төхөөрөмж дээр үргэлжлүүлэх бол аав, ээжийн Google бүртгэлээр нэвтэрнэ.</p><button class="go" id="glogin">Google-ээр нэвтрэх</button></div>
-<div id="aout" hidden><p>Нэвтэрсэн: <b id="awho" style="overflow-wrap:anywhere"></b></p><div class="row"><button id="glogout" style="background:var(--soft)">Гарах</button><button id="gwipe" style="background:var(--soft)">Хадгалсан ахицыг устгах</button></div></div>
-<p id="amsg" role="status"></p>
+<div id="ain" class="grid"><p>Нэвтэрвэл ахиц алдагдахгүй, өөр төхөөрөмж дээр үргэлжилнэ. Хүүхэд бүрд тусдаа хэрэглэгч нээж болно.</p><button class="go" data-login>Google-ээр нэвтрэх, бүртгүүлэх</button></div>
+<div id="aout" class="grid" hidden><p>Нэвтэрсэн: <b id="awho" style="overflow-wrap:anywhere"></b></p><div class="row"><button id="glogout" class="soft">Гарах</button><button id="gwipe" class="soft">Бүх хэрэглэгч, ахицыг устгах</button></div></div>
+<p data-msg role="status"></p>
 </div>
 <p id="report"></p>
 <p>Нэг нэгж 3 хичээлтэй: шинэ үсэг, үсгээр үг унших, үг ба өгүүлбэр бичих. Өдөрт нэг хичээл хангалттай.</p>
@@ -114,7 +203,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 
 <section id="stage" hidden><div class="top"><button id="back">Буцах</button><h2 id="title"></h2></div><div id="body" class="grid"></div></section>
 
-<section id="prof" hidden><div class="top"><button data-home>Буцах</button><h2>Хүүхдэд тохируулах</h2></div><div class="card grid" id="pform"></div><button class="go" data-home>Болсон</button></section>
+<section id="prof" hidden><div class="top"><button data-home>Буцах</button><h2>Тохируулах</h2></div><div class="card grid" id="pform"></div><button class="go" data-home>Болсон</button></section>
 </main>
 <script src="lessons/english.js"></script>
 <script src="lessons/strokes.js"></script>

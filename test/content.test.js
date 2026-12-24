@@ -91,3 +91,8 @@ test('дуугаргах үсэг, үг, өгүүлбэр бүр бичлэгт�
   for (const f of FILES) if (/\.(mp3|png)$/.test(f)) assert.ok(fs.existsSync(`${__dirname}/../${f}`), f);
 });
 test('ахиц API-д нээлттэй схемээр хадгалагдана (public хаалттай)', () => { assert.match(read('account.js'), /db: \{ schema: 'ubzamch_api' \}/); });
+test('танилцуулга хуудасны тоо, зураг бодит агуулгатай таарна', () => {
+  const h = read('index.html'), a = read('account.js');
+  assert.ok(h.includes(`${UNITS.length * 3} хичээл, ${Object.keys(WORDS).length} үг бэлэн`));
+  for (const [, f] of a.match(/FACES = \{(.*?)\}/)[1].matchAll(/(\w+):/g)) assert.ok(img(f), f);
+});

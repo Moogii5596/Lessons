@@ -7,12 +7,11 @@ const low = (c) => c.toLowerCase(), up = (c) => c.toUpperCase();
    L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q хичээл ("0-1"): 1 хийсэн, 2 мэддэг гэж үзсэн болгосон, 0 болиулсан · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · D хичээллэсэн өдөр · T, N тоглоом, тоо · I дундаа яваа хичээл: {k аль, i алхам, s алхмууд, b, m эхлэх үеийн алдаа} */
 const C0 = { age: 1, lvl: 0 };
 const blank = () => ({ L: {}, K: {}, Q: {}, W: {}, V: {}, M: {}, T: 0, N: 0, D: {}, I: null, C: { ...C0 } });
-let P = blank(), older = false;
+const GUEST = 'english-kid-1'; /* нэвтрээгүй үеийн ахиц; хэрэглэгч бүрийнх lessons-p-<id> */
+let P = blank(), KEY = GUEST;
 const fill = (s) => ({ ...blank(), ...s, C: { ...C0, ...(s && s.C) } });
-try { const s = JSON.parse(localStorage.getItem('english-kid-1')); if (s) { P = fill(s); older = !('I' in s); } } catch {}
-const put = () => { try { localStorage.setItem('english-kid-1', JSON.stringify(P)); } catch {} };
+const put = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
 const save = () => { P.U = Date.now(); put(); window.onProgress?.(); };
-window.Lessons = { get: () => P, blank, set: (p) => { P = fill(p); put(); if (!$('home').hidden) home(); } };
 const mark = () => { P.D[today()] = 1; save(); };
 const know = (c, ok) => { c = low(c); const k = P.K[c] || { g: 0, b: 0 }; P.K[c] = { g: k.g + (ok ? 1 : 0), b: k.b + (ok ? 0 : 1), t: Date.now() }; };
 
@@ -46,7 +45,7 @@ try { window.speechSynthesis?.getVoices(); } catch {}
 /* ── Дэлгэц ── */
 let writer = null, back = null;
 const drop = () => { if (writer) { writer.stop(); writer = null; } };
-const show = (id) => { drop(); for (const s of ['home', 'stage', 'prof']) $(s).hidden = s !== id; if (id === 'home') home(); scrollTo(0, 0); };
+const show = (id) => { drop(); for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id; if (id === 'home') home(); scrollTo(0, 0); };
 const stage = (title, html, onBack) => { drop(); if ($('stage').hidden) show('stage'); $('title').textContent = title; $('body').innerHTML = html; back = onBack || (() => show('home')); scrollTo(0, 0); };
 const bar = (n, i) => { $('fbar').hidden = !n; if (n) { $('fbar').firstElementChild.style.width = `${i / n * 100}%`; $('fbar').setAttribute('aria-valuenow', i); $('fbar').setAttribute('aria-valuemax', n); } };
 $('back').onclick = () => { bar(0); back(); };
@@ -147,7 +146,7 @@ const read = (w, u) => (next) => {
 };
 /* Үсгээр эвлүүлж цээжээр бичих. end(ok) — шууд зөв эсэх */
 const spell = (w, end) => (next) => {
-  const extra = shuffle([...'abdeghiklmnoprstu'].filter((c) => !w.includes(c))).slice(0, [0, 2, 4][P.C.age]), tiles = shuffle([...w, ...extra]), f = Array(w.length).fill(-1);
+  const extra = shuffle([...'abdeghiklmnoprstu'].filter((c) => !w.includes(c))).slice(0, [0, 2, 4, 4][P.C.age]), tiles = shuffle([...w, ...extra]), f = Array(w.length).fill(-1);
   let mark = false, ok = false, erred = false;
   stage('Цээжээр бичье', card(`<div class="c">${pic(w, 130)}</div><p class="c word">${WORDS[w][1]}</p><div class="slots" id="slots"></div><p class="say" id="s" role="status">Үсгүүдийг дарааллаар нь дараарай</p><div class="tiles" id="tiles"></div><div class="row"><button class="soft" id="h">Сонсох</button><button class="go" id="n" hidden>Дараах</button></div>`), back);
   const paint = () => {
@@ -327,7 +326,7 @@ function traps() {
 }
 /* Тоо бодох: 3 дараалан зөв бол хүндэрч, 2 дараалан буруу бол хөнгөрнө */
 function math() {
-  let up3 = 0, dn = 0, n = 0; if (!P.N) P.N = [1, 3, 5][P.C.age]; back = () => show('home'); show('stage');
+  let up3 = 0, dn = 0, n = 0; if (!P.N) P.N = [1, 3, 5, 5][P.C.age]; back = () => show('home'); show('stage');
   const one = (next) => {
     const [q, a] = MK[P.N - 1](), o = new Set([a]); while (o.size < 4) { const d = a + rnd(-6, 6); if (d >= 0) o.add(d); }
     ask('Тоо бодох', `<div class="huge c">${q}</div>`, a, shuffle([...o]), { end: (ok) => {
@@ -338,18 +337,27 @@ function math() {
 }
 
 /* ── Тохиргоо ── */
-const F = [['age', 'Нас', ['5–6', '7–8', '9–12'], 'Бичих нарийвчлал, үг эвлүүлэх нэмэлт үсэг, тооны хүндийг тохируулна.'], ['lvl', 'Англи үсгээ мэдэх үү?', ['Мэдэхгүй', 'Зарим', 'Бүгдийг'], 'Үсэг бүрийг хэдэн удаа бичихийг тохируулна.']];
+const F = [['age', 'Нас', ['5–6', '7–8', '9–12', '13+'], 'Өнгө, загвар, бичих нарийвчлал, үг эвлүүлэх нэмэлт үсэг, тооны хүндийг тохируулна.'], ['lvl', 'Англи үсгээ мэдэх үү?', ['Мэдэхгүй', 'Зарим', 'Бүгдийг'], 'Үсэг бүрийг хэдэн удаа бичихийг тохируулна.']];
 function prof() {
-  $('pform').innerHTML = F.map((f) => `<fieldset><legend>${f[1]}</legend><div class="row">${f[2].map((o, i) => `<button aria-pressed="${P.C[f[0]] === i}" data-k="${f[0]}" data-i="${i}">${o}</button>`).join('')}</div><small>${f[3]}</small></fieldset>`).join('') + '<p>Хүүхдийн нэр, төрсөн өдрийг асуухгүй.</p>';
-  $('pform').querySelectorAll('button').forEach((b) => (b.onclick = () => { if (b.dataset.k === 'age' && P.C.age !== +b.dataset.i) P.N = 0; P.C[b.dataset.k] = +b.dataset.i; save(); prof(); }));
+  $('pform').innerHTML = F.map((f) => `<fieldset><legend>${f[1]}</legend><div class="row">${f[2].map((o, i) => `<button aria-pressed="${P.C[f[0]] === i}" data-k="${f[0]}" data-i="${i}">${o}</button>`).join('')}</div><small>${f[3]}</small></fieldset>`).join('') ;
+  $('pform').querySelectorAll('button').forEach((b) => (b.onclick = () => { if (b.dataset.k === 'age' && P.C.age !== +b.dataset.i) P.N = 0; P.C[b.dataset.k] = +b.dataset.i; save(); theme(); prof(); }));
 }
 $('toprof').onclick = () => { prof(); show('prof'); };
 let sure = 0;
 $('reset').onclick = (e) => { if (!sure) { sure = 1; e.target.textContent = 'Үнэхээр арилгах уу? Дахин дарна уу'; setTimeout(() => { sure = 0; e.target.textContent = 'Ахицыг арилгах'; }, 4000); return; } sure = 0; P = { ...blank(), C: P.C, R: Date.now() }; save(); home(); e.target.textContent = 'Арилгалаа'; };
-/* Од нь хадгалагдаагүй үлдсэн өдрүүдийг дасгалын цагаас нь сэргээнэ */
-if (older && !Object.keys(P.D).length) { for (const x of [...Object.values(P.K), ...Object.values(P.V)]) if (x.t) P.D[today(x.t)] = 1; if (P.U && Object.keys(P.L).length) P.D[today(P.U)] = 1; put(); }
-try { navigator.storage?.persist?.().catch(() => {}); } catch {}
-home();
+/* Насны бүлгээр загвар солигдоно (index.html-ийн [data-age]) */
+const theme = () => { document.documentElement.dataset.age = P.C.age; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); };
 /* Дууг ар талд урьдчилж ачаална */
-(async () => { for (const t of [...Object.keys(L), ...Object.keys(WORDS), 'yo-yo', ...UNITS.flatMap((x) => x.s.map((y) => y[0]))]) await clip(slug(t)).catch(() => {}); })();
+let warmed = false;
+const warm = async () => { if (warmed) return; warmed = true; for (const t of [...Object.keys(L), ...Object.keys(WORDS), 'yo-yo', ...UNITS.flatMap((x) => x.s.map((y) => y[0]))]) await clip(slug(t)).catch(() => {}); };
+/* Хэрэглэгчийн ахицыг нээнэ. key байхгүй бол зочин */
+const open = (key, name, age) => {
+  KEY = key || GUEST; let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  P = fill(s); if (age !== undefined) P.C.age = age;
+  /* Хуучин хувилбарт од нь хадгалагдаагүй өдрүүдийг дасгалын цагаас нь сэргээнэ */
+  if (s && !('I' in s) && !Object.keys(P.D).length) { for (const x of [...Object.values(P.K), ...Object.values(P.V)]) if (x.t) P.D[today(x.t)] = 1; if (P.U && Object.keys(P.L).length) P.D[today(P.U)] = 1; }
+  put(); $('hello').textContent = name ? `Сайн уу, ${name}!` : 'Миний хичээл'; theme(); show('home'); warm();
+  try { navigator.storage?.persist?.().catch(() => {}); } catch {}
+};
+window.Lessons = { get: () => P, blank, show, open, set: (p) => { P = fill(p); put(); theme(); if (!$('home').hidden) home(); } };
 }
