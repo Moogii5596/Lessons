@@ -36,7 +36,7 @@
   /* ── Танилцуулга ── */
   let pad = null;
   const land = (msg, bad) => {
-    active = null; ss.set(HERE, null); document.documentElement.dataset.age = 1; show('land'); window.Lessons.quiet(); say(msg || '', bad);
+    active = null; ss.set(HERE, null); document.documentElement.dataset.age = 1; show('land'); window.Lessons.quiet(); window.Lessons.welcome(); say(msg || '', bad);
     const c = $('lpad'), put = (t, k = '') => { $('lsay').textContent = t; $('lsay').className = `say ${k}`; }, word = 'atcogb'; let i = 0;
     if (!pad) pad = Writer(c, put, () => { i = (i + 1) % word.length; pad.set(word[i], 'guide', true); });
     document.fonts.load('100px Andika').catch(() => {}).then(() => { if (!$('land').hidden) pad.set(word[i], 'guide', true); });

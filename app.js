@@ -25,7 +25,7 @@ const dueWords = (n) => Object.keys(P.V).filter((w) => WORDS[w] && Date.now() - 
 const slug = (t) => (/^[a-z]$/i.test(t) ? `letter-${low(t)}` : low(t).replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''));
 const clips = {}, player = new Audio(); let turn = 0, queue = [], toldAt = 0, NAME = '', said = new Set();
 const clip = (k) => (clips[k] ||= fetch(`${k}.mp3`).then((r) => { if (!r.ok) throw new Error('audio'); return r.blob(); }).then((b) => (clips[k].url = URL.createObjectURL(b))).catch((e) => { delete clips[k]; throw e; }));
-const quiet = () => { turn++; queue = []; player.pause(); try { window.speechSynthesis?.cancel(); } catch {} };
+const quiet = () => { turn++; queue = []; player.pause(); introUi(false); try { window.speechSynthesis?.cancel(); } catch {} };
 /* Дарааллыг нэг нэгээр нь тоглуулна: заавар дуусаад англи дуудлага */
 const run = () => {
   const me = turn, x = queue[0]; if (!x) return;
@@ -61,6 +61,23 @@ let calledAt = -1e9;
 const named = (k) => { const now = performance.now(); const key = P.C.call ? nameKey(NAME) : ''; if (!key || !(k === 'hi' || k.startsWith('done-') || now - calledAt > 3e5)) return ''; calledAt = now; return key; };
 const tell = (...ks) => { if (!P.C.say) return; const xs = ks.map((k) => (k === 'NAME' ? named(ks[0]) : `voice/${k}`)).filter(Boolean).map((k) => ({ k })); if (xs.length) { add(xs); toldAt = performance.now(); } };
 const hint = (...ks) => { if (said.has(ks[0])) return; ks.forEach((k) => said.add(k)); tell(...ks); };
+/* Танилцуулга хуудасны дуут тайлбар. Орох агшинд өөрөө эхэлнэ; хөтөч хориглосон бол дэлгэцэд анх хүрэхэд. Нэг орохдоо нэг л удаа */
+const INTRO = 'voice/welcome'; let talking = false;
+function introUi(on) { talking = on; $('intro').lastElementChild.textContent = on ? 'Зогсоох' : 'Танилцуулга сонсох'; $('intro').setAttribute('aria-pressed', on); }
+const introPlay = () => {
+  quiet(); const me = turn;
+  const play = (url) => { if (me !== turn) return; player.src = url; player.onended = () => introUi(false); return player.play().then(() => { if (me !== turn) return; introUi(true); try { sessionStorage.setItem('lessons-intro', '1'); } catch {} return true; }); };
+  return (clips[INTRO]?.url ? play(clips[INTRO].url) : clip(INTRO).then(play)).catch(() => false);
+};
+const heard = () => { try { return !!sessionStorage.getItem('lessons-intro'); } catch { return false; } };
+const introFirst = (e) => {
+  if (heard() || $('land').hidden) return introWait(false);
+  if (off || e.target.closest?.('#sound,#intro,[data-login],[data-guest],a')) return;
+  introPlay().then((ok) => { if (ok) introWait(false); });
+};
+const introWait = (on) => { for (const t of ['pointerup', 'keydown']) (on ? addEventListener : removeEventListener)(t, introFirst); };
+const welcome = () => { if (heard()) return; if (off) return introWait(true); introPlay().then((ok) => { if (!ok && !$('land').hidden) introWait(true); }); };
+$('intro').onclick = () => { if (talking) return quiet(); introWait(false); introPlay(); };
 /* «Заавар дахин сонсох»: одоогийн дасгалын заавар. Дуу хаалттай ч дарсан үед нь хэлнэ */
 let guideOf = null;
 const guideBtn = (k = guideOf) => { guideOf = k; const b = $('replay'); b.hidden = !k; b.lastElementChild.textContent = off || !P.C.say ? 'Заавар сонсох' : 'Заавар дахин сонсох'; };
@@ -483,7 +500,7 @@ function math() {
 }
 
 /* ── Тохиргоо ── */
-const F = [['age', 'Нас', ['5–6', '7–8', '9–12', '13+'], 'Өнгө, загвар, бичих нарийвчлал, үг эвлүүлэх нэмэлт үсэг, тооны хүндийг тохируулна.'], ['lvl', 'Англи үсгээ мэдэх үү?', ['Мэдэхгүй', 'Зарим', 'Бүгдийг'], 'Үсэг бүрийг хэдэн удаа бичихийг тохируулна.'], ['say', 'Монгол дуут заавар', ['Унтраах', 'Асаах'], 'Хийх зүйлийг монголоор хэлж өгнө. Англи дуудлага хэвээр.'], ['call', 'Нэрээр нь дуудах', ['Дуудахгүй', 'Намуухан', 'Дулаан', 'Сэргэлэн'], 'Дарж сонсоод аятайхныг нь сонгоорой.']];
+const F = [['age', 'Нас', ['5–6', '7–8', '9–12', '13+'], 'Өнгө, загвар, бичих нарийвчлал, үг бичих дасгалын нэмэлт үсэг, тооны хүндийг тохируулна.'], ['lvl', 'Англи үсгээ мэдэх үү?', ['Мэдэхгүй', 'Зарим', 'Бүгдийг'], 'Үсэг бүрийг хэдэн удаа бичихийг тохируулна.'], ['say', 'Монгол дуут заавар', ['Унтраах', 'Асаах'], 'Хийх зүйлийг монголоор хэлж өгнө. Англи дуудлага хэвээр.'], ['call', 'Нэрээр нь дуудах', ['Дуудахгүй', 'Намуухан', 'Дулаан', 'Сэргэлэн'], 'Дарж сонсоод аятайхныг нь сонгоорой.']];
 function prof() {
   $('pform').innerHTML = F.filter((f) => f[0] !== 'call' || (P.C.say && nameKey(NAME))).map((f) => `<fieldset><legend>${f[1]}</legend><div class="row${f[0] === 'call' ? ' two' : ''}">${f[2].map((o, i) => `<button aria-pressed="${P.C[f[0]] === i}" data-k="${f[0]}" data-i="${i}">${o}</button>`).join('')}</div><small>${f[3]}</small></fieldset>`).join('') + `<fieldset><legend>Төхөөрөмж</legend><div class="row two">${[['', `Өөрөө таних (${Device.KINDS[Device.auto()].toLowerCase()})`], ...Object.entries(Device.KINDS)].map(([v, t]) => `<button aria-pressed="${Device.chosen() === v}" data-dev="${v}">${t}</button>`).join('')}</div><small>«Миний дэвтэр» зөвхөн таблетад гарна. Буруу танисан бол эндээс сонгоорой.</small></fieldset>`;
   $('pform').querySelectorAll('[data-dev]').forEach((b) => (b.onclick = () => { Device.choose(b.dataset.dev); prof(); }));
@@ -508,5 +525,5 @@ const open = (key, name, age) => {
   if (nameKey(NAME) && warmed) clip(nameKey(NAME)).catch(() => {}); warm();
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
 };
-window.Lessons = { voiced: (n) => !!nameKey(n), addVoice: (n, b64) => { try { localStorage.setItem(`lessons-n-${bare(n)}`, b64); } catch {} }, quiet, ask: () => tell('who'), get: () => P, blank, show, open, set: (p) => { P = fill(p); put(); theme(); if (!$('home').hidden) home(); } };
+window.Lessons = { welcome, voiced: (n) => !!nameKey(n), addVoice: (n, b64) => { try { localStorage.setItem(`lessons-n-${bare(n)}`, b64); } catch {} }, quiet, ask: () => tell('who'), get: () => P, blank, show, open, set: (p) => { P = fill(p); put(); theme(); if (!$('home').hidden) home(); } };
 }

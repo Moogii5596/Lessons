@@ -102,5 +102,5 @@ test('монгол заавар бүр бичлэгтэй, нэр давхард
   const { CALLED } = load('voice.js', 'CALLED'); for (const n of CALLED) { const i = NAMES.indexOf(n); assert.ok(i >= 0, n); for (const v of ['', '-2', '-3']) assert.ok(has(`n${i}${v}`), n + v); }
   const used = [...a.matchAll(/(?:tell|hint)\(((?:'[\w-]+'(?:, )?)+)/g)].flatMap((m) => m[1].match(/[\w-]+/g)).concat([...a.match(/GUIDE = \{(.*?)\}/)[1].matchAll(/: '(\w+)'/g)].map((m) => m[1])).filter((k) => k !== 'NAME');
   assert.ok(used.length > 20); const { FILES } = vm.runInNewContext(`${read('sw.js')}\n;({FILES})`, { self: { addEventListener() {} } });
-  for (const k of [...used, 'start-27', 'done-27']) { assert.ok(has(k), k); assert.ok(FILES.includes(`voice/${k}.mp3`), `sw ${k}`); }
+  for (const k of [...used, 'start-27', 'done-27', 'welcome']) { assert.ok(has(k), k); assert.ok(FILES.includes(`voice/${k}.mp3`), `sw ${k}`); }
 });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Миний хичээл</title>
-<meta name="description" content="Монгол хүүхдэд зориулсан англи хэлний 27 хичээл: үсгийг зөв дарааллаар бичих, авиагаар унших, үг ба өгүүлбэр эвлүүлэх, кириллтэй андуурдаг үсгээ ялгах. Тоо бодох дасгалтай.">
+<meta name="description" content="Монгол хүүхдэд зориулсан англи хэлний 27 хичээл: үсгийг зөв дарааллаар бичих, авиагаар унших, үг, өгүүлбэр бичих, кириллтэй андуурдаг үсгээ ялгах. Тоо бодох дасгалтай.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/192.png">
@@ -109,6 +109,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Дуу нээх, хаах: дэлгэц бүрд баруун дээд буланд. Дор нь зай үлдээнэ */
 #sound{position:fixed;z-index:5;top:max(16px,env(safe-area-inset-top));right:16px;width:52px;height:52px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 0 2px var(--ink)}#sound svg{width:28px;height:28px}#sound.off{background:var(--red);color:#fff}
+.lnk{display:inline-flex;align-items:center;gap:8px;background:none;box-shadow:inset 0 0 0 2px var(--ink)}
 #replay{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 14px}#replay svg{width:22px;height:22px;flex:none}#stage .top{flex-wrap:wrap}#stage .top h2{flex:1 1 0}#stage .top #replay{flex:1 0 calc(100% + 64px);margin-right:-64px}
 .top{min-height:52px}#land .top,#stage .top,#prof .top,#home .top h1{padding-right:64px}#fbar{margin-right:64px}
 @media(min-width:760px){#stage .top{flex-wrap:nowrap}#stage .top #replay{flex:none;margin-right:0;min-height:52px}#sound{top:24px;right:24px}#home .top{padding-right:64px}#home .top h1{padding-right:0}}
@@ -140,8 +141,8 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <div class="hero">
 <div class="grid">
 <h1>Монголоор тайлбарладаг англи&nbsp;хэлний хичээл</h1>
-<p>Үсгийг зөв дарааллаар бичиж, авиагаар нь уншиж, эхний үг, өгүүлбэрээ эвлүүлнэ. Хүүхэд таблет, утсан дээрээ өөрөө хийнэ.</p>
-<div class="acts"><button class="go" data-login>Google-ээр эхлэх</button><button data-guest>Нэвтрэхгүй турших</button></div>
+<p>Үсгийг зөв дарааллаар бичиж, авиагаар нь уншиж, эхний үг, өгүүлбэрээ бичиж сурна. Хүүхэд таблет, утсан дээрээ өөрөө хийнэ.</p>
+<div class="acts"><button class="go" data-login>Google-ээр эхлэх</button><button data-guest>Нэвтрэхгүй турших</button><button id="intro" class="lnk"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path d="M15.500 9.500a3.500 3.500 0 010 5M18 7a7 7 0 010 10"/></svg><span>Танилцуулга сонсох</span></button></div>
 <p data-msg role="status"></p>
 </div>
 <div class="try"><p class="c"><b>Энд бичээд үзээрэй</b></p><canvas id="lpad" aria-label="Жижиг a үсэг бичиж үзэх талбар"></canvas><p class="say" id="lsay" role="status"></p></div>
@@ -151,7 +152,7 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <ol class="steps">
 <li><div class="ex"><span>A</span><span>a</span></div><h3>Үсгээ бичнэ</h3><p>Хэрхэн зурахыг хараад дагаж бичнэ. Дараа нь цээжээрээ бичнэ.</p></li>
 <li><div class="ex"><span>c</span><span>a</span><span>t</span><img src="img/cat.png" alt="муур"></div><h3>Үг уншина</h3><p>Үзсэн үсгээ авиагаар нь нийлүүлж уншаад, зургийг нь олно.</p></li>
-<li><div class="ex">It is a pig.</div><h3>Өгүүлбэр эвлүүлнэ</h3><p>Үгээ цээжээр бичиж, эхний өгүүлбэрээ эвлүүлж уншина.</p></li>
+<li><div class="ex">It is a pig.</div><h3>Өгүүлбэр бичнэ</h3><p>Үгээ цээжээр бичнэ. Дараа нь эхний өгүүлбэрээ бичээд уншина.</p></li>
 </ol>
 </div>
 <div>
