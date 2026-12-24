@@ -90,3 +90,4 @@ test('дуугаргах үсэг, үг, өгүүлбэр бүр бичлэгт�
   for (const n of need) { assert.ok(fs.existsSync(`${__dirname}/../audio/${n}.mp3`), n); assert.ok(FILES.includes(`audio/${n}.mp3`), `sw ${n}`); }
   for (const f of FILES) if (/\.(mp3|png)$/.test(f)) assert.ok(fs.existsSync(`${__dirname}/../${f}`), f);
 });
+test('ахиц API-д нээлттэй схемээр хадгалагдана (public хаалттай)', () => { assert.match(read('account.js'), /db: \{ schema: 'ubzamch_api' \}/); });

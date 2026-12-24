@@ -16,7 +16,7 @@
     const s = document.createElement('script');
     s.src = 'vendor/supabase.js';
     s.onload = () => {
-      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce', storageKey: SESSION, detectSessionInUrl: true } });
+      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { db: { schema: 'ubzamch_api' }, auth: { flowType: 'pkce', storageKey: SESSION, detectSessionInUrl: true } });
       ok(client);
     };
     s.onerror = () => { s.remove(); no(new Error('load')); };
@@ -34,7 +34,7 @@
     const next = mergeProgress(mine, row && row.data) || window.Lessons.blank();
     window.Lessons.set(next); ls.set(OWNER, id);
     if (JSON.stringify(next) === JSON.stringify(row && row.data)) return;
-    const { error: e2 } = await client.from('lessons_progress').upsert({ user_id: id, data: next, updated_at: new Date().toISOString() });
+    const { error: e2 } = await client.from('lessons_progress').upsert({ user_id: id, data: next, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
     if (e2) throw e2;
   };
   const sync = () => {
