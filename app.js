@@ -254,12 +254,31 @@ const runLesson = (u, p) => {
 /* ── Нүүр ── */
 const star = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.6 5.7 21.500l1.700-7.200L2 9.600 9 9z" fill="${on ? '#f2a900' : '#fff'}" stroke="#1d2b53" stroke-width="1.500" stroke-linejoin="round"/></svg>`;
 const stars = () => { const n = Object.keys(P.D).length, k = n ? (n - 1) % 8 + 1 : 0; return `<div class="stars" role="img" aria-label="${n} өдөр хичээллэсэн">${Array.from({ length: 8 }, (_, i) => star(i < k)).join('')}</div>`; };
+/* Удаан дарах (0.6 сек): хичээлийг үзсэн болгох, эсвэл болиулах. Q-д 0 гэж үлдээдэг нь өөр төхөөрөмжөөс буцаж орохоос сэргийлнэ */
+const hold = (b, tap, long) => {
+  let t = 0, held = false, x = 0, y = 0; const stop = () => { clearTimeout(t); b.classList.remove('hold'); };
+  b.onpointerdown = (e) => { if (e.button) return; held = false; x = e.clientX; y = e.clientY; b.classList.add('hold'); clearTimeout(t); t = setTimeout(() => { held = true; stop(); navigator.vibrate?.(30); long(); }, 600); };
+  b.onpointermove = (e) => { if (Math.hypot(e.clientX - x, e.clientY - y) > 12) stop(); };
+  b.onpointerup = b.onpointercancel = b.onpointerleave = stop;
+  b.oncontextmenu = (e) => e.preventDefault();
+  b.onclick = () => { if (held) { held = false; return; } tap(); };
+};
+const seen = (u, ps, redraw) => {
+  const was = JSON.stringify([P.Q, P.V, P.I]), on = !ps.every((p) => P.Q[`${u}-${p}`]);
+  for (const p of ps) { const k = `${u}-${p}`; P.Q[k] = on ? 1 : 0; if (on && P.I?.k === k) P.I = null; }
+  if (on && ps.includes(2)) for (const w of UNITS[u].w) P.V[w] ||= { s: 0, t: Date.now() }; /* үгийг нь маргаашаас давтуулна */
+  save(); redraw();
+  const what = ps.length > 1 ? `${u + 1}-р нэгж` : `Хичээл ${number(u, ps[0])}`, e = $('stage').hidden ? $('pnote') : $('unote');
+  e.innerHTML = `<span><b>${what}</b> ${on ? 'үзсэн боллоо.' : 'үзээгүй боллоо.'}</span><button>Буцаах</button>`; e.hidden = false;
+  e.querySelector('button').onclick = () => { [P.Q, P.V, P.I] = JSON.parse(was); for (const p of ps) P.Q[`${u}-${p}`] ??= 0; save(); redraw(); };
+};
 function home() {
-  bar(0); const n = nextLesson(), half = n && resumable(n.join('-')), done = Object.keys(P.Q).length;
+  $('pnote').hidden = true;
+  bar(0); const n = nextLesson(), half = n && resumable(n.join('-')), done = Object.values(P.Q).filter(Boolean).length;
   $('day').innerHTML = `${stars()}${n ? `<button class="go" id="sd">Хичээл ${number(...n)}${half ? ' үргэлжлүүлэх' : ''}</button>${half ? `<p>${P.I.s.length} алхмаас ${P.I.i}-г хийсэн байна.</p>` : ''}<p><b>${PARTS[n[1]]}:</b> ${n[1] === 2 && UNITS[n[0]].w.length ? UNITS[n[0]].w.join(', ') : [...UNITS[n[0]].l].slice(0, n[1] ? 3 : 2).map((c) => c + low(c)).join(' ')}. 10–15 минут.</p>` : '<p><b>27 хичээлээ бүгдийг нь дуусгалаа!</b> Доороос хүссэнээ давтаарай.</p>'}${P.D[today()] ? '<p>Өнөөдөр хичээллэчихсэн байна. Сайн байна!</p>' : ''}`;
   if (n) $('sd').onclick = () => runLesson(...n);
   $('path').innerHTML = UNITS.map((x, u) => { const d = [0, 1, 2].map((p) => !!P.Q[`${u}-${p}`]); return `<button class="${n && n[0] === u ? 'now' : ''}" aria-label="${u + 1}-р нэгж, ${[...x.l].join(' ')}, 3-аас ${d.filter(Boolean).length} хичээл хийсэн"><b>${[...x.l].join(' ')}</b><span>${d.map((v) => `<i class="${v ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('');
-  [...$('path').children].forEach((b, u) => (b.onclick = () => unit(u)));
+  [...$('path').children].forEach((b, u) => hold(b, () => unit(u), () => seen(u, [0, 1, 2], home)));
   const l = Object.keys(L).filter((c) => P.L[c] && P.L[low(c)]).length, all = Object.keys(WORDS), w = all.filter((x) => P.W[x]).length;
   const row = (id, t, h, s, v) => `<button id="${id}"><b>${t}</b><span>${h}<small>${s}</small><span class="mini"><i style="width:${v * 100}%"></i></span></span></button>`;
   $('menu').innerHTML = row('m1', 'Aa', 'Үсэг бичих', `Сурсан: ${l} / 26`, l / 26) + row('m2', 'cat', 'Үг цээжлэх', `Цээжилсэн: ${w} / ${all.length}`, w / all.length) + row('m3', 'B?', 'Андуурдаг үсэг', P.T ? `Хамгийн өндөр оноо: ${P.T} / 8` : '«в» үү, «б» үү?', P.T / 8) + row('m4', '7+5', 'Тоо бодох', P.N ? `Түвшин: ${P.N} / ${MK.length}` : 'Насанд нь тохирсон бодлогууд', P.N / MK.length);
@@ -269,8 +288,9 @@ function home() {
 }
 function unit(u) {
   const x = UNITS[u];
-  stage(`${u + 1}-р нэгж: ${[...x.l].join(' ')}`, `<div class="list">${PARTS.map((t, p) => `<button><b class="num ${P.Q[`${u}-${p}`] ? 'on' : ''}">${number(u, p)}</b><span>${t}<small>${p ? x.w.join(', ') : [...x.l].slice(0, 2).map((c) => c + low(c)).join(' ')}</small></span></button>`).join('')}</div>`);
-  [...$('body').querySelectorAll('.list button')].forEach((b, p) => (b.onclick = () => runLesson(u, p)));
+  stage(`${u + 1}-р нэгж: ${[...x.l].join(' ')}`, `<div class="list">${PARTS.map((t, p) => `<button><b class="num ${P.Q[`${u}-${p}`] ? 'on' : ''}">${number(u, p)}</b><span>${t}<small>${p ? x.w.join(', ') : [...x.l].slice(0, 2).map((c) => c + low(c)).join(' ')}</small></span></button>`).join('')}</div><p class="undo" id="unote" role="status" hidden></p><button class="soft" id="all">${[0, 1, 2].every((p) => P.Q[`${u}-${p}`]) ? 'Энэ нэгжийг үзээгүй болгох' : 'Энэ нэгжийг үзсэн болгох'}</button><p class="c">Нэг хичээлийг үзсэн болгох бол дээр нь удаан дараарай.</p>`);
+  [...$('body').querySelectorAll('.list button')].forEach((b, p) => hold(b, () => runLesson(u, p), () => seen(u, [p], () => unit(u))));
+  $('all').onclick = () => seen(u, [0, 1, 2], () => unit(u));
 }
 
 /* ── Чөлөөт дасгал ── */
