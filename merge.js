@@ -1,6 +1,6 @@
-/* Шалгалтгүй үеийн ахиц: цааш явсан, эсвэл эцэг эх бүхэлд нь үзсэн болгосон хэсгийг давсанд тооцно */
+/* Шалгалтгүй үеийн ахиц: цааш явсан, эсвэл эцэг эх бүхэлд нь үзсэн болгосон хэсгийг давсанд тооцно. Тэр үед зөвхөн 0–8 хэсэг байсан тул дараагийн бүлгийн Q тооцогдохгүй */
 const oldExams = (Q) => {
-  const E = {}, done = Object.keys(Q).filter((k) => Q[k]).map((k) => parseInt(k, 10)), last = Math.max(0, ...done);
+  const E = {}, done = Object.keys(Q).filter((k) => Q[k]).map((k) => parseInt(k, 10)).filter((u) => u < 9), last = Math.max(0, ...done);
   for (let u = 0; u <= last; u++) if (u < last || [0, 1, 2].every((p) => Q[`${u}-${p}`] === 2)) E[u] = { s: 1, t: 1 };
   return E;
 };
