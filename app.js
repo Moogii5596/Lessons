@@ -5,7 +5,7 @@ const low = (c) => c.toLowerCase(), up = (c) => c.toUpperCase();
 
 /* ── Ахиц ──
    L бичиж сурсан үсэг (том, жижиг тусдаа) · K үсгийн ой: {g зөв, b буруу, t хэзээ} · Q хичээл ("0-1"): 1 хийсэн, 2 мэддэг гэж үзсэн болгосон, 0 болиулсан · W цээжилсэн үг · V үгийн давталт: {s шат, t хэзээ} · M алдсан үг · D хичээллэсэн өдөр · T, N тоглоом, тоо · I дундаа яваа хичээл: {k аль, i алхам, s алхмууд, b, m эхлэх үеийн алдаа} */
-const C0 = { age: 1, lvl: 0, say: 1 };
+const C0 = { age: 1, lvl: 0, say: 1, call: 1 };
 const blank = () => ({ L: {}, K: {}, Q: {}, W: {}, V: {}, M: {}, T: 0, N: 0, D: {}, I: null, C: { ...C0 } });
 const GUEST = 'english-kid-1'; /* нэвтрээгүй үеийн ахиц; хэрэглэгч бүрийнх lessons-p-<id> */
 let P = blank(), KEY = GUEST;
@@ -36,20 +36,29 @@ const run = () => {
   clip(x.k).then(play).catch(fail);
 };
 /* Заавар дөнгөж эхэлсэн бол араас нь залгана, эс бөгөөс өмнөхийг таслана */
-const add = (xs) => { const join = queue.length && performance.now() - toldAt < 500; if (!join) quiet(); queue.push(...xs); if (!join) run(); };
+/* Дуу хаалттай эсэх: зөвхөн энэ төхөөрөмж дээр, англи, монгол бүх дуунд үйлчилнэ */
+let off = false; try { off = localStorage.getItem('lessons-sound') === '0'; } catch {}
+const sound = () => {
+  const b = $('sound'); b.className = off ? 'off' : ''; b.setAttribute('aria-label', off ? 'Дуу нээх' : 'Дуу хаах'); b.title = off ? 'Дуу нээх' : 'Дуу хаах';
+  b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/>${off ? '<path d="M16 9.500l5 5M21 9.500l-5 5"/>' : '<path d="M15.500 9.500a3.500 3.500 0 010 5M18 7a7 7 0 010 10"/>'}</svg>`;
+};
+$('sound').onclick = () => { off = !off; try { localStorage.setItem('lessons-sound', off ? '0' : '1'); } catch {} if (off) quiet(); sound(); };
+sound();
+const add = (xs) => { if (off) return; const join = queue.length && performance.now() - toldAt < 500; if (!join) quiet(); queue.push(...xs); if (!join) run(); };
 const speak = (t) => add([{ k: `audio/${slug(t)}`, t }]);
 /* Монгол заавар (voice/). 'NAME' нь хүүхдийн нэр; бичлэггүй нэрийг алгасна */
 const bare = (n) => (n || '').toLowerCase().replace(/[^\p{L}\p{M}]/gu, '');
 const nameKey = (n) => {
+  if (!FETCH_NAMES && !CALLED.some((y) => bare(y) === bare(n))) return '';
   const k = bare(n); if (!k) return '';
-  const i = NAMES.findIndex((y) => bare(y) === k); if (i >= 0) return `voice/n${i}`;
+  const i = NAMES.findIndex((y) => bare(y) === k); if (i >= 0) return `voice/n${i}${CALLED.includes(NAMES[i]) && P.C.call > 1 ? `-${P.C.call}` : ''}`;
   let b = null; try { b = localStorage.getItem(`lessons-n-${k}`); } catch {} if (!b) return ''; /* ElevenLabs-аас авсан нэр */
   if (!clips[`name/${k}`]) { const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: 'audio/mpeg' })); clips[`name/${k}`] = Object.assign(Promise.resolve(url), { url }); }
   return `name/${k}`;
 };
 /* Нэрийг мэндлэх, хичээл дуусахад үргэлж, бусад үед 5 минутад нэгээс олонгүй хэлнэ */
 let calledAt = -1e9;
-const named = (k) => { const now = performance.now(); if (!NAME || !(k === 'hi' || k.startsWith('done-') || now - calledAt > 3e5)) return ''; calledAt = now; return NAME; };
+const named = (k) => { const now = performance.now(); const key = P.C.call ? nameKey(NAME) : ''; if (!key || !(k === 'hi' || k.startsWith('done-') || now - calledAt > 3e5)) return ''; calledAt = now; return key; };
 const tell = (...ks) => { if (!P.C.say) return; const xs = ks.map((k) => (k === 'NAME' ? named(ks[0]) : `voice/${k}`)).filter(Boolean).map((k) => ({ k })); if (xs.length) { add(xs); toldAt = performance.now(); } };
 const hint = (...ks) => { if (said.has(ks[0])) return; ks.forEach((k) => said.add(k)); tell(...ks); };
 const praise = () => { if (Math.random() < .4) tell('good', 'NAME'); };
@@ -393,11 +402,11 @@ function math() {
 }
 
 /* ── Тохиргоо ── */
-const F = [['age', 'Нас', ['5–6', '7–8', '9–12', '13+'], 'Өнгө, загвар, бичих нарийвчлал, үг эвлүүлэх нэмэлт үсэг, тооны хүндийг тохируулна.'], ['lvl', 'Англи үсгээ мэдэх үү?', ['Мэдэхгүй', 'Зарим', 'Бүгдийг'], 'Үсэг бүрийг хэдэн удаа бичихийг тохируулна.'], ['say', 'Монгол дуут заавар', ['Унтраах', 'Асаах'], 'Хийх зүйлийг монголоор хэлж өгнө. Англи дуудлага хэвээр.']];
+const F = [['age', 'Нас', ['5–6', '7–8', '9–12', '13+'], 'Өнгө, загвар, бичих нарийвчлал, үг эвлүүлэх нэмэлт үсэг, тооны хүндийг тохируулна.'], ['lvl', 'Англи үсгээ мэдэх үү?', ['Мэдэхгүй', 'Зарим', 'Бүгдийг'], 'Үсэг бүрийг хэдэн удаа бичихийг тохируулна.'], ['say', 'Монгол дуут заавар', ['Унтраах', 'Асаах'], 'Хийх зүйлийг монголоор хэлж өгнө. Англи дуудлага хэвээр.'], ['call', 'Нэрээр нь дуудах', ['Дуудахгүй', 'Намуухан', 'Дулаан', 'Сэргэлэн'], 'Дарж сонсоод аятайхныг нь сонгоорой.']];
 function prof() {
-  $('pform').innerHTML = F.map((f) => `<fieldset><legend>${f[1]}</legend><div class="row">${f[2].map((o, i) => `<button aria-pressed="${P.C[f[0]] === i}" data-k="${f[0]}" data-i="${i}">${o}</button>`).join('')}</div><small>${f[3]}</small></fieldset>`).join('') + `<fieldset><legend>Төхөөрөмж</legend><div class="row two">${[['', `Өөрөө таних (${Device.KINDS[Device.auto()].toLowerCase()})`], ...Object.entries(Device.KINDS)].map(([v, t]) => `<button aria-pressed="${Device.chosen() === v}" data-dev="${v}">${t}</button>`).join('')}</div><small>«Миний дэвтэр» зөвхөн таблетад гарна. Буруу танисан бол эндээс сонгоорой.</small></fieldset>`;
+  $('pform').innerHTML = F.filter((f) => f[0] !== 'call' || (P.C.say && nameKey(NAME))).map((f) => `<fieldset><legend>${f[1]}</legend><div class="row${f[0] === 'call' ? ' two' : ''}">${f[2].map((o, i) => `<button aria-pressed="${P.C[f[0]] === i}" data-k="${f[0]}" data-i="${i}">${o}</button>`).join('')}</div><small>${f[3]}</small></fieldset>`).join('') + `<fieldset><legend>Төхөөрөмж</legend><div class="row two">${[['', `Өөрөө таних (${Device.KINDS[Device.auto()].toLowerCase()})`], ...Object.entries(Device.KINDS)].map(([v, t]) => `<button aria-pressed="${Device.chosen() === v}" data-dev="${v}">${t}</button>`).join('')}</div><small>«Миний дэвтэр» зөвхөн таблетад гарна. Буруу танисан бол эндээс сонгоорой.</small></fieldset>`;
   $('pform').querySelectorAll('[data-dev]').forEach((b) => (b.onclick = () => { Device.choose(b.dataset.dev); prof(); }));
-  $('pform').querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { if (b.dataset.k === 'age' && P.C.age !== +b.dataset.i) P.N = 0; P.C[b.dataset.k] = +b.dataset.i; save(); theme(); prof(); }));
+  $('pform').querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { if (b.dataset.k === 'age' && P.C.age !== +b.dataset.i) P.N = 0; P.C[b.dataset.k] = +b.dataset.i; save(); theme(); prof(); if (b.dataset.k === 'call') { quiet(); if (P.C.call) tell('hi', 'NAME'); } }));
 }
 $('toprof').onclick = () => { prof(); show('prof'); };
 let sure = 0;
@@ -406,16 +415,16 @@ $('reset').onclick = (e) => { if (!sure) { sure = 1; e.target.textContent = 'Ү�
 const theme = () => { document.documentElement.dataset.age = P.C.age; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); };
 /* Дууг ар талд урьдчилж ачаална */
 let warmed = false;
-const warm = async () => { if (warmed) return; warmed = true; if (NAME) await clip(NAME).catch(() => {}); for (const k of [...Object.values(GUIDE), 'read2', 'demo', 'guide', 'memory', 'start', 'cont', 'oops', 'again', 'order', 'wrong', 'good']) await clip(`voice/${k}`).catch(() => {}); for (const t of [...Object.keys(L), ...Object.keys(WORDS), 'yo-yo', ...UNITS.flatMap((x) => x.s.map((y) => y[0]))]) await clip(`audio/${slug(t)}`).catch(() => {}); };
+const warm = async () => { if (warmed) return; warmed = true; if (nameKey(NAME)) await clip(nameKey(NAME)).catch(() => {}); for (const k of [...Object.values(GUIDE), 'read2', 'demo', 'guide', 'memory', 'start', 'cont', 'oops', 'again', 'order', 'wrong', 'good']) await clip(`voice/${k}`).catch(() => {}); for (const t of [...Object.keys(L), ...Object.keys(WORDS), 'yo-yo', ...UNITS.flatMap((x) => x.s.map((y) => y[0]))]) await clip(`audio/${slug(t)}`).catch(() => {}); };
 /* Хэрэглэгчийн ахицыг нээнэ. key байхгүй бол зочин */
 const open = (key, name, age) => {
   KEY = key || GUEST; let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
   P = fill(s); if (age !== undefined) P.C.age = age;
   /* Хуучин хувилбарт од нь хадгалагдаагүй өдрүүдийг дасгалын цагаас нь сэргээнэ */
   if (s && !('I' in s) && !Object.keys(P.D).length) { for (const x of [...Object.values(P.K), ...Object.values(P.V)]) if (x.t) P.D[today(x.t)] = 1; if (P.U && Object.keys(P.L).length) P.D[today(P.U)] = 1; }
-  put(); $('hello').textContent = name ? `Сайн уу, ${name}!` : 'Миний хичээл'; theme(); NAME = nameKey(name); show('home');
+  put(); $('hello').textContent = name ? `Сайн уу, ${name}!` : 'Миний хичээл'; theme(); NAME = name || ''; show('home');
   const n = nextLesson(); quiet(); tell('hi', 'NAME', n ? (resumable(n.join('-')) ? 'resume' : `start-${number(...n)}`) : 'alldone');
-  if (NAME && warmed) clip(NAME).catch(() => {}); warm();
+  if (nameKey(NAME) && warmed) clip(nameKey(NAME)).catch(() => {}); warm();
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
 };
 window.Lessons = { voiced: (n) => !!nameKey(n), addVoice: (n, b64) => { try { localStorage.setItem(`lessons-n-${bare(n)}`, b64); } catch {} }, quiet, ask: () => tell('who'), get: () => P, blank, show, open, set: (p) => { P = fill(p); put(); theme(); if (!$('home').hidden) home(); } };

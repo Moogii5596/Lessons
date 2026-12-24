@@ -107,6 +107,10 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 [data-device=tablet] button{min-height:56px}[data-device=tablet] #pad{height:min(56vh,560px)}
 #m0{grid-column:1/-1}#m0:disabled{opacity:.6}
 canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Дуу нээх, хаах: дэлгэц бүрд баруун дээд буланд. Дор нь зай үлдээнэ */
+#sound{position:fixed;z-index:5;top:max(16px,env(safe-area-inset-top));right:16px;width:52px;height:52px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 0 2px var(--ink)}#sound svg{width:28px;height:28px}#sound.off{background:var(--red);color:#fff}
+.top{min-height:52px}#land .top,#stage .top,#prof .top,#home .top h1{padding-right:64px}#fbar{margin-right:64px}
+@media(min-width:760px){#sound{top:24px;right:24px}#home .top{padding-right:64px}#home .top h1{padding-right:0}}
 .key{display:block;font-size:16px;font-weight:400}.key::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:6px}
 main:has(.nb){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:relative;display:flex;gap:8px;overflow:auto;padding:4px}.nbl button{flex:none;font-size:24px;position:relative;padding:8px 18px}.nbl [aria-pressed=true]{background:var(--blue);color:#fff}
 .nbl .due::after{content:"";position:absolute;top:7px;right:7px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #fff}
@@ -116,6 +120,7 @@ main:has(.nb){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:relative;
 </style>
 </head>
 <body>
+<button id="sound"></button>
 <main>
 <p id="mute" hidden role="status">Энэ төхөөрөмж дээр дуу гарахгүй байна. Хуудсыг Chrome эсвэл Safari-аар нээж үзээрэй.</p>
 <div id="fbar" hidden role="progressbar" aria-label="Хичээлийн явц"><i></i></div>

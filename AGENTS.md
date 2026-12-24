@@ -16,6 +16,7 @@
 - Migration: `supabase/migrations/`, зөвхөн `lessons_` угтвар. `public` схем API-д хаалттай: клиент `ubzamch_api.lessons_progress` view-ээр (security_invoker) ханддаг.
 - Төхөөрөмж: `device.js` (`Device.kind()`, `html[data-device]`); гараар сонгосон нь `lessons-device`. Үзэг: `pen.js` (даралт, алга тоохгүй), бичих талбар бүр `Pen.bind`-ээр холбогдоно.
 - «Миний дэвтэр» (зөвхөн таблет): `notebook.js`, зураас IndexedDB `lessons-notebook`, түлхүүр `<ахицын түлхүүр>|<үсэг, үг>`; серверт илгээхгүй. Хэрэглэгч устгахад `Notes.forget`.
-- Нэр хэлэх: мэндлэх, хичээл дуусахад үргэлж, бусад үед 5 минутад нэгээс олонгүй (`named`).
+- Дуу нээх, хаах: `#sound` (бүх дэлгэцэд тогтмол), `lessons-sound`; `add()` дуу хаалттай үед юу ч тоглуулахгүй.
+- Нэр хэлэх: мэндлэх, хичээл дуусахад үргэлж, бусад үед 5 минутад нэгээс олонгүй (`named`). Түр зөвхөн `CALLED` (`voice.js`), 3 хувилбар `n<i>`, `-2`, `-3`, сонголт `P.C.call` (0 дуудахгүй); `FETCH_NAMES=false` үед серверээс нэр авахгүй.
 - Шалгалт: `npm run check`.
 - Фонт Andika (OFL, `fonts/OFL.txt`), зураг Noto Emoji.

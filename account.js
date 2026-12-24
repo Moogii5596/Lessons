@@ -28,7 +28,7 @@
 
   /* Бэлэн биш нэрийг серверээс авна (ElevenLabs, нэг удаа). Болохгүй бол нэргүйгээр ярина */
   const voice = async (name) => {
-    if (!user || window.Lessons.voiced(name)) return;
+    if (!FETCH_NAMES || !user || window.Lessons.voiced(name)) return;
     try { await load(); const { data } = await client.functions.invoke('lessons_name_voice', { body: { name } }); if (data?.audio) window.Lessons.addVoice(name, data.audio); } catch {}
   };
   const within = (p, ms) => Promise.race([p, new Promise((ok) => setTimeout(ok, ms))]);
@@ -105,7 +105,7 @@
         const { error } = await table().insert({ ...row, data }); if (error) throw error;
         list.push(row); keep(); ls.set(keyOf(row.id), JSON.stringify(data));
         if (take) { await Notes.move(GUEST, keyOf(row.id)); ls.set(GUEST, null); old = null; client.from('lessons_progress').update({ data: { moved: row.id } }).eq('user_id', user.id).then(() => {}, () => {}); }
-        if (!window.Lessons.voiced(name)) { say('Нэрийг нь хэлж сурч байна…'); await within(voice(name), 9000); }
+        if (FETCH_NAMES && !window.Lessons.voiced(name)) { say('Нэрийг нь хэлж сурч байна…'); await within(voice(name), 9000); }
         enter(row.id);
       } catch (e) { $('msave').disabled = false; say(/limit/.test(e?.message || '') ? 'Нэг бүртгэлд 8 хүртэл хэрэглэгч нээнэ.' : 'Хадгалж чадсангүй. Интернэтээ шалгаад дахин оролдоорой.', true); }
     };
