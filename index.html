@@ -64,10 +64,15 @@ details p{margin-bottom:8px;font-size:16px}
 </div>
 <div class="card" id="day"></div>
 <div class="menu" id="menu"></div>
-<details class="card"><summary>Аав, ээжид</summary>
+<details class="card" id="parents"><summary>Аав, ээжид</summary>
+<div id="account" style="display:grid;gap:8px;margin-bottom:16px">
+<div id="ain" style="display:grid;gap:8px"><p>Ахицыг алдахгүй, өөр төхөөрөмж дээр үргэлжлүүлэх бол аав, ээжийн Google бүртгэлээр нэвтэрнэ.</p><button class="go" id="glogin">Google-ээр нэвтрэх</button></div>
+<div id="aout" hidden><p>Нэвтэрсэн: <b id="awho" style="overflow-wrap:anywhere"></b></p><div class="row"><button id="glogout" style="background:var(--soft)">Гарах</button><button id="gwipe" style="background:var(--soft)">Хадгалсан ахицыг устгах</button></div></div>
+<p id="amsg" role="status"></p>
+</div>
 <p id="report"></p>
 <p>Өдөрт 10–15 минут хангалттай. Залхвал маргааш нь үргэлжлүүлээрэй.</p>
-<p>Ахиц зөвхөн энэ төхөөрөмж дээр хадгалагдана.</p>
+<p>Нэвтрээгүй бол ахиц зөвхөн энэ төхөөрөмж дээр хадгалагдана. <a href="privacy.html" style="color:var(--blue)">Нууцлал</a></p>
 <button id="reset" style="background:var(--soft)">Ахицыг арилгах</button>
 </details>
 </section>
@@ -158,6 +163,9 @@ details p{margin-bottom:8px;font-size:16px}
 <script src="lessons/english.js"></script>
 <script src="lessons/math.js"></script>
 <script src="app.js"></script>
+<script src="config.js"></script>
+<script src="merge.js"></script>
+<script src="account.js"></script>
 <script src="pwa.js"></script>
 </body>
 </html>

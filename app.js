@@ -6,7 +6,11 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const C0={age:1,lvl:0,like:0,how:0};
 let P={L:{},W:{},M:{},T:0,N:0,D:{},C:{...C0}};
 try{const s=JSON.parse(localStorage.getItem('english-kid-1'));if(s)P={...P,...s,C:{...C0,...s.C}}}catch{}
-const save=()=>{try{localStorage.setItem('english-kid-1',JSON.stringify(P))}catch{}};
+const put=()=>{try{localStorage.setItem('english-kid-1',JSON.stringify(P))}catch{}};
+const save=()=>{P.U=Date.now();put();window.onProgress?.()};
+const blank=()=>({L:{},W:{},M:{},T:0,N:0,D:{},C:{...C0}});
+/* account.js ахицыг эндээс авч, тавина */
+window.Lessons={get:()=>P,blank,set:p=>{P={...blank(),...p,C:{...C0,...p.C}};put();if(!$('home').hidden)home()}};
 
 /* Дуу */
 const speak=t=>{
@@ -50,7 +54,7 @@ const order=()=>{const l=Object.keys(L).filter(letterDone).length,h=P.C.how,by=[
 const setOrder=()=>[[0,1,2,3],[2,3,0,1],[3,0,2,1]][P.C.like];
 const F=[['age','Нас',['5–6','7–8','9–12']],['lvl','Англи хэлний түвшин',['Шинээр эхэлж байна','Үсгээ мэднэ','Зарим үг мэднэ']],['like','Юунд дуртай вэ?',['Амьтан','Эд зүйлс','Хаан, хатан']],['how','Юунаас эхлэх дуртай вэ?',['Бичих','Сонсох, цээжлэх','Тоглох']]];
 function prof(){
- $('pform').innerHTML=F.map(f=>`<fieldset><legend>${f[1]}</legend><div class="row">${f[2].map((o,i)=>`<button aria-pressed="${P.C[f[0]]===i}" data-k="${f[0]}" data-i="${i}">${o}</button>`).join('')}</div></fieldset>`).join('')+'<p style="font-size:15px">Энэ мэдээлэл зөвхөн энэ төхөөрөмж дээр хадгалагдана. Нэр, төрсөн өдөр асуухгүй.</p>';
+ $('pform').innerHTML=F.map(f=>`<fieldset><legend>${f[1]}</legend><div class="row">${f[2].map((o,i)=>`<button aria-pressed="${P.C[f[0]]===i}" data-k="${f[0]}" data-i="${i}">${o}</button>`).join('')}</div></fieldset>`).join('')+'<p style="font-size:15px">Хүүхдийн нэр, төрсөн өдрийг асуухгүй.</p>';
  $('pform').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.k==='age'&&P.C.age!=b.dataset.i)P.N=0;P.C[b.dataset.k]=+b.dataset.i;save();prof()});
 }
 $('toprof').onclick=()=>{prof();show('prof')};
@@ -69,7 +73,7 @@ function home(){
  const bad=Object.entries(P.M).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6).map(e=>e[0]);
  $('report').textContent=bad.length?'Одоогоор алддаг үгс: '+bad.join(', ')+'. Эдгээрийг хамт давтаарай.':'Алдсан үг одоогоор алга. Хүүхэд алдвал энд харагдана.';
 }
-let sure=0;$('reset').onclick=e=>{if(!sure){sure=1;e.target.textContent='Үнэхээр арилгах уу? Дахин дарна уу';setTimeout(()=>{sure=0;e.target.textContent='Ахицыг арилгах'},4000);return}sure=0;P={L:{},W:{},M:{},T:0,N:0,D:{},C:P.C};save();home();e.target.textContent='Арилгалаа'};
+let sure=0;$('reset').onclick=e=>{if(!sure){sure=1;e.target.textContent='Үнэхээр арилгах уу? Дахин дарна уу';setTimeout(()=>{sure=0;e.target.textContent='Ахицыг арилгах'},4000);return}sure=0;P={...blank(),C:P.C,R:Date.now()};save();home();e.target.textContent='Арилгалаа'};
 
 /* Үсэг */
 let g=0,cur='A',low=false,ink=[],line=null;
