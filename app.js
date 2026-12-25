@@ -236,11 +236,13 @@ const hear = (c, u) => { const pool = [...(before(u) + UNITS[u].l), ...up(ALIKE[
 const read = (w, u) => (next) => {
   const parts = WORDS[w][2].split(' ').map((x) => x.split(':')), pool = wordsTo(u).concat(['sun', 'pig', 'ball', 'fox', 'bus']);
   let seen = 0;
-  stage('Үг уншъя', card(`<p class="c">Үсэг бүр дээр дарж авиаг нь хараад, нийлүүлж уншаарай.</p><div class="parts" style="--n:${parts.length}">${parts.map((x) => `<button><b>${x[0]}</b><span>?</span></button>`).join('')}</div><p class="say" id="s" role="status"></p><div id="q" class="grid" hidden></div>`), back);
+  const snd = parts.map((x, i) => `audio/sound-${soundOf(w, i)}`); snd.forEach((k) => clip(k).catch(() => {})); /* дармагц шууд сонсогдохоор урьдчилан татна */
+  stage('Үг уншъя', card(`<p class="c">Үсэг бүр дээр дарж авиаг нь сонсоод, нийлүүлж уншаарай.</p><div class="parts" style="--n:${parts.length}">${parts.map((x) => `<button><b>${x[0]}</b><span>?</span></button>`).join('')}</div><p class="say" id="s" role="status"></p><div id="q" class="grid" hidden></div>`), back);
   [...$('body').querySelectorAll('.parts button')].forEach((b, i) => (b.onclick = () => {
     const s = b.querySelector('span'); if (s.textContent === '?') seen++; s.textContent = parts[i][1]; b.className = 'yes';
+    quiet(); add([{ k: snd[i] }]); /* өмнөхийг таслана; роботын хоолойгоор орлохгүй тул t алга */
     if (seen === parts.length && $('q').hidden) {
-      const o = options(w, pool.filter((x) => x !== w), 3); $('q').hidden = false; guideBtn('read2'); hint('read2');
+      const o = options(w, pool.filter((x) => x !== w), 3); $('q').hidden = false; guideBtn('read2'); toldAt = performance.now(); hint('read2'); /* сүүлийн авиаг таслахгүй, араас нь залгана */
       $('q').innerHTML = `<p class="c"><b>Энэ ямар үг вэ? Зургийг нь олоорой.</b></p><div class="opts pics">${o.map((x) => `<button>${pic(x, 84)}</button>`).join('')}</div><button class="go" id="n" hidden>Дараах</button>`;
       const bs = [...$('q').querySelectorAll('.opts button')];
       bs.forEach((x, j) => (x.onclick = () => { const ok = o[j] === w; bs.forEach((y, m) => { y.disabled = true; if (o[m] === w) y.classList.add('yes'); else if (m === j) y.classList.add('no'); });
@@ -788,7 +790,7 @@ $('reset').onclick = (e) => { if (!sure) { sure = 1; e.target.textContent = 'Ү�
 const theme = () => { document.documentElement.dataset.age = P.C.age; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); };
 /* Дууг ар талд урьдчилж ачаална */
 let warmed = false;
-const warm = async () => { if (warmed) return; warmed = true; if (nameKey(NAME)) await clip(nameKey(NAME)).catch(() => {}); for (const k of [...Object.values(GUIDE), 'read2', 'demo', 'guide', 'memory', 'start', 'cont', 'oops', 'again', 'order', 'wrong', 'good', 'exam', 'pass', 'fail', 'redo', 'next', 'finish', 'chapter']) await clip(`voice/${k}`).catch(() => {}); for (const t of [...Object.keys(L), ...Object.keys(WORDS), 'yo-yo', ...HSG.flatMap((x) => x.s.map((y) => y[0]))]) await clip(`audio/${slug(t)}`).catch(() => {}); };
+const warm = async () => { if (warmed) return; warmed = true; if (nameKey(NAME)) await clip(nameKey(NAME)).catch(() => {}); for (const k of [...Object.values(GUIDE), 'read2', 'demo', 'guide', 'memory', 'start', 'cont', 'oops', 'again', 'order', 'wrong', 'good', 'exam', 'pass', 'fail', 'redo', 'next', 'finish', 'chapter']) await clip(`voice/${k}`).catch(() => {}); for (const id of Object.keys(SOUND_EX)) await clip(`audio/sound-${id}`).catch(() => {}); for (const t of [...Object.keys(L), ...Object.keys(WORDS), 'yo-yo', ...HSG.flatMap((x) => x.s.map((y) => y[0]))]) await clip(`audio/${slug(t)}`).catch(() => {}); };
 /* Хэрэглэгчийн ахицыг нээнэ. key байхгүй бол зочин */
 const open = (key, name, age) => {
   KEY = key || GUEST; let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}

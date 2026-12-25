@@ -4,6 +4,11 @@ const reviewItems = () => {
   const key = (t) => t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''), seen = new Set(), out = [];
   const put = (group, k, text, note, img) => { if (!seen.has(k)) { seen.add(k); out.push({ group, key: k, text, note, img }); } };
   const word = (g, w) => put(g, key(w), w, `${WORDS[w][1]} · «${WORDS[w][0]}»`, w), line = (g, [en, mn, w]) => put(g, key(en), en, mn, w);
+  for (const [id, ex] of Object.entries(SOUND_EX)) {
+    const graphs = new Set(Object.keys(WORDS).flatMap((w) => WORDS[w][2].split(' ').filter((_, i) => soundOf(w, i) === id).map((x) => x.split(':')[0])));
+    const cyr = WORDS[ex][2].split(' ').find((_, i) => soundOf(ex, i) === id).split(':')[1];
+    put('Авиа', `sound-${id}`, [...graphs].join(', '), `«${ex}» дахь «${cyr}» авиа`, ex);
+  }
   for (const [g, us] of [['Бүлэг 2', UNITS2], ['Бүлэг 1', UNITS]]) { for (const u of us) { u.w.forEach((w) => word(g, w)); u.s.forEach((s) => line(g, s)); } }
   for (const [c, x] of Object.entries(L)) put('Үсэг', `letter-${c.toLowerCase()}`, `${c}${c.toLowerCase()}`, `үсгийн нэр «${x[0]}»`, x[2]);
   for (const w of Object.keys(WORDS)) word('Нэмэлт үг', w);

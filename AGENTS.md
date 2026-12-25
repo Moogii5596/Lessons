@@ -12,6 +12,7 @@
 - Хэсэг, хичээл дээр удаан дарвал (`seen`) «Болгох» гэж баталгаажуулсны дараа л тэмдэглэнэ.
 - «Алгасах» (`#skip`) бүх алхамд: `step()` ажиллуулж, алхам `lost`-д алгасахад тэмдэглэхийг өгнө, хариулсны дараа `ready()`. Буруу оролдлого `TRIES` (3, шалгалтад 1), дагаж бичихэд нэг зураас дээр 6.
 - Дуу: `audio/` (ElevenLabs v4, Amy Cartwright хоолой `n3Vun1rdyiQUF5EqCtmC`). Файлын нэрийг `slug()` гаргана; шинэ үг, өгүүлбэр нэмбэл mp3 болон `sw.js`-ийн жагсаалтыг хамт нэмнэ (тест шалгана).
+- Авиа («Үг уншъя»-д үсэг дээр дарахад): `audio/sound-<id>.mp3`, IPA бичлэгээр өгч үүсгэсэн; хослолыг `lessons/english.js`-ийн `SOUND_OF` (үгийн онцгой тохиолдол `SOUND_FIX`), `soundOf(w, i)` өгнө, жишээ үг `SOUND_EX`, `sw.js`-ийн `PHONES`; админы «Авиа» бүлэг (тест шалгана).
 - Монгол заавар: `voice/` (Tuya хоолой `q033Jq6im3NeA1e3Eccj`, eleven_v4), `tell()`, `hint()`; гарчиг→бичлэг `GUIDE`. Нэрс `voice.js` (дарааллыг өөрчлөхгүй). Бэлэн биш нэр: edge function `lessons_name_voice` → `lessons_name_clips` (нууц `LESSONS_ELEVENLABS_KEY`).
 - Бичих дараалал: `lessons/strokes.js`. Засвал `npm run check` чиглэл, дараалал, 52 үсгийн ялгааг шалгана.
 - Шинэ үг: `lessons/english.js`-ийн `WORDS` (`UNITS` эсвэл `EXTRA`-д нэмнэ), `img/<үг>.png`, `sw.js`-ийн `WORDS`. Файл өөрчилбөл `sw.js`-ийн `CACHE` дугаарыг нэмнэ.
