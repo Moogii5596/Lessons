@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8"><title>Админ · Миний хичээл</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="icons/192.png">
+<style>
+@font-face{font-family:Andika;font-weight:400;src:url(fonts/andika-Regular.woff2) format("woff2")}@font-face{font-family:Andika;font-weight:700;src:url(fonts/andika-Bold.woff2) format("woff2")}
+:root{--ink:#1d2b53;--blue:#1f5fbf;--ok:#1b7a43;--red:#c23a22;--soft:#e5eefb}
+*{box-sizing:border-box}body{margin:0 auto;max-width:760px;padding:16px;font:18px/1.4 Andika,sans-serif;color:var(--ink);background:#f4f6fb}
+h1{font-size:26px;margin:0;flex:1}p{margin:0}a{color:var(--blue)}[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+button,select,input{font:inherit;color:inherit;border:2px solid transparent;border-radius:12px;min-height:44px;padding:6px 14px}button{font-weight:700;background:var(--soft);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+select,input{background:#fff;border-color:#c3cbdc}input{width:100%}
+.bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;background:#f4f6fb}.bar p{font-weight:700}
+#list{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+#list li{display:grid;grid-template-columns:56px 1fr;gap:8px 12px;align-items:center;background:#fff;border-radius:16px;padding:12px}
+#list img{width:56px;height:56px}#list b{font-size:21px}#list small{display:block;color:#465273}
+.acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.acts button{padding:6px 4px}
+.hear{background:var(--blue);color:#fff}.ok[aria-pressed=true]{background:var(--ok);color:#fff}.no[aria-pressed=true]{background:var(--red);color:#fff}
+.note{grid-column:1/-1}#msg{margin:8px 0;min-height:25px}#msg.bad{color:var(--red);font-weight:700}
+</style></head><body>
+<header><h1>Дуудлага шалгах</h1><a href="/">Хичээл рүү</a></header>
+<p id="msg" role="status">Ачаалж байна…</p>
+<main id="app" hidden>
+<p>Сонсоод «Зөв» эсвэл «Буруу» дарна. Тэмдэглэгээ шууд хадгалагдана.</p>
+<div class="bar"><select id="group" aria-label="Бүлэг"></select><select id="show" aria-label="Харуулах"><option value="all">Бүгд</option><option value="todo">Шалгаагүй</option><option value="bad">Буруу</option></select><p id="count"></p></div>
+<ul id="list"></ul>
+</main>
+<script src="config.js"></script><script src="lessons/english.js"></script><script src="vendor/supabase.js"></script><script src="admin.js"></script>
+</body></html>
