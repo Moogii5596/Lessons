@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { CHAPTERS, PASS, need, spare, examTime, passed, openUnit, openFinal, nextStep } = require('../exam.js');
+const { CHAPTERS, PASS, need, spare, examTime, REVIEWS, redo, atReview, afterReview, passed, openUnit, openFinal, nextStep } = require('../exam.js');
 const { oldExams } = require('../merge.js');
 
 const all = (u, v = 1) => ({ [`${u}-0`]: v, [`${u}-1`]: v, [`${u}-2`]: v });
@@ -9,6 +9,14 @@ test('80%: тэнцэх тоо', () => { assert.equal(PASS, .8); assert.deepEqua
 test('алдах эрх: түүн хүртэл алдвал давна, нэгээр хэтэрвэл давах боломжгүй', () => {
   for (let n = 5; n <= 12; n++) { assert.ok(n - spare(n) >= need(n), n); assert.ok(n - spare(n) - 1 < need(n), n); }
   assert.deepEqual([spare(8), spare(10), spare(12)], [1, 2, 2]);
+});
+test('унавал 3 давтлага дарааллаар; бүгдийг дуустал шалгалт нээгдэхгүй, дахин унавал эхнээс нь', () => {
+  const P = { Q: all(0), E: { 0: { s: -1, t: 1, w: ['A'], d: 0 } } };
+  for (let i = 0; i < REVIEWS; i++) { assert.ok(redo(P, 0)); assert.deepEqual(nextStep(P), [0, 4 + i]); P.E[0] = afterReview(P.E[0], i, 2 + i); if (i < 2) assert.deepEqual(P.E[0].w, ['A']); }
+  assert.ok(!redo(P, 0)); assert.deepEqual(nextStep(P), [0, 3]); assert.ok(!openUnit(P, 1));
+  P.E[0] = { s: -1, t: 9, w: ['T'], d: 0 }; assert.deepEqual(nextStep(P), [0, 4]);
+  /* хийснээ давтахад ахиц буурахгүй; d-гүй хуучин ахиц эхнээсээ */
+  assert.equal(afterReview({ s: -1, t: 1, w: [], d: 2 }, 0, 3).d, 2); assert.equal(atReview({ E: { 0: { s: -1 } } }, 0), 4);
 });
 test('хугацаа: асуултын тоо, насаар; нас мэдэгдэхгүй бол 7–8', () => { assert.deepEqual([0, 1, 2, 3, undefined].map((a) => examTime(10, a)), [600, 450, 350, 300, 450]); });
 test('дараалал: 3 хичээл → шалгалт → (унавал) давтлага хичээл → шалгалт → дараагийн хэсэг', () => {
