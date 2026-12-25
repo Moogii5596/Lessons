@@ -58,6 +58,17 @@ const WORDS = {
   boat: ['боут', 'завь', 'b:б oa:оу t:т'], coat: ['коут', 'пальто', 'c:к oa:оу t:т'], soap: ['соуп', 'саван', 's:с oa:оу p:п'], road: ['роуд', 'зам', 'r:р oa:оу d:д'],
 };
 
+/* авиа (audio/sound-<id>.mp3): id → WORDS-ийн задаргааны «үсэг:кирилл» хосууд. Нэг хос өөрөөр дуудагдах үгийг SOUND_FIX-д хэсгийн дугаараар нь засна */
+const SOUND_OF = Object.fromEntries(Object.entries({
+  a: 'a:э', ai: 'ai:эй', air: 'ear:эр', ar: 'a:аа', b: 'b:б', ch: 'ch:ч tch:ч', d: 'd:д', e: 'e:э ea:э', ee: 'ee:ии ee:ий ey:и y:и', f: 'f:ф ffe:ф', g: 'g:г gg:г', h: 'h:х',
+  i: 'i:и', igh: 'i:ай', j: 'g:ж j:ж', k: 'c:к k:к ck:к', ks: 'x:кс', kw: 'qu:ку', l: 'l:л ll:л le:л', m: 'm:м mb:м', n: 'n:н', ng: 'ng:нг', o: 'o:о a:о', oa: 'oa:оу o:оу', oo: 'oo:уу',
+  or: 'or:ор', ow: 'ow:ау', p: 'p:п pp:п', r: 'r:р rr:р', s: 's:с se:с ss:с', sh: 'sh:ш', t: 't:т', th: 'th:th', u: 'u:а o:а', uh: 'a:а i:э o:э er:эр', v: 'v:в', w: 'w:у', z: 'z:з se:з',
+}).flatMap(([id, xs]) => xs.split(' ').map((x) => [x, id])));
+const SOUND_FIX = { ball: { 1: 'or' }, giraffe: { 3: 'ar' }, panda: { 4: 'uh' } };
+const soundOf = (w, i) => SOUND_FIX[w]?.[i] || SOUND_OF[WORDS[w][2].split(' ')[i]];
+/* авиа бүрийн жишээ үг (админ хуудас) */
+const SOUND_EX = { a: 'cat', ai: 'rain', air: 'bear', ar: 'bath', b: 'bus', ch: 'chips', d: 'dog', e: 'pen', ee: 'bee', f: 'fish', g: 'goat', h: 'hat', i: 'pig', igh: 'tiger', j: 'jet', k: 'cat', ks: 'fox', kw: 'queen', l: 'lion', m: 'milk', n: 'nut', ng: 'ring', o: 'dog', oa: 'boat', oo: 'moon', or: 'horse', ow: 'cow', p: 'pen', r: 'rain', s: 'sun', sh: 'ship', t: 'tree', th: 'bath', u: 'sun', uh: 'zebra', v: 'van', w: 'web', z: 'zebra' };
+
 /* нэгж: шинэ үсэг, түүгээр бүтэх үг, өгүүлбэр [англи, монгол, зургийн үг, буруу хоёр зураг] */
 const UNITS = [
   { l: 'ATC', w: ['cat'], s: [] },

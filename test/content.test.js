@@ -134,6 +134,21 @@ test('Бүлэг 2-ын үгийг бүхэлд нь цээжээр бичихэ
   for (const w of W) assert.equal(Trace.judge(shake(word(w), 6, .5, 20), word(w), F), 'ok', w);
   for (const w of W) for (const v of W) if (v !== w) assert.notEqual(Trace.judge(word(v), word(w), F), 'ok', `${w}←${v}`);
 });
+test('«Үг уншъя»: үгийн хэсэг бүр авианы бичлэгтэй, илүү бичлэг алга', () => {
+  const { soundOf, SOUND_OF, SOUND_EX } = load('lessons/english.js', 'soundOf,SOUND_OF,SOUND_EX');
+  const { FILES } = vm.runInNewContext(`${read('sw.js')}\n;({FILES})`, { self: { addEventListener() {} } });
+  const ids = (w) => WORDS[w][2].split(' ').map((_, i) => soundOf(w, i)), used = new Set(), pairs = new Set();
+  for (const w of Object.keys(WORDS)) ids(w).forEach((id, i) => {
+    assert.ok(id, `${w} ${i}`); used.add(id); pairs.add(WORDS[w][2].split(' ')[i]);
+    assert.ok(fs.existsSync(`${__dirname}/../audio/sound-${id}.mp3`), id); assert.ok(FILES.includes(`audio/sound-${id}.mp3`), `sw ${id}`);
+  });
+  const all = [...used].sort(), clips = fs.readdirSync(`${__dirname}/../audio`).filter((f) => f.startsWith('sound-')).map((f) => f.slice(6, -4)).sort();
+  assert.deepEqual(clips, all); assert.deepEqual(FILES.filter((f) => f.startsWith('audio/sound-')).map((f) => f.slice(12, -4)).sort(), all);
+  assert.deepEqual(Object.keys(SOUND_EX).sort(), all); assert.deepEqual(Object.keys(SOUND_OF).filter((x) => !pairs.has(x)), [], 'хэрэглэгдээгүй хос');
+  for (const [id, w] of Object.entries(SOUND_EX)) assert.ok(WORDS[w] && ids(w).includes(id), `${id}: ${w}`);
+  assert.equal(ids('ball')[1], 'or'); assert.equal(ids('watch')[1], 'o'); assert.equal(ids('giraffe')[3], 'ar'); assert.equal(ids('zebra')[4], 'uh');
+  assert.equal(ids('umbrella')[0], 'u'); assert.equal(ids('umbrella')[6], 'uh'); assert.equal(ids('panda')[1], 'a'); assert.equal(ids('panda')[4], 'uh');
+});
 test('админ хуудас: бүх бичлэг жагсаалтад нэг удаа, файл нь бий', () => {
   const src = `${read('lessons/english.js')}\n${read('admin.js')}\n;reviewItems()`, xs = vm.runInNewContext(src, { Math });
   assert.equal(new Set(xs.map((x) => x.key)).size, xs.length);
