@@ -106,13 +106,13 @@ const noClock = () => { clearInterval(clock); $('exam').hidden = true; };
 /* Нэг дасгал дахь буруу оролдлогын хязгаар; шалгалтад эхний хариу л тооцогдоно */
 const TRIES = 3, tries = () => (mode === 'exam' ? 1 : TRIES);
 const leftTry = (n) => `${tries() - n} оролдлого үлдлээ`;
-/* Алхмыг ажиллуулна: «Алгасах» товч бүх дасгалд. lost: алгасахад юу тэмдэглэх */
+/* Алхмыг ажиллуулна: «Алгасах» товч бүх дасгалд. lost: алгасахад юу тэмдэглэх. next(true): алгассан (onclick-ийн Event-ээс ялгана) */
 let lost = null;
 const ready = () => { $('n').hidden = false; $('skip').hidden = true; };
 const step = (fn, next) => {
-  let done = false; const on = () => { if (done) return; done = true; next(); };
+  let done = false; const on = (skip) => { if (done) return; done = true; next(skip === true); };
   lost = null; fn(on); $('skip').hidden = false;
-  $('skip').onclick = () => { if (done) return; quiet(); lost?.(); drop(); on(); };
+  $('skip').onclick = () => { if (done) return; quiet(); lost?.(); drop(); on(true); };
 };
 const show = (id) => { drop(); if (id !== 'stage') noClock(); for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id; if (id !== 'land') $('film').pause(); if (id === 'home') { mode = ''; home(); } scrollTo(0, 0); };
 /* Дэлгэцийн гарчгаар зааврыг нь хэлнэ, нэг хичээлд нэг удаа */
@@ -452,8 +452,8 @@ const runLesson = (u, p) => {
   if (p === 3 && redo(P, u)) p = atReview(P, u); /* давтлагаа дуусгаж байж шалгалтаа өгнө */
   const k = `${u}-${p}`, fresh = !resumable(k);
   noClock(); mode = p === 3 ? 'exam' : p > 3 ? 'review' : '';
-  if (fresh) { P.I = { k, i: 0, s: build(u, p), b: Object.fromEntries(Object.keys(P.K).map((c) => [c, P.K[c].b])), m: { ...P.M } }; save(); }
-  const { s: steps, b: B0, m: M0 } = P.I, res = P.I.r || []; let i = P.I.i; said = new Set();
+  if (fresh) { P.I = { k, i: 0, x: 0, s: build(u, p), b: Object.fromEntries(Object.keys(P.K).map((c) => [c, P.K[c].b])), m: { ...P.M } }; save(); }
+  const { s: steps, b: B0, m: M0 } = P.I, res = P.I.r || []; let i = P.I.i, x = P.I.x || 0; said = new Set(); /* x: алгассан алхам */
   /* Шалгалт: нийт хугацаа, алдах эрх */
   const total = steps.length, wrongs = () => res.filter((x) => x && !x[1]).length; let left = P.I.left > 0 ? P.I.left : Math.round(examTime(total - i, P.C.age));
   const meter = () => { const t = Math.ceil(left), n = Math.max(0, spare(total) - wrongs()); $('etime').textContent = `Цаг: ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; $('etime').className = t <= 60 ? 'low' : ''; $('eleft').textContent = n ? `Алдах эрх: ${n}` : 'Алдах эрх дууссан'; $('eleft').className = n ? '' : 'low'; };
@@ -469,10 +469,15 @@ const runLesson = (u, p) => {
   score = (x, ok) => { if (mode !== 'exam' || res[i]) return; res[i] = [x, ok]; if (P.I?.k === k) P.I.r = res; meter(); save(); };
   back = () => show('home');
   if (p === 3 && fresh) { quiet(); tell('exam'); }
-  const go = () => { bar(steps.length, i); if (i >= steps.length) return end(); if (p === 3 && wrongs() > spare(total)) return end('limit'); const keep = back; const [n, ...a] = steps[i]; step(STEP[n](...a), () => { i++; if (P.I?.k === k) P.I.i = i; if (i * 2 >= steps.length) P.D[today()] = 1; save(); go(); }); back = keep; };
+  const go = () => { bar(steps.length, i); if (i >= steps.length) return end(); if (p === 3 && wrongs() > spare(total)) return end('limit'); const keep = back; const [n, ...a] = steps[i]; step(STEP[n](...a), (skip) => { i++; if (skip) x++; if (P.I?.k === k) { P.I.i = i; P.I.x = x; } if ((i - x) * 2 >= steps.length) P.D[today()] = 1; save(); go(); }); back = keep; };
   const end = (why) => {
-    noClock(); bar(0); P.D[today()] = 1; P.I = null;
+    noClock(); bar(0); const skim = skimmed(x, i); if (!skim) P.D[today()] = 1; P.I = null; /* хугацаанаас өмнө дууссан шалгалтад хүрсэн алхмаар (i) */
     if (p === 3) return marked(u, res, steps.length, why);
+    if (skim) {
+      save(); mode = '';
+      stage('Дахиад нэг үзье', card(`<div class="c">${pic('owl', 110)}</div><h2 class="c">Ихэнхийг нь алгаслаа</h2><p class="c">Энэ хичээл дуусаагүй байна. Дахиад нэг оролдоорой.</p><button class="go" id="b">Дахин эхлэх</button><button class="soft" id="a">Нүүр хуудас</button>`));
+      quiet(); tell('again'); $('b').onclick = () => runLesson(u, p); $('a').onclick = () => show('home'); return;
+    }
     if (p > 3) return reviewed(u, p - 4);
     P.Q[k] ||= 1; save();
     const weak = Object.keys(P.K).filter((c) => P.K[c].b > (B0[c] || 0)).map(tag), bad = Object.keys(P.M).filter((w) => P.M[w] > (M0[w] || 0)), n = nextLesson();
@@ -532,16 +537,22 @@ const hold = (b, tap, long) => {
   b.onclick = () => { if (held) { held = false; return; } tap(); };
 };
 const seen = (u, ps, redraw) => {
-  const whole = ps.length > 1, was = JSON.stringify([P.Q, P.V, P.I, P.E]), on = !(ps.every((p) => P.Q[`${u}-${p}`]) && (!whole || passed(P, u)));
-  for (const p of ps) { const k = `${u}-${p}`; P.Q[k] = on ? P.Q[k] || 2 : 0; if (on && P.I?.k === k) P.I = null; }
-  if (on && ps.includes(2)) for (const w of unitAt(u).w) P.V[w] ||= { s: 0, t: Date.now() }; /* үгийг нь маргаашаас давтуулна */
-  /* Хэсгийг бүхэлд нь тэмдэглэвэл шалгалтыг алгасна */
-  if (whole) { P.E[u] = { s: on ? 1 : 0, t: Date.now(), w: [] }; if (P.I?.k === `${u}-3` || [4, 5, 6].some((p) => P.I?.k === `${u}-${p}`)) P.I = null; }
-  save(); redraw();
-  const what = whole ? where(u) : `Хичээл ${number(u, ps[0])}`, e = $('stage').hidden ? $('pnote') : $('unote');
-  if (e.id === 'pnote') $(`book${bookAt(u).i}`).after(e);
-  e.innerHTML = `<span><b>${what}</b> ${on ? 'үзсэн боллоо.' : 'үзээгүй боллоо.'}</span><button>Буцаах</button>`; e.hidden = false;
-  e.querySelector('button').onclick = () => { [P.Q, P.V, P.I, P.E] = JSON.parse(was); for (const p of ps) P.Q[`${u}-${p}`] ??= 0; if (whole) P.E[u] = { s: 0, w: [], ...P.E[u], t: Date.now() }; save(); redraw(); };
+  const whole = ps.length > 1, turnOn = () => !(ps.every((p) => P.Q[`${u}-${p}`]) && (!whole || passed(P, u))), what = whole ? where(u) : `Хичээл ${number(u, ps[0])}`;
+  /* Тэмдэглэлийн мөр: нүүрт бүлгийнх нь доор, хэсгийн дэлгэцэд жагсаалтын доор */
+  const note = (h) => { const e = $('stage').hidden ? $('pnote') : $('unote'); if (e.id === 'pnote') $(`book${bookAt(u).i}`).after(e); e.innerHTML = h; e.hidden = false; return e; };
+  const apply = () => {
+    const was = JSON.stringify([P.Q, P.V, P.I, P.E]), on = turnOn();
+    for (const p of ps) { const k = `${u}-${p}`; P.Q[k] = on ? P.Q[k] || 2 : 0; if (on && P.I?.k === k) P.I = null; }
+    if (on && ps.includes(2)) for (const w of unitAt(u).w) P.V[w] ||= { s: 0, t: Date.now() }; /* үгийг нь маргаашаас давтуулна */
+    /* Хэсгийг бүхэлд нь тэмдэглэвэл шалгалтыг алгасна */
+    if (whole) { P.E[u] = { s: on ? 1 : 0, t: Date.now(), w: [] }; if (P.I?.k === `${u}-3` || [4, 5, 6].some((p) => P.I?.k === `${u}-${p}`)) P.I = null; }
+    save(); redraw();
+    const e = note(`<span><b>${what}</b> ${on ? 'үзсэн боллоо.' : 'үзээгүй боллоо.'}</span><button>Буцаах</button>`);
+    e.querySelector('button').onclick = () => { [P.Q, P.V, P.I, P.E] = JSON.parse(was); for (const p of ps) P.Q[`${u}-${p}`] ??= 0; if (whole) P.E[u] = { s: 0, w: [], ...P.E[u], t: Date.now() }; save(); redraw(); };
+  };
+  /* Эхлээд асууна: санамсаргүй удаан дарахад ахиц өөрчлөгдөхгүй */
+  const e = note(`<span><b>${what}</b> ${turnOn() ? 'үзсэн' : 'үзээгүй'} болгох уу? Үүнийг эцэг эх шийднэ.</span><button>Болгох</button><button>Болих</button>`), [yes, no] = e.querySelectorAll('button');
+  yes.onclick = apply; no.onclick = () => (e.hidden = true); e.scrollIntoView({ block: 'nearest' });
 };
 /* Давтлага хичээлийн товчнууд: дарааллаар нээгдэнэ. Хийснийг дахин хийж болно */
 const reviews = (u) => (redo(P, u) ? REVIEW.map((t, i) => { const d = P.E[u].d || 0; return { t, p: i + 4, did: i < d, now: i === d }; }) : []);
@@ -707,7 +718,7 @@ function cards(tab) {
 }
 
 /* ── Чөлөөт дасгал ── */
-const chain = (steps, end) => { said = new Set(); let i = 0; const keep = back; const go = () => { if (i >= steps.length) { bar(0); mark(); return end(); } bar(steps.length, i); step(steps[i], () => { i++; go(); }); back = keep; }; go(); };
+const chain = (steps, end) => { said = new Set(); let i = 0, x = 0; const keep = back; const go = () => { if (i >= steps.length) { bar(0); if (!skimmed(x, steps.length)) mark(); return end(); } bar(steps.length, i); step(steps[i], (skip) => { i++; if (skip) x++; go(); }); back = keep; }; go(); };
 function letters() {
   stage('Үсэг бичих', `<p>Бичих үсгээ сонгоорой. Том, жижиг тус бүрийг ${reps().length} удаа бичнэ.</p><div class="az">${UNITS.flatMap((x) => [...x.l]).map((c) => `<button class="${P.L[c] && P.L[low(c)] ? 'done' : ''}" data-c="${c}">${c}${low(c)}</button>`).join('')}</div>`);
   $('body').querySelectorAll('.az button').forEach((b) => (b.onclick = () => { back = letters; const c = b.dataset.c; chain([meet(c), write(c, reps()), write(low(c), reps())], letters); }));

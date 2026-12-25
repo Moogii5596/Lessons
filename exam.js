@@ -14,6 +14,8 @@ const redo = (P, u) => P.E?.[u]?.s === -1;
 const atReview = (P, u) => 4 + Math.min(P.E[u].d || 0, REVIEWS - 1);
 /* i-р давтлагыг (0–2) дуусгасны дараах дүн: сүүлийнх нь шалгалтыг нээнэ */
 const afterReview = (e, i, t) => { const d = Math.max(e.d || 0, i + 1); return d >= REVIEWS ? { s: 0, t, w: [] } : { ...e, t, d }; };
+/* Алхмын талаас олныг алгассан бол хийсэнд тооцохгүй */
+const skimmed = (skips, steps) => skips * 2 > steps;
 const passed = (P, u) => P.E?.[u]?.s === 1;
 /* Нээлттэй: эхний хэсэг, өмнөх нь давсан, эсвэл аль хэдийн эхэлсэн, эцэг эх үзсэн болгосон */
 const openUnit = (P, u) => u === 0 || passed(P, u - 1) || [0, 1, 2].some((p) => !!P.Q?.[`${u}-${p}`]);
@@ -31,4 +33,4 @@ const nextStep = (P) => {
   }
   return null;
 };
-if (typeof module !== 'undefined') module.exports = { CHAPTERS, PASS, need, spare, examTime, REVIEWS, redo, atReview, afterReview, passed, openUnit, openFinal, nextStep };
+if (typeof module !== 'undefined') module.exports = { CHAPTERS, PASS, need, spare, examTime, REVIEWS, redo, atReview, afterReview, skimmed, passed, openUnit, openFinal, nextStep };
