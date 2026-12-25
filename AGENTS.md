@@ -24,5 +24,6 @@
 - Видёо `video/yaria.mp4` (танилцуулга хуудас, `#film`): өөрөө эхлэхгүй, `preload=none`, `sw.js` хадгалахгүй.
 - Дуу нээх, хаах: `#sound` (бүх дэлгэцэд тогтмол), `lessons-sound`; `add()` дуу хаалттай үед юу ч тоглуулахгүй.
 - Нэр хэлэх: мэндлэх, хичээл дуусахад үргэлж, бусад үед 5 минутад нэгээс олонгүй (`named`). Түр зөвхөн `CALLED` (`voice.js`), 3 хувилбар `n<i>`, `-2`, `-3`, сонголт `P.C.call` (0 дуудахгүй); `FETCH_NAMES=false` үед серверээс нэр авахгүй.
+- Админ: `admin.html`, `admin.js` (`reviewItems()`): бичлэг сонсож зөв, буруу тэмдэглэнэ. `lessons_reviews` (key = `audio/<key>.mp3`, `ok`, `bad`, `fixed` = дахин бичсэн, дахин сонсоно), эрх `lessons_admins` (зөвхөн серверээс нэмнэ), RLS.
 - Шалгалт: `npm run check`.
 - Фонт Andika (OFL, `fonts/OFL.txt`), зураг Noto Emoji.

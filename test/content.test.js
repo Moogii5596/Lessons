@@ -134,3 +134,10 @@ test('Бүлэг 2-ын үгийг бүхэлд нь цээжээр бичихэ
   for (const w of W) assert.equal(Trace.judge(shake(word(w), 6, .5, 20), word(w), F), 'ok', w);
   for (const w of W) for (const v of W) if (v !== w) assert.notEqual(Trace.judge(word(v), word(w), F), 'ok', `${w}←${v}`);
 });
+test('админ хуудас: бүх бичлэг жагсаалтад нэг удаа, файл нь бий', () => {
+  const src = `${read('lessons/english.js')}\n${read('admin.js')}\n;reviewItems()`, xs = vm.runInNewContext(src, { Math });
+  assert.equal(new Set(xs.map((x) => x.key)).size, xs.length);
+  for (const x of xs) { assert.ok(fs.existsSync(`${__dirname}/../audio/${x.key}.mp3`), x.key); assert.ok(img(x.img), x.img); assert.match(x.key, /^[a-z]+(-[a-z]+)*$/); }
+  assert.equal(xs.filter((x) => x.group === 'Бүлэг 2').length, 54);
+  const extra = fs.readdirSync(`${__dirname}/../audio`).map((f) => f.slice(0, -4)).filter((k) => !xs.some((x) => x.key === k)); assert.deepEqual(extra, ['yellow', 'yes']);
+});

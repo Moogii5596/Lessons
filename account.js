@@ -56,7 +56,7 @@
   const bar = () => {
     const p = list.find((x) => x.id === active), b = $('switch');
     b.replaceChildren(...(p ? [face(p), 'Солих'] : ['Нэвтрэх'])); b.onclick = () => (p ? who() : land());
-    $('ain').hidden = !!user; $('aout').hidden = !user; if (user) $('awho').textContent = user.email || 'Google бүртгэл';
+    $('ain').hidden = !!user; $('aout').hidden = !user; if (!user) $('adm').hidden = true; if (user) $('awho').textContent = user.email || 'Google бүртгэл';
   };
   const enter = (id) => {
     const p = list.find((x) => x.id === id); if (!p) return who();
@@ -168,6 +168,7 @@
     old = mergeProgress(some(local) ? local : null, cloud); ls.set(OWNER, user.id);
     if (!list.length) make(); else if (!$('wait').hidden) begin(); else if (active && !list.some((x) => x.id === active)) who(); else if (!$('who').hidden) who(managing);
     bar(); if (dirty.size || active) sync();
+    c.from('lessons_admins').select('user_id').maybeSingle().then(({ data }) => { $('adm').hidden = !user || !data; }, () => {});
     (async () => { for (const x of [...list]) await voice(x.name); })();
   };
   const begin = () => { const here = ss.get(HERE); if (list.some((x) => x.id === here)) enter(here); else if (list.length === 1) enter(list[0].id); else who(); };
