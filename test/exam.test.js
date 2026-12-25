@@ -1,11 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { CHAPTERS, PASS, need, spare, examTime, REVIEWS, redo, atReview, afterReview, passed, openUnit, openFinal, nextStep } = require('../exam.js');
+const { CHAPTERS, PASS, need, spare, examTime, REVIEWS, redo, atReview, afterReview, skimmed, passed, openUnit, openFinal, nextStep } = require('../exam.js');
 const { oldExams } = require('../merge.js');
 
 const all = (u, v = 1) => ({ [`${u}-0`]: v, [`${u}-1`]: v, [`${u}-2`]: v });
 const E = (s) => ({ s, t: 1, w: [] });
 test('80%: тэнцэх тоо', () => { assert.equal(PASS, .8); assert.deepEqual([need(5), need(8), need(10), need(11)], [4, 7, 8, 9]); });
+test('талаас олныг алгассан бол хийсэнд тооцохгүй', () => { assert.deepEqual([[0, 10], [5, 10], [6, 10], [1, 1]].map(([x, n]) => skimmed(x, n)), [false, false, true, true]); });
 test('алдах эрх: түүн хүртэл алдвал давна, нэгээр хэтэрвэл давах боломжгүй', () => {
   for (let n = 5; n <= 12; n++) { assert.ok(n - spare(n) >= need(n), n); assert.ok(n - spare(n) - 1 < need(n), n); }
   assert.deepEqual([spare(8), spare(10), spare(12)], [1, 2, 2]);
