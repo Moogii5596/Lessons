@@ -83,7 +83,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 #make [aria-pressed=true]{box-shadow:0 0 0 4px var(--blue)}#make .row button{background:var(--soft)}#make label,#make legend{font-weight:700;padding:0;margin-bottom:8px;display:block}#make fieldset{border:0;margin:0;padding:0}
 #make input[type=text]{width:100%;font:inherit;font-size:24px;padding:10px 14px;border:3px solid var(--ink);border-radius:16px;color:var(--ink);background:#fff}#make input:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
 #make .chk{display:flex;gap:12px;align-items:flex-start;font-weight:400}#make .chk input{width:26px;height:26px;flex:none;margin:2px 0 0}
-.me{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px}.me img{width:36px;height:36px}
+.me{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 11px}.me img{width:36px;height:36px}
 .find{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.find button{font-size:36px;font-weight:400;min-height:72px;background:var(--soft);padding:0}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opts button{font-size:28px;min-height:76px;background:var(--soft)}.pics{grid-template-columns:repeat(3,minmax(0,1fr))}.pics button{padding:8px 2px}.pics img{max-width:100%;height:auto!important}
 .opts button:disabled:not(.yes):not(.no){opacity:.45}
@@ -110,10 +110,47 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
  .opts button{font-size:36px;min-height:100px}.az{grid-template-columns:repeat(9,minmax(0,1fr))}.study{grid-template-columns:repeat(4,minmax(0,1fr))}
  .slots button{width:56px;min-height:68px;font-size:40px}.tiles button{width:72px;min-height:72px;font-size:38px}.tiles.wide button{font-size:30px}.line{font-size:34px}
 }
+/* Танилцуулга: 760–1099px-д толгой нь багана дотроо багтана (урт үг 7.35em) */
+@media(min-width:760px) and (max-width:1099px){#land h1{font-size:min(58px,calc((min(100vw,900px) - 80px) * .068))}}
 /* Таблет: бичих талбар том, «Миний дэвтэр» */
 [data-device=tablet] button{min-height:56px}[data-device=tablet] #pad{height:clamp(320px,56vh,560px)}
 /* Хэвтээ утас: намхан дэлгэцийг бүтэн ашиглана */
 @media(max-height:500px){#pad,[data-device=tablet] #pad{height:max(240px,calc(100vh - 84px))}}
+/* Таблет, босоо (700px+): дасгал дэлгэцийн дээд 40%-д бөөгнөрөхгүй. Том үсэг, товч, зураг, зайг нэмнэ. Бичих талбар, дэвтэр, утас, хэвтээ дэлгэц өөрчлөгдөхгүй */
+@media(orientation:portrait) and (min-width:700px){
+[data-device=tablet] #body>.card{gap:16px}
+[data-device=tablet] #body>.card>p{font-size:25px}
+[data-device=tablet] #body .say{font-size:24px;min-height:40px}
+[data-device=tablet] #body .huge{font-size:clamp(96px,15vh,140px)}
+[data-device=tablet] #body .word,[data-device=tablet] #body>.card>p.word{font-size:40px}
+[data-device=tablet] #body .big2{font-size:52px}
+[data-device=tablet] #body>.card>.c img{width:min(180px,24vw,22vh)!important;height:auto!important}
+[data-device=tablet] #body .opts{gap:18px}
+[data-device=tablet] #body .opts button{font-size:52px;min-height:clamp(100px,12vh,140px)}
+[data-device=tablet] #body .pics img{width:min(180px,22vw)!important}
+[data-device=tablet] #body .find{gap:14px}
+[data-device=tablet] #body .find button{font-size:72px;min-height:clamp(110px,15vh,150px)}
+[data-device=tablet] #body .parts{gap:12px}
+[data-device=tablet] #body .parts b{font-size:min(64px,calc(var(--u) * .5))}
+[data-device=tablet] #body .parts span{font-size:min(30px,calc(var(--u) * .3))}
+[data-device=tablet] #body .parts button{min-height:clamp(100px,12vh,130px)}
+[data-device=tablet] #body .slots{gap:10px}
+[data-device=tablet] #body .slots button{width:clamp(64px,9vw,90px);min-height:clamp(88px,12vh,120px);font-size:clamp(56px,7vw,76px)}
+[data-device=tablet] #body .tiles{gap:10px}
+[data-device=tablet] #body .tiles button{width:clamp(84px,11vw,112px);min-height:clamp(104px,14vh,140px);font-size:clamp(56px,7vw,76px)}
+[data-device=tablet] #body .tiles.wide button{width:auto;padding:0 22px;font-size:44px}
+[data-device=tablet] #body .line{min-height:clamp(84px,11vh,110px);font-size:48px}
+[data-device=tablet] #body .match{gap:18px}
+[data-device=tablet] #body .match button{font-size:44px;height:clamp(96px,11vh,120px)}
+[data-device=tablet] #body .match img{width:min(110px,13vw)!important;height:auto!important}
+[data-device=tablet] #body .az{gap:10px}
+[data-device=tablet] #body .az button{font-size:40px;min-height:clamp(84px,11vh,110px)}
+[data-device=tablet] #body .study{gap:14px}
+[data-device=tablet] #body .study img{width:min(130px,17vw)!important;height:auto!important}
+[data-device=tablet] #body .study b{font-size:36px}
+[data-device=tablet] #body .study i{font-size:24px}
+[data-device=tablet] #body>.card .soft,[data-device=tablet] #body>.card .go{font-size:26px;min-height:72px}
+}
 #exam{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-radius:14px;padding:8px 14px;font-weight:700}#exam .low{color:var(--red)}
 #exam span{white-space:nowrap}
 @media(max-width:379px){#exam{font-size:15px;gap:8px;padding:8px 10px}}
