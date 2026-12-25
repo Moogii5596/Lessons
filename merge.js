@@ -7,7 +7,7 @@ const oldExams = (Q) => {
 /* Шалгалт бүрд сүүлд өөрчилсөн нь үлдэнэ. Цаг тэнцвэл дараалал хамаарахгүйгээр нэгийг нь сонгоно */
 const mergeExams = (a, b) => {
   const x = a.E || oldExams(a.Q || {}), y = b.E || oldExams(b.Q || {}), E = { ...x };
-  const rank = (e) => [e.t, e.s + 2, JSON.stringify(e.w || [])].join('|');
+  const rank = (e) => [e.t, e.s + 2, e.d || 0, JSON.stringify(e.w || [])].join('|');
   for (const [u, e] of Object.entries(y)) { const m = E[u]; if (!m || e.t > m.t || (e.t === m.t && rank(e) > rank(m))) E[u] = e; }
   return E;
 };
