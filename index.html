@@ -86,6 +86,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opts button{font-size:28px;min-height:76px;background:var(--soft)}.pics{grid-template-columns:repeat(3,minmax(0,1fr))}.pics button{padding:8px 2px}.pics img{max-width:100%;height:auto!important}
 .opts button:disabled:not(.yes):not(.no){opacity:.45}
 .parts{display:flex;justify-content:center;gap:8px}.parts button{background:var(--soft);display:grid;justify-items:center;min-width:62px;padding:8px 12px}.parts b{font-size:42px;line-height:1.15}.parts span{font-size:20px;color:#a3480c}
+/* Урт үг нэг мөрөндөө багтана: нэг хэсэгт ногдох өргөн 70px-ээс бага бол л хавчина */
+@supports (container-type:inline-size){.parts{container-type:inline-size;gap:clamp(2px,9vw / var(--n),8px)}.parts>*{--u:calc(100cqw / var(--n))}.parts button{min-width:min(62px,var(--u) - 8px);padding:8px clamp(1px,(var(--u) - 45px) / 2,12px)}.parts b{font-size:min(42px,var(--u) * .68)}.parts span{font-size:min(20px,var(--u) * .42)}}
 .slots,.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .slots button{width:36px;min-height:50px;padding:0;border-radius:8px 8px 0 0;font-size:28px;border-bottom:4px solid var(--red);background:var(--soft)}
 .tiles button{width:52px;min-height:54px;padding:0;font-size:28px;background:var(--tile)}.tiles button:disabled{opacity:.4}.tiles.wide button{width:auto;padding:0 16px;font-size:24px}
@@ -111,6 +113,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 /* Хэвтээ утас: намхан дэлгэцийг бүтэн ашиглана */
 @media(max-height:500px){#pad,[data-device=tablet] #pad{height:max(240px,calc(100vh - 84px))}}
 #exam{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-radius:14px;padding:8px 14px;font-weight:700}#exam .low{color:var(--red)}
+#exam span{white-space:nowrap}
+@media(max-width:379px){#exam{font-size:15px;gap:8px;padding:8px 10px}}
 #m5:first-child{grid-column:1/-1}#m0:disabled,#m5:disabled{opacity:.6}
 canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Дуу нээх, хаах: дэлгэц бүрд баруун дээд буланд. Дор нь зай үлдээнэ */
@@ -119,6 +123,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #replay{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 14px}#replay svg{width:22px;height:22px;flex:none}#stage .top{flex-wrap:wrap}#stage .top h2{flex:1 1 0}#stage .top #replay{flex:1 0 calc(100% + 64px);margin-right:-64px}
 .top{min-height:52px}#land .top,#stage .top,#prof .top,#home .top h1{padding-right:64px}#fbar{margin-right:64px}
 @media(min-width:760px){#stage .top{flex-wrap:nowrap}#stage .top #replay{flex:none;margin-right:0;min-height:52px}#sound{top:24px;right:24px}#home .top{padding-right:64px}#home .top h1{padding-right:0}}
+@media(max-width:759px){#home .top h1{display:flex;align-items:center;min-height:calc(max(16px,env(safe-area-inset-top)) + 36px)}}
 .key{display:block;font-size:16px;font-weight:400}.key::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:6px}
 /* Үгийн карт */
 .deck{display:grid;justify-items:center;position:relative;padding:8px 0 14px;touch-action:none}.deck::before{content:"";position:absolute;top:18px;bottom:4px;width:min(84%,400px);background:var(--card);opacity:.55;border-radius:28px}
