@@ -177,7 +177,7 @@ const write = (text, modes, title) => (next) => {
   const cue = (open) => { const e = $('cue'); e.hidden = plan[i] !== 'memory'; if (e.hidden) return; const old = !open && e.querySelector('.what'), wide = old ? old.getBoundingClientRect().width : 0; e.innerHTML = `<b class="what">${open && !test ? text : '?'}</b>${about(open)}<button class="soft" id="hear">Сонсох</button>`; if (wide) e.querySelector('.what').style.minWidth = `${wide}px`; $('hear').onclick = () => speak(voice); };
   const go = (demo) => { dots(); cue(true); guideBtn(test ? null : plan[i]); W.set(text, plan[i], demo); if (test) { say('ws')(wrong ? 'Дахиад нэг оролдоорой' : 'Цээжээрээ бичээрэй'); speak(voice); } else if (plan[i] === 'memory') { hint('memory'); speak(voice); } else if (demo) hint('demo', 'guide'); };
   const W = writer = Writer($('pad'), (t, c) => { say('ws')(t, c); if (t === 'Зөв!') $('skip').hidden = true; if (c === 'bad') { if (/^Зураасаас/.test(t)) hint('cont'); else if (/^Ногоон/.test(t)) hint('start'); } }, (ok, why) => {
-    slips += W.errors(); if (!ok || W.errors()) flaw();
+    slips += W.errors(); if (!ok) flaw(); /* зураас бага зэрэг хазайсныг алдаанд тооцохгүй */
     if (single && plan[i] === 'memory') know(text, ok);
     if (ok) { i++; if (i >= plan.length) { score(item, true); if (single) { P.L[text] = 1; save(); } drop(); praise(); return next(); } $('skip').hidden = false; return go(false); }
     /* шалгалтад хоёр оролдоно: таних нь андуурч болно */
