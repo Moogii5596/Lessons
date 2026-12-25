@@ -13,13 +13,13 @@ const Writer = (() => {
   return (canvas, say, done) => {
     const cx = canvas.getContext('2d');
     let text = '', mode = 'guide', S = [], f = 0, b = 0, w = 0, h = 0, x0 = 0;
-    let k = 0, tr = null, cur = null, ink = [], errs = 0, busy = false, raf = 0, timer = 0, idle = 0, flash = '';
+    let k = 0, tr = null, cur = null, ink = [], errs = 0, miss = 0, busy = false, showing = null, raf = 0, timer = 0, idle = 0, flash = '';
 
     const layout = () => {
       w = canvas.clientWidth; h = canvas.clientHeight; if (!w || !text) return false;
       const r = devicePixelRatio || 1; canvas.width = w * r; canvas.height = h * r; cx.setTransform(r, 0, 0, r, 0, 0);
       cx.font = `100px ${FONT}`; const tw = cx.measureText(text).width / 100;
-      f = Math.min(h * .84, w * .9 / tw); b = h / 2 + f * .235; x0 = (w - tw * f) / 2; S = [];
+      f = Math.min(h * .84, w * .95 / tw); b = h / 2 + f * .235; x0 = (w - tw * f) / 2; S = [];
       cx.font = `${f}px ${FONT}`; let x = x0;
       for (const ch of text) {
         const m = cx.measureText(ch), e = f * PEN / 2;
@@ -56,12 +56,12 @@ const Writer = (() => {
         dot(S[k][from], k + 1);
       }
     };
-    const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); clearTimeout(idle); busy = false; };
+    const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); clearTimeout(idle); busy = false; showing = null; };
     /* Хэрхэн бичихийг үзүүлнэ */
     const demo = (then) => {
-      stop(); if (!layout()) return; busy = true; say('Хараарай: дарааллыг нь үзүүлье');
+      stop(); if (!layout()) return; busy = true; showing = [then]; say('Хараарай: дарааллыг нь үзүүлье');
       const speed = f * 1.15, gap = 380, len = S.map(Trace.length), t0 = performance.now();
-      const end = () => { busy = false; paint(); if (then) then(); };
+      const end = () => { busy = false; showing = null; paint(); if (then) then(); };
       const frame = () => {
         let t = performance.now() - t0, i = 0;
         const dur = (j) => (calm() ? 700 : Math.max(260, len[j] / speed * 1000));
@@ -105,10 +105,12 @@ const Writer = (() => {
     };
     const drop = (why) => {
       /* зурсан хэсэг хэвээр: ногоон цэгээс үргэлжлүүлнэ */
-      cur = null; if (!tr.i) tr = null; errs++; say(tr ? 'Зураасаас гарчихлаа. Ногоон цэгээс үргэлжлүүлээрэй' : HINT[why], 'bad'); paint();
-      if (errs % 3 === 0) { timer = setTimeout(() => { tr = null; demo(() => say('Одоо өөрөө бичээрэй')); }, 700); busy = true; }
+      cur = null; if (!tr.i) tr = null; errs++; miss++; say(tr ? 'Зураасаас гарчихлаа. Ногоон цэгээс үргэлжлүүлээрэй' : HINT[why], 'bad'); paint();
+      /* Нэг зураас дээр 3 алдвал үзүүлнэ, 6 алдвал цааш явна */
+      if (miss >= 6) { busy = true; say('Энэ удаа хэцүү байна. Дараа дахин давтана', 'bad'); timer = setTimeout(() => { busy = false; done(false, 'limit'); }, 1500); return; }
+      if (miss % 3 === 0) { timer = setTimeout(() => { tr = null; demo(() => say('Одоо өөрөө бичээрэй')); }, 700); busy = true; }
     };
-    const next = () => { cur = null; tr = null; k++; if (k >= S.length) { win(); return; } say(S.length > 1 ? `Сайн! Одоо ${k + 1}-р зураас` : 'Сайн!', 'good'); paint(); };
+    const next = () => { cur = null; tr = null; k++; miss = 0; if (k >= S.length) { win(); return; } say(S.length > 1 ? `Сайн! Одоо ${k + 1}-р зураас` : 'Сайн!', 'good'); paint(); };
     const up = () => {
       if (!cur) return;
       if (mode !== 'memory') {
@@ -122,11 +124,13 @@ const Writer = (() => {
     };
     const cancel = () => { if (!cur) return; cur = null; if (mode === 'memory') ink.pop(); else if (was) { tr.i = was; tr.bad = ''; tr.off = 0; tr.last = null; } else tr = null; paint(); };
     Pen.bind(canvas, { start: down, move, end: up, cancel });
-    const ro = new ResizeObserver(() => { if (text && !busy && canvas.clientWidth && (Math.abs(canvas.clientWidth - w) > 1 || Math.abs(canvas.clientHeight - h) > 1)) { k = 0; ink = []; cur = tr = null; if (layout()) paint(); } });
+    const ro = new ResizeObserver(() => { if (text && canvas.clientWidth && (Math.abs(canvas.clientWidth - w) > 1 || Math.abs(canvas.clientHeight - h) > 1)) {
+      if (busy) { if (showing) demo(...showing); return; } /* үзүүлж байхад дэлгэц эргэвэл шинэ хэмжээгээр дахин үзүүлнэ */
+      k = 0; ink = []; cur = tr = null; if (layout()) paint(); } });
     ro.observe(canvas);
     const reset = () => { stop(); k = 0; ink = []; cur = tr = null; flash = ''; if (layout()) paint(); };
     return {
-      set(t, m, show) { text = t; mode = m; errs = 0; reset(); const hint = { guide: 'Ногоон цэгээс эхэлж, сумны дагуу зураарай', memory: 'Дээрхийг хараад тогтоогоорой. Бичиж эхлэхэд арилна' }[m]; if (show) demo(() => say(hint)); else say(hint); },
+      set(t, m, show) { text = t; mode = m; errs = miss = 0; reset(); const hint = { guide: 'Ногоон цэгээс эхэлж, сумны дагуу зураарай', memory: 'Дээрхийг хараад тогтоогоорой. Бичиж эхлэхэд арилна' }[m]; if (show) demo(() => say(hint)); else say(hint); },
       demo: () => { const keep = mode; demo(() => { mode = keep; reset(); say('Одоо өөрөө бичээрэй'); }); },
       clear: () => { reset(); say('Дахиад эхэлье'); },
       errors: () => errs, stop() { stop(); ro.disconnect(); text = ''; },
