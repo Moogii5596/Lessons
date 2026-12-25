@@ -82,6 +82,13 @@ const Trace = (() => {
     if (shape) return 'order';
     return cover <= .86 && stray < .12 ? 'more' : 'shape';
   };
-  return { dist, even, length, tracker, turn, judge, box };
+  /* Дундаа үлдсэн бичих алхам v = {plan, n хийсэн, wrong алдсан}; modes нь алхмын анхны дараалал. Алдсан бол дараалалд нэг давталт нэмэгддэг. Таарахгүй, эвдэрсэн бол null */
+  const resume = (v, modes) => {
+    const { plan, n, wrong } = v || {};
+    if (!Array.isArray(plan) || !Number.isInteger(n) || !Number.isInteger(wrong) || wrong < 0 || n < 0 || n >= plan.length) return null;
+    if (plan.length !== modes.length + (wrong ? 1 : 0) || !plan.every((m) => m === 'guide' || m === 'memory') || (!wrong && plan.join() !== modes.join())) return null;
+    return { plan: [...plan], n, wrong };
+  };
+  return { dist, even, length, tracker, turn, judge, box, resume };
 })();
 if (typeof module !== 'undefined') module.exports = Trace;

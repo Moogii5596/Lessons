@@ -42,7 +42,12 @@
     document.fonts.load('100px Andika').catch(() => {}).then(() => { if (!$('land').hidden) pad.set(word[i], 'guide', true); });
     all('[data-guest]').forEach((b) => (b.textContent = some(json(ls.get(GUEST))) ? 'Нэвтрэхгүй үргэлжлүүлэх' : 'Нэвтрэхгүй турших'));
   };
-  const guest = () => { active = null; ss.set(HERE, 'guest'); window.Lessons.open(null); bar(); };
+  const guest = (age) => { active = null; ss.set(HERE, 'guest'); window.Lessons.open(null, '', age); bar(); };
+  /* Шинэ зочноос насыг нь нэг удаа асууна. Ахицтай, эсвэл насаа сонгосон (C.picked, 7–8-аас өөр) бол асуухгүй. Энэ дэлгэцийн бичлэг байхгүй тул дуугүй */
+  const tryGuest = () => { const g = json(ls.get(GUEST)); if (some(g) || g?.C?.picked || (g?.C?.age ?? 1) !== 1) return guest(); show('age'); window.Lessons.quiet(); };
+  const pickAge = (age) => {
+    const d = json(ls.get(GUEST)) || window.Lessons.blank(); if (d.C?.age !== age) d.N = 0; d.C = { ...d.C, age, picked: 1 }; ls.set(GUEST, JSON.stringify(d)); guest(age);
+  };
   const login = async (b) => {
     b.disabled = true; say('Google руу шилжиж байна…');
     try {
@@ -191,14 +196,16 @@
     for (const x of list) Notes.forget(keyOf(x.id)); Notes.forget(GUEST); ls.set(GUEST, null); await leave('Бүх хэрэглэгч, ахицыг устгаж, бүртгэлээс гарлаа.');
   };
   $('glogout').onclick = out; $('wout').onclick = out; $('wedit').onclick = () => who(!managing);
-  all('[data-login]').forEach((b) => (b.onclick = () => login(b))); all('[data-guest]').forEach((b) => (b.onclick = guest));
+  all('[data-login]').forEach((b) => (b.onclick = () => login(b))); all('[data-guest]').forEach((b) => (b.onclick = tryGuest));
+  all('[data-gage]').forEach((b) => (b.onclick = () => pickAge(+b.dataset.gage))); $('gback').onclick = () => land();
 
   /* ── Эхлэл ── */
   const q = new URLSearchParams(location.search);
   if (q.has('error')) { history.replaceState(null, '', location.pathname); land('Нэвтрэлт дууссангүй. Дахин оролдоорой.', true); }
   else if (q.has('code')) { bar(); start().catch(() => (ls.get(SESSION) ? retry() : land('Нэвтэрч чадсангүй. Интернэтээ шалгаад дахин оролдоорой.', true))); }
   else if ((user = json(ls.get(SESSION))?.user || null)) { list = json(ls.get(LIST)) || []; if (list.length) begin(); bar(); start().catch(() => { if (!list.length) retry(); else say('Интернэтгүй байна. Ахиц энэ төхөөрөмж дээр хадгалагдаж байгаа.', true); }); }
-  else if (ss.get(HERE) === 'guest') guest(); else land();
+  /* Ахицтай зочин шинэ таб дээр ч шууд нүүрээ нээнэ; танилцуулга «Нэвтрэх» товчны цаана */
+  else if (ss.get(HERE) === 'guest' || some(json(ls.get(GUEST)))) guest(); else land();
   bar();
   /* Нэвтэрсэн боловч хэрэглэгчдээ татаж чадаагүй */
   function retry() { land('Интернэтэд холбогдож чадсангүй. Холбогдоод хуудсаа дахин нээнэ үү.', true); }

@@ -72,6 +72,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .steps .ex{min-height:92px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:30px;font-weight:700}.steps .ex span{background:var(--soft);border-radius:12px;padding:2px 14px;font-size:38px}.steps .ex img{width:72px;height:72px}.steps h3{margin:0;font-size:22px}
 .twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.twin div{background:var(--card);border-radius:24px;padding:12px;text-align:center}.twin b{display:block;font-size:58px;line-height:1.15;font-weight:400}.twin em{font-style:normal;font-weight:700;color:var(--ok)}.twin s{color:var(--red)}
 .join{background:var(--card);border-radius:28px;padding:24px;display:grid;gap:14px;justify-items:start}.foot{font-size:16px;display:flex;flex-wrap:wrap;gap:6px 20px}.foot a{color:var(--ink)}
+/* Зочны нас */
+#age{width:100%;max-width:560px;margin:0 auto;padding-top:min(10vh,72px)}
 /* Хэн хичээллэх вэ */
 #who,#make{padding-top:min(6vh,48px)}#who h1,#make h1{text-align:center}
 .faces{display:grid;grid-template-columns:repeat(2,minmax(0,150px));justify-content:center;gap:18px 14px}.faces button{background:none;padding:0;display:grid;gap:8px;justify-items:center;align-content:start;font-size:21px;line-height:1.2;overflow-wrap:anywhere}
@@ -188,6 +190,13 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <small>Шинэ бол бүртгэл үүснэ. Бүртгэлтэй бол шууд нэвтэрнэ.</small>
 </div>
 <p class="foot"><a href="privacy.html">Нууцлал</a><a href="https://gobiverse.com">Gobiverse</a></p>
+</section>
+
+<section id="age" hidden>
+<h1 class="c">Хэн сурах вэ?</h1>
+<p class="c">Насыг нь сонгоход дасгал тохирно.</p>
+<div class="opts"><button data-gage="0">5–6</button><button data-gage="1">7–8</button><button data-gage="2">9–12</button><button data-gage="3">13+</button></div>
+<button class="soft" id="gback">Буцах</button>
 </section>
 
 <section id="who" hidden>
