@@ -1,12 +1,17 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { CHAPTERS, PASS, need, passed, openUnit, openFinal, nextStep } = require('../exam.js');
+const { CHAPTERS, PASS, need, spare, examTime, passed, openUnit, openFinal, nextStep } = require('../exam.js');
 const { oldExams } = require('../merge.js');
 
 const all = (u, v = 1) => ({ [`${u}-0`]: v, [`${u}-1`]: v, [`${u}-2`]: v });
 const E = (s) => ({ s, t: 1, w: [] });
 test('80%: тэнцэх тоо', () => { assert.equal(PASS, .8); assert.deepEqual([need(5), need(8), need(10), need(11)], [4, 7, 8, 9]); });
-test('дараалал: 3 хичээл → шалгалт → (унавал) хялбар давталт → шалгалт → дараагийн хэсэг', () => {
+test('алдах эрх: түүн хүртэл алдвал давна, нэгээр хэтэрвэл давах боломжгүй', () => {
+  for (let n = 5; n <= 12; n++) { assert.ok(n - spare(n) >= need(n), n); assert.ok(n - spare(n) - 1 < need(n), n); }
+  assert.deepEqual([spare(8), spare(10), spare(12)], [1, 2, 2]);
+});
+test('хугацаа: асуултын тоо, насаар; нас мэдэгдэхгүй бол 7–8', () => { assert.deepEqual([0, 1, 2, 3, undefined].map((a) => examTime(10, a)), [600, 450, 350, 300, 450]); });
+test('дараалал: 3 хичээл → шалгалт → (унавал) давтлага хичээл → шалгалт → дараагийн хэсэг', () => {
   const P = { Q: {}, E: {} };
   for (const p of [0, 1, 2]) { assert.deepEqual(nextStep(P), [0, p]); P.Q[`0-${p}`] = 1; }
   assert.deepEqual(nextStep(P), [0, 3]);

@@ -57,7 +57,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 
 .huge{font-size:clamp(56px,18vw,88px);line-height:1.1;font-weight:700;color:var(--ink)}.huge em,.word em{font-style:normal;color:var(--red)}
 .word{font-size:24px}.big2{font-size:30px;color:var(--blue)}.note{background:#fff4cc;border-radius:14px;padding:10px 14px}
-#pad{display:block;width:100%;height:clamp(230px,42vh,340px);background:#fff;touch-action:none;cursor:crosshair}
+#pad{display:block;width:calc(100% + 32px);margin:0 -16px;height:clamp(280px,44vh,400px);background:#fff;touch-action:none;cursor:crosshair}
 .dots{display:flex;gap:6px}.dots span{flex:1;text-align:center;font-size:13px;line-height:1.2;padding:6px 2px;border-radius:10px;background:var(--soft)}.dots .now{background:var(--blue);color:#fff}.dots .on{background:var(--ok);color:#fff}
 .undo{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.undo[hidden]{display:none}.undo button{padding:8px 16px;background:#fff}
 .path button,.list button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .5s}.hold{transform:scale(.95)}
@@ -101,13 +101,16 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
  .hill{height:clamp(150px,22vh,220px);margin:0;border-radius:28px}.hill img{max-width:100px}.hill img:first-of-type{--l:86%!important;--b:50%!important}.hill img:last-of-type{--l:73%!important}
  .path{grid-template-columns:repeat(9,minmax(0,1fr))}.path b{font-size:20px}.path i{width:11px;height:11px}.path span{gap:4px}.path .lk{width:20px;height:20px;padding:3px}
  .menu,.list{grid-template-columns:1fr 1fr}
- #pad{height:min(50vh,460px)}.dots span{font-size:16px}
+ #pad{height:clamp(320px,50vh,480px)}.dots span{font-size:16px}
  .find{grid-template-columns:repeat(5,minmax(0,1fr))}.find button{font-size:46px;min-height:92px}
  .opts button{font-size:36px;min-height:100px}.az{grid-template-columns:repeat(9,minmax(0,1fr))}.study{grid-template-columns:repeat(4,minmax(0,1fr))}
  .slots button{width:56px;min-height:68px;font-size:40px}.tiles button{width:72px;min-height:72px;font-size:38px}.tiles.wide button{font-size:30px}.line{font-size:34px}
 }
 /* Таблет: бичих талбар том, «Миний дэвтэр» */
-[data-device=tablet] button{min-height:56px}[data-device=tablet] #pad{height:min(56vh,560px)}
+[data-device=tablet] button{min-height:56px}[data-device=tablet] #pad{height:clamp(320px,56vh,560px)}
+/* Хэвтээ утас: намхан дэлгэцийг бүтэн ашиглана */
+@media(max-height:500px){#pad,[data-device=tablet] #pad{height:max(240px,calc(100vh - 84px))}}
+#exam{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-radius:14px;padding:8px 14px;font-weight:700}#exam .low{color:var(--red)}
 #m5:first-child{grid-column:1/-1}#m0:disabled,#m5:disabled{opacity:.6}
 canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Дуу нээх, хаах: дэлгэц бүрд баруун дээд буланд. Дор нь зай үлдээнэ */
@@ -225,14 +228,14 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <p data-msg role="status"></p>
 </div>
 <p id="report"></p>
-<p>2 бүлэг, 54 хичээл: Бүлэг 1 үсэг, Бүлэг 2 хос үсэг (sh, ch, th гэх мэт). 3 хичээл тутамд жижиг шалгалт, бүлгийн төгсгөлд том шалгалт. 80% ба түүнээс дээш зөв бол цааш нээгдэнэ, унавал хялбар давталт эхэлнэ. Хэсэг дээр удаан дарвал үзсэн гэж тэмдэглэнэ. Өдөрт нэг хичээл хангалттай.</p>
+<p>2 бүлэг, 54 хичээл: Бүлэг 1 үсэг, Бүлэг 2 хос үсэг (sh, ch, th гэх мэт). 3 хичээл тутамд жижиг шалгалт, бүлгийн төгсгөлд том шалгалт. 80% ба түүнээс дээш зөв бол цааш нээгдэнэ, унавал давтлага хичээл эхэлнэ. Шалгалт цагтай, алдах тоо нь хязгаартай. Хэсэг дээр удаан дарвал үзсэн гэж тэмдэглэнэ. Өдөрт нэг хичээл хангалттай.</p>
 <p>Англи, монгол хоолой: ElevenLabs-ийн хиймэл хоолой.</p>
 <p>Нэвтрээгүй бол ахиц зөвхөн энэ төхөөрөмж дээр хадгалагдана. <a href="privacy.html" style="color:var(--blue)">Нууцлал</a></p>
 <button id="reset" class="soft">Ахицыг арилгах</button>
 </details>
 </section>
 
-<section id="stage" hidden><div class="top"><button id="back">Буцах</button><h2 id="title"></h2><button id="replay" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path d="M15.500 9.500a3.500 3.500 0 010 5M18 7a7 7 0 010 10"/></svg><span>Заавар дахин сонсох</span></button></div><div id="body" class="grid"></div></section>
+<section id="stage" hidden><div class="top"><button id="back">Буцах</button><h2 id="title"></h2><button id="replay" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path d="M15.500 9.500a3.500 3.500 0 010 5M18 7a7 7 0 010 10"/></svg><span>Заавар дахин сонсох</span></button></div><div id="exam" hidden><span id="etime" role="timer"></span><span id="eleft"></span></div><div id="body" class="grid"></div><button id="skip" hidden>Алгасах</button></section>
 
 <section id="prof" hidden><div class="top"><button data-home>Буцах</button><h2>Тохируулах</h2></div><div class="card grid" id="pform"></div><button class="go" data-home>Болсон</button></section>
 </main>
