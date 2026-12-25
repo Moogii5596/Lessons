@@ -113,6 +113,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 /* Хэвтээ утас: намхан дэлгэцийг бүтэн ашиглана */
 @media(max-height:500px){#pad,[data-device=tablet] #pad{height:max(240px,calc(100vh - 84px))}}
 #exam{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-radius:14px;padding:8px 14px;font-weight:700}#exam .low{color:var(--red)}
+#exam span{white-space:nowrap}
+@media(max-width:379px){#exam{font-size:15px;gap:8px;padding:8px 10px}}
 #m5:first-child{grid-column:1/-1}#m0:disabled,#m5:disabled{opacity:.6}
 canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Дуу нээх, хаах: дэлгэц бүрд баруун дээд буланд. Дор нь зай үлдээнэ */
