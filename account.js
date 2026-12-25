@@ -10,6 +10,8 @@
   /* Сан түлхүүрийн дарааллыг өөрчилдөг тул эрэмбэлж харьцуулна */
   const canon = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
   const some = (p) => !!p && ['L', 'W', 'Q', 'D'].some((k) => Object.keys(p[k] || {}).length);
+  /* Зочин эхэлсэн үү: ахицтай, эсвэл эхний хичээлийнхээ дунд яваа */
+  const begun = (p) => some(p) || !!p?.I;
   let client = null, user = null, list = [], active = null, timer = 0, running = null, old = null, managing = false;
   const dirty = new Set();
 
@@ -40,11 +42,11 @@
     const c = $('lpad'), put = (t, k = '') => { $('lsay').textContent = t; $('lsay').className = `say ${k}`; }, word = 'atcogb'; let i = 0;
     if (!pad) pad = Writer(c, put, () => { i = (i + 1) % word.length; pad.set(word[i], 'guide', true); });
     document.fonts.load('100px Andika').catch(() => {}).then(() => { if (!$('land').hidden) pad.set(word[i], 'guide', true); });
-    all('[data-guest]').forEach((b) => (b.textContent = some(json(ls.get(GUEST))) ? 'Нэвтрэхгүй үргэлжлүүлэх' : 'Нэвтрэхгүй турших'));
+    all('[data-guest]').forEach((b) => (b.textContent = begun(json(ls.get(GUEST))) ? 'Нэвтрэхгүй үргэлжлүүлэх' : 'Нэвтрэхгүй турших'));
   };
   const guest = (age) => { active = null; ss.set(HERE, 'guest'); window.Lessons.open(null, '', age); bar(); };
   /* Шинэ зочноос насыг нь нэг удаа асууна. Ахицтай, эсвэл насаа сонгосон (C.picked, 7–8-аас өөр) бол асуухгүй. Энэ дэлгэцийн бичлэг байхгүй тул дуугүй */
-  const tryGuest = () => { const g = json(ls.get(GUEST)); if (some(g) || g?.C?.picked || (g?.C?.age ?? 1) !== 1) return guest(); show('age'); window.Lessons.quiet(); };
+  const tryGuest = () => { const g = json(ls.get(GUEST)); if (begun(g) || g?.C?.picked || (g?.C?.age ?? 1) !== 1) return guest(); show('age'); window.Lessons.quiet(); };
   const pickAge = (age) => {
     const d = json(ls.get(GUEST)) || window.Lessons.blank(); if (d.C?.age !== age) d.N = 0; d.C = { ...d.C, age, picked: 1 }; ls.set(GUEST, JSON.stringify(d)); guest(age);
   };
@@ -205,7 +207,7 @@
   else if (q.has('code')) { bar(); start().catch(() => (ls.get(SESSION) ? retry() : land('Нэвтэрч чадсангүй. Интернэтээ шалгаад дахин оролдоорой.', true))); }
   else if ((user = json(ls.get(SESSION))?.user || null)) { list = json(ls.get(LIST)) || []; if (list.length) begin(); bar(); start().catch(() => { if (!list.length) retry(); else say('Интернэтгүй байна. Ахиц энэ төхөөрөмж дээр хадгалагдаж байгаа.', true); }); }
   /* Ахицтай зочин шинэ таб дээр ч шууд нүүрээ нээнэ; танилцуулга «Нэвтрэх» товчны цаана */
-  else if (ss.get(HERE) === 'guest' || some(json(ls.get(GUEST)))) guest(); else land();
+  else if (ss.get(HERE) === 'guest' || begun(json(ls.get(GUEST)))) guest(); else land();
   bar();
   /* Нэвтэрсэн боловч хэрэглэгчдээ татаж чадаагүй */
   function retry() { land('Интернэтэд холбогдож чадсангүй. Холбогдоод хуудсаа дахин нээнэ үү.', true); }
