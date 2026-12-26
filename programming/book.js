@@ -1,4 +1,4 @@
-/* «Программчлал». Хуудас гүйхгүй: дэлгэцүүд -1 нүүр, 0…8 алхам (.st), 9 төгсгөл; go(i) нэг хөдөлгөөнөөр солино.
+/* «Программчлал». Хуудас гүйхгүй: дэлгэцүүд -1 нүүр, 0…8 алхам (.st), 9 «КОД»-ыг тайлах (#dec), 10 нэрийн битийн зураг (#end); go(i) нэг хөдөлгөөнөөр солино.
    Алхам бүр тайзан дээр өөрийн дүр зургийг (.sc, data-s) асаана.
    localStorage «lessons-book»: {s: зогссон алхам}. Бичсэн үг, зургийг хадгалахгүй */
 const bin = (n) => n.toString(2).padStart(8, '0');
@@ -39,7 +39,7 @@ if (typeof document !== 'undefined') {
   const set = (n) => {
     v = n; all('.b8 button').forEach((b) => { const on = !!(v & b.dataset.w); press(b, on); b.textContent = +on; });
     const c = letter(v); out('num', v); out('chr', c || '–');
-    out('chrt', c ? `${v} дугаар` : v > 127 ? `${v}: ASCII жагсаалтад байхгүй` : v === 32 ? '32: хоосон зай' : `${v}: удирдах тэмдэгт`);
+    out('chrt', c ? `${v} дугаар` : v > 127 ? `${v}: ASCII жагсаалтад байхгүй` : v === 32 ? '32: хоосон зай' : v === 127 ? '127: устгах тэмдэгт' : `${v}: удирдах тэмдэгт`);
     $('gray').style.background = `rgb(${v},${v},${v})`;
   };
   $('plus').onclick = () => set((v + 1) % 256); $('clr').onclick = () => set(0); set(5);
@@ -79,7 +79,7 @@ if (typeof document !== 'undefined') {
   const steps = all('.st'), scenes = all('.sc'), at = (s) => steps.findIndex((x) => x.dataset.s === s), name = (i) => steps[i].querySelector('h2').textContent;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   $('seg').innerHTML = steps.map(() => '<i></i>').join('');
-  $('tl').innerHTML = steps.map((_, i) => `<li><button data-i="${i}"></button></li>`).join(''); all('#tl button').forEach((b, i) => { b.textContent = name(i); });
+  $('tl').innerHTML = steps.map((_, i) => `<li><button data-i="${i}"></button></li>`).join(''); $('tl').insertAdjacentHTML('beforeend', `<li><button data-i="${steps.length}"></button></li><li><button data-i="${steps.length + 1}"></button></li>`); all('#tl button').forEach((b, i) => { b.textContent = i < steps.length ? name(i) : ['48 нүдийг өөрөө унших', 'Нэрээ битээр бичих'][i - steps.length]; });
   /* Тайзны заавар: эхлээд юу хийхийг хэлж, дарах зүйлийг анивчуулна; хүрсний дараа юу болсныг хэлнэ.
      [заавар, анивчих зүйл, хариу] */
   const w = (...n) => n.map((x) => `[data-w="${x}"]`).join();
@@ -119,20 +119,20 @@ if (typeof document !== 'undefined') {
     all('#tl button').forEach((b, k) => b.setAttribute('aria-current', k === i));
     if (s === 'num') set(0); if (s === 'let' || s === 'same') set(65); paint(); ask(); show(s);
   };
-  let seen = -2; const LAST = steps.length, side = (el, d) => { el.classList.toggle('up', d < 0); el.classList.toggle('dn', d > 0); el.inert = d !== 0; };
+  let seen = -2; const TAIL = [$('dec'), $('end')], HASH = ['kod', 'ner'], LAST = steps.length + TAIL.length - 1, side = (el, d) => { el.classList.toggle('up', d < 0); el.classList.toggle('dn', d > 0); el.inert = d !== 0; };
   /* Бичвэр багтаагүй бол (том үсэг, маш жижиг дэлгэц) л дотроо гүйнэ */
-  const fit = () => [...steps, $('top'), $('end')].forEach((x) => { x.classList.remove('over'); x.classList.toggle('over', x.scrollHeight > x.clientHeight + 2); });
+  const fit = () => [...steps, $('top'), ...TAIL].forEach((x) => { x.classList.remove('over'); x.classList.toggle('over', x.scrollHeight > x.clientHeight + 2); });
   const go = (i) => {
     i = Math.max(-1, Math.min(LAST, i)); if (i === seen) return; seen = i;
-    const k = Math.max(0, Math.min(LAST - 1, i));
-    side($('top'), i < 0 ? 0 : -1); side($('end'), i === LAST ? 0 : 1); $('b1').inert = i < 0 || i === LAST;
+    const k = Math.max(0, Math.min(steps.length - 1, i)), tail = i - steps.length;
+    side($('top'), i < 0 ? 0 : -1); TAIL.forEach((x, n) => side(x, n - tail)); $('b1').inert = i < 0 || tail >= 0;
     steps.forEach((x, n) => { side(x, n - k); if (n === k) x.scrollTop = 0; });
     if (document.activeElement !== document.body) document.activeElement?.blur();
     enter(steps[k].dataset.s);
-    if (i >= 0 && i < LAST) { mem = { s: steps[i].dataset.s }; keep(); }
-    history.replaceState(null, '', i < 0 ? location.pathname + location.search : `#${i === LAST ? 'last' : steps[i].dataset.s}`);
+    if (i >= 0 && tail < 0) { mem = { s: steps[i].dataset.s }; keep(); }
+    history.replaceState(null, '', i < 0 ? location.pathname + location.search : `#${tail >= 0 ? HASH[tail] : steps[i].dataset.s}`);
   };
-  const fromHash = () => { const h = location.hash.slice(1).replace(/^s-/, ''); go(h === 'last' ? LAST : at(h)); /* хаягийн нэр ямар ч id-тай таарахгүй: таарвал хөтөч өөрөө гүйлгэнэ */ };
+  const fromHash = () => { const h = location.hash.slice(1).replace(/^s-/, ''); const t = HASH.indexOf(h); go(t < 0 ? at(h) : steps.length + t); /* хаягийн нэр ямар ч id-тай таарахгүй: таарвал хөтөч өөрөө гүйлгэнэ */ };
   const old = at(mem.s); if (old > 0) $('start').textContent = 'Үргэлжлүүлэх';
   $('start').onclick = () => go(Math.max(old, 0)); $('again').onclick = () => go(0); $('next').onclick = () => go(seen + 1);
 
@@ -167,6 +167,37 @@ if (typeof document !== 'undefined') {
     $('moret').innerHTML = s.querySelector('.deep').innerHTML; $('more').showModal();
   };
   $('mshut').onclick = () => $('more').close();
+
+  /* Нүүрний 48 нүдийг уншигч өөрөө тайлна: мөр = байт, хоёр мөр = нэг кирилл үсэг */
+  const WORD = 'КОД', open = new Set();
+  $('rows').innerHTML = [...WORD].map((c, n) => bytes(c).map((b, m) => `<button data-r="${n * 2 + m}" aria-label="${n * 2 + m + 1}-р мөр">${[...bin(b)].map((x) => `<i class="${x === '1' ? 'on' : ''}"></i>`).join('')}</button><span id="r${n * 2 + m}"></span>${m ? '' : `<b id="k${n}"></b>`}`).join('')).join('');
+  const all6 = bytes(WORD), read = () => {
+    all6.forEach((b, r) => { $(`r${r}`).textContent = open.has(r) ? b : '?'; });
+    [...WORD].forEach((c, n) => { $(`k${n}`).textContent = open.has(n * 2) && open.has(n * 2 + 1) ? c : ''; });
+    all('#rows button').forEach((b) => { const r = +b.dataset.r; b.classList.toggle('tap', !open.size && r < 2); });
+  };
+  $('rows').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return; const r = +b.dataset.r, n = r >> 1; open.add(r); read();
+    const both = open.has(n * 2) && open.has(n * 2 + 1), won = open.size === all6.length;
+    $('dask').classList.toggle('done', both);
+    $('daskt').textContent = won ? '«КОД». Чи 48 битийг өөрөө уншлаа' : both ? `${all6[n * 2]} ба ${all6[n * 2 + 1]} нийлээд ${WORD[n]}. Үлдсэнийг нь нээгээрэй` : `${sum(all6[r])} = ${all6[r]}. Одоо хосыг нь дараарай`;
+  };
+  read(); $('dnext').onclick = () => go(seen + 1);
+  $('dhow').onclick = () => { $('moret').innerHTML = '<h2>48 нүдийг яаж уншдаг вэ?</h2><p>Нэг мөр бол найман бит, өөрөөр хэлбэл нэг байт. Хар нүд бол 1, хоосон нүд бол 0. Хар нүднүүдийн үнийг (128, 64, 32 гэх мэт) нэмэхэд мөрийн тоо гарна.</p><p>Кирилл үсэг UTF-8 дүрмээр хоёр байт эзэлдэг. Тиймээс хоёр мөр нийлж нэг үсэг болно: зургаан мөр, гурван үсэг.</p>'; $('more').showModal(); };
+
+  /* Нэрийн битийн зураг. Нэр хадгалагдахгүй, илгээгдэхгүй; «хадгалах» нь зөвхөн утсанд нь PNG татна */
+  const nameArt = () => {
+    const t = [...$('nm').value.toUpperCase()].filter((c) => c.trim()); $('nmo').textContent = '';
+    for (const c of t) { const d = document.createElement('div'), g = document.createElement('span'); g.innerHTML = bytes(c).flatMap((b) => [...bin(b)]).map((x) => `<i class="${x === '1' ? 'on' : ''}"></i>`).join(''); d.append(g, c); $('nmo').append(d); }
+    $('save').hidden = !t.length; return t;
+  };
+  $('nm').oninput = nameArt; nameArt();
+  $('save').onclick = () => {
+    const rows = nameArt().flatMap((c) => bytes(c)), s = 90, gap = 12, w = 8 * (s + gap) + 88, c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = w; c.height = rows.length * (s + gap) + 88; x.fillStyle = '#ff4a1c'; x.fillRect(0, 0, c.width, c.height); x.strokeStyle = x.fillStyle = '#111'; x.lineWidth = 6;
+    rows.forEach((b, r) => [...bin(b)].forEach((v, k) => { const a = 50 + k * (s + gap), d = 50 + r * (s + gap); if (v === '1') x.fillRect(a, d, s, s); else x.strokeRect(a + 3, d + 3, s - 6, s - 6); }));
+    c.toBlob((b) => { const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = 'minii-ner-bitees.png'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 9000); });
+  };
 
   const toc = $('toc'); for (const b of ['toc0', 'toc1', 'toc2']) $(b).onclick = () => toc.showModal();
   $('shut').onclick = () => toc.close(); toc.onclick = (e) => { if (e.target === toc) toc.close(); };
