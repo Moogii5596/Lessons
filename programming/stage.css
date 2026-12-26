@@ -64,6 +64,7 @@ body:not(.live) :is(.pg,.st,.sc,.stage){transition:none!important}
 dialog{border:0;padding:0;margin:0;width:min(100%,460px);height:100dvh;max-height:none;max-width:none;background:var(--bg);color:var(--ink);overscroll-behavior:contain;touch-action:pan-y pinch-zoom}dialog::backdrop{background:#000a}
 dialog>div{padding:16px max(4vw,18px) 40px}dialog .h{display:flex;justify-content:space-between;align-items:center}dialog h2{font-size:28px}
 dialog ol{list-style:none;padding:0}dialog .tl{margin:6px 0 22px}.tl a{display:flex;align-items:center;min-height:44px;padding:7px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;line-height:1.25}.tl a[aria-current=true]{color:var(--link)}
+#toc .way{margin:26px 0 0;padding:8px 12px;background:#111;color:#fff;font-weight:700}
 #toc h3{margin:18px 0 0;font-size:22px;line-height:1.2;color:var(--link)}
 @media(min-width:760px),(orientation:landscape) and (max-height:500px){
 .ch{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.15fr)}.stage{grid-column:2;grid-row:1;height:100%}.txt{grid-column:1;grid-row:1}

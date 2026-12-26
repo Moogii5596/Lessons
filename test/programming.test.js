@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, 'utf8');
 const { L, X, Y, K, T, G, Z, C } = vm.runInNewContext(`${read('programming/data.js')}\n;({L,X,Y,K,T,G,Z,C})`);
-const PAGES = ['programming/index.html', 'programming/kod/index.html', 'programming/oilgolt/index.html', 'programming/hel/index.html', 'programming/san/index.html', 'programming/web/index.html'], LOGIC = ['programming/book.js', 'programming/kod.js', 'programming/oilgolt.js', 'programming/hel.js', 'programming/san.js', 'programming/web.js'];
+const PAGES = ['programming/index.html', 'programming/kod/index.html', 'programming/oilgolt/index.html', 'programming/hel/index.html', 'programming/san/index.html', 'programming/web/index.html', 'programming/ai/index.html'], LOGIC = ['programming/book.js', 'programming/kod.js', 'programming/oilgolt.js', 'programming/hel.js', 'programming/san.js', 'programming/web.js', 'programming/ai.js'];
 const names = Object.values(X).flatMap((gs) => gs.flatMap((g) => g.split('|')[1].split(';').map((x) => x.slice(0, x.indexOf('=')))));
 
 test('программчлал: модны хэл бүр агуулгатай, зорилго бүр байгаа хэл рүү заана', () => {
@@ -84,7 +84,7 @@ test('программчлал: нэр томьёо анх гарахдаа ан
   for (const [mn, en] of [['процессор', 'processor'], ['транзистор', 'transistor'], ['байт', 'byte'], ['пиксел', 'pixel']]) assert.equal(body.slice(body.indexOf(mn)).indexOf(`${mn} (${en})`), 0, mn);
   assert.ok(body.includes('бит (bit)') && body.includes('программ (program)'));
   const k = read('programming/kod/index.html'); for (const x of ['Код (code)', 'алгоритм (algorithm)', 'хувьсагч (variable)', 'компилятор (compiler)', 'интерпретатор (interpreter)']) assert.ok(k.includes(x), x);
-  const all = PAGES.slice(2).map(read).join('\n'); for (const x of ['нөхцөл (condition)', 'давталт (loop)', 'жагсаалт (list)', 'функц (function)', 'синтакс (syntax)', 'Сан (library)', 'Хэрэгсэл (tool)', 'хамаарал (dependency)', 'сервер (server)', 'Өгөгдлийн сан (database)']) assert.ok(all.includes(x), x);
+  const all = PAGES.slice(2).map(read).join('\n'); for (const x of ['нөхцөл (condition)', 'давталт (loop)', 'жагсаалт (list)', 'функц (function)', 'синтакс (syntax)', 'Сан (library)', 'Хэрэгсэл (tool)', 'хамаарал (dependency)', 'машин сургалт (machine learning)', 'хиймэл оюун (artificial intelligence, AI)', 'сервер (server)', 'Өгөгдлийн сан (database)']) assert.ok(all.includes(x), x);
   for (const c of C) assert.ok(c.e, c.n);
   assert.equal(K.S[0], 'Сан (library)');
 });
@@ -95,6 +95,7 @@ test('программчлал: сагсны код, шооны цэг, хайл
   for (const s of [[1500, 3200], [], [5000]]) for (const r of trace(s)) assert.doesNotMatch(tell(r), /undefined|NaN|null/);
   assert.equal(tell(trace([1500, 3200])[5]), '1500 дээр 3200 нэмээд 4700 боллоо');
   get('san', 'DICE').DICE.forEach((d, i) => assert.equal(d.length, i + 1)); assert.equal(get('web', 'over').over(5000).length, 2);
+  const { answer, SAID } = get('ai', 'answer,SAID'); assert.equal(JSON.stringify(SAID.map((x) => answer(x)[0])), '[0,1,2]'); assert.equal(answer(SAID[0])[1], 'Яагаад ядарч байна вэ?');
   const url = (p) => `/${p.replace('/index.html', '')}`;
   PAGES.forEach((p, i) => { const js = read(LOGIC[i]); if (PAGES[i + 1]) assert.ok(js.includes(`next: '${url(PAGES[i + 1])}'`), p); if (i) { const m = js.match(/prev: '([^#]+)#([a-z]+)'/); assert.equal(m[1], url(PAGES[i - 1])); assert.ok(new RegExp(`data-s="${m[2]}"`).test(read(PAGES[i - 1])) || read(LOGIC[i - 1]).includes(`'${m[2]}']`), m[2]); } });
 });
