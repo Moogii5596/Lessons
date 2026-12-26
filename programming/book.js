@@ -1,5 +1,6 @@
-/* «Программчлал» ном. Тайз (#stage) дэлгэцэд тогтоно, гүйлгэхэд .st алхам бүр өөрийн дүр зургийг (.sc, data-s) асаана.
-   localStorage «lessons-book»: {s: зогссон алхам, d: гүнзгий тайлбар нээлттэй}. Бичсэн үг, зургийг хадгалахгүй */
+/* «Программчлал». Хуудас гүйхгүй: дэлгэцүүд -1 нүүр, 0…8 алхам (.st), 9 төгсгөл; go(i) нэг хөдөлгөөнөөр солино.
+   Алхам бүр тайзан дээр өөрийн дүр зургийг (.sc, data-s) асаана.
+   localStorage «lessons-book»: {s: зогссон алхам}. Бичсэн үг, зургийг хадгалахгүй */
 const bin = (n) => n.toString(2).padStart(8, '0');
 const bytes = (t) => [...new TextEncoder().encode(t)];
 const sum = (n) => [128, 64, 32, 16, 8, 4, 2, 1].filter((v) => n & v).join(' + ') || '0';
@@ -74,11 +75,9 @@ if (typeof document !== 'undefined') {
   };
   $('rgb').oninput = paint;
 
-  /* гүйлгэхэд дүр зураг солигдоно */
+  /* дэлгэц солих */
   const steps = all('.st'), scenes = all('.sc'), at = (s) => steps.findIndex((x) => x.dataset.s === s), name = (i) => steps[i].querySelector('h2').textContent;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const jump = (el) => el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-  const to = (i) => (i < 0 ? jump($('top')) : i < steps.length ? jump(steps[i]) : jump($('end')));
   $('seg').innerHTML = steps.map(() => '<i></i>').join('');
   $('tl').innerHTML = steps.map((_, i) => `<li><button data-i="${i}"></button></li>`).join(''); all('#tl button').forEach((b, i) => { b.textContent = name(i); });
   /* Тайзны заавар: эхлээд юу хийхийг хэлж, дарах зүйлийг анивчуулна; хүрсний дараа юу болсныг хэлнэ.
@@ -120,35 +119,57 @@ if (typeof document !== 'undefined') {
     all('#tl button').forEach((b, k) => b.setAttribute('aria-current', k === i));
     if (s === 'num') set(0); if (s === 'let' || s === 'same') set(65); paint(); ask(); show(s);
   };
-  let seen = -1; /* -1 нүүр, steps.length төгсгөл */
-  const look = () => {
-    const y = innerHeight * .62; let i = -1; steps.forEach((x, k) => { if (x.getBoundingClientRect().top < y) i = k; });
-    enter(steps[Math.max(i, 0)].dataset.s);
-    const end = $('end').getBoundingClientRect().top < y; if (end) i = steps.length;
-    $('next').hidden = end;
-    if (i !== seen) { seen = i; if (i >= 0 && !end) { mem.s = steps[i].dataset.s; keep(); } }
+  let seen = -2; const LAST = steps.length, side = (el, d) => { el.classList.toggle('up', d < 0); el.classList.toggle('dn', d > 0); el.inert = d !== 0; };
+  /* Бичвэр багтаагүй бол (том үсэг, маш жижиг дэлгэц) л дотроо гүйнэ */
+  const fit = () => [...steps, $('top'), $('end')].forEach((x) => { x.classList.remove('over'); x.classList.toggle('over', x.scrollHeight > x.clientHeight + 2); });
+  const go = (i) => {
+    i = Math.max(-1, Math.min(LAST, i)); if (i === seen) return; seen = i;
+    const k = Math.max(0, Math.min(LAST - 1, i));
+    side($('top'), i < 0 ? 0 : -1); side($('end'), i === LAST ? 0 : 1); $('b1').inert = i < 0 || i === LAST;
+    steps.forEach((x, n) => { side(x, n - k); if (n === k) x.scrollTop = 0; });
+    if (document.activeElement !== document.body) document.activeElement?.blur();
+    enter(steps[k].dataset.s);
+    if (i >= 0 && i < LAST) { mem = { s: steps[i].dataset.s }; keep(); }
+    history.replaceState(null, '', i < 0 ? location.pathname + location.search : `#${i === LAST ? 'last' : steps[i].dataset.s}`);
   };
-  let wait = 0; const lazy = () => { if (!wait) wait = requestAnimationFrame(() => { wait = 0; look(); }); };
-  addEventListener('scroll', lazy, { passive: true }); addEventListener('resize', lazy);
+  const fromHash = () => { const h = location.hash.slice(1).replace(/^s-/, ''); go(h === 'last' ? LAST : at(h)); /* хаягийн нэр ямар ч id-тай таарахгүй: таарвал хөтөч өөрөө гүйлгэнэ */ };
   const old = at(mem.s); if (old > 0) $('start').textContent = 'Үргэлжлүүлэх';
-  $('start').onclick = () => to(Math.max(old, 0)); $('again').onclick = () => to(0); $('next').onclick = () => to(Math.max(seen, 0) + 1);
+  $('start').onclick = () => go(Math.max(old, 0)); $('again').onclick = () => go(0); $('next').onclick = () => go(seen + 1);
 
-  /* Бичвэр дээр дарвал дараагийн санаа. Доош үлдсэн бичвэр байвал эхлээд түүнийг харуулна */
+  /* Нэг шудрах, хулганы дугуйны нэг хөдөлгөөн = нэг дэлгэц. d: 1 цааш, -1 буцах */
+  const busy = () => document.querySelector('dialog[open]');
+  const inner = (el, d) => { for (let x = el; x && x !== document.body; x = x.parentElement) if (/auto|scroll/.test(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight + 2 && (d > 0 ? x.scrollTop + x.clientHeight < x.scrollHeight - 2 : x.scrollTop > 2)) return true; return false; };
+  let from = null;
+  addEventListener('touchstart', (e) => { const p = e.touches[0]; from = e.touches.length === 1 && !busy() && !e.target.closest('input[type=text]') ? [p.clientX, p.clientY, e.target] : null; }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!from) return; if (e.touches.length > 1) { from = null; return; }
+    const dx = e.touches[0].clientX - from[0], dy = from[1] - e.touches[0].clientY;
+    if (Math.abs(dx) > 10 && from[2].closest('input')) { from = null; return; } /* гулсуур чирж байна */
+    if (Math.abs(dy) < 36 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+    const d = Math.sign(dy), el = from[2]; from = null; if (!inner(el, d)) go(seen + d);
+  }, { passive: true });
+  let sum0 = 0, last = 0, held = false;
+  addEventListener('wheel', (e) => {
+    if (busy() || e.ctrlKey || inner(e.target, e.deltaY)) return;
+    const t = performance.now(); if (t - last > 140) { sum0 = 0; held = false; } last = t; if (held) return;
+    sum0 += e.deltaY * (e.deltaMode ? 30 : 1); if (Math.abs(sum0) > 24) { held = true; go(seen + Math.sign(sum0)); }
+  }, { passive: true });
+  addEventListener('keydown', (e) => {
+    if (busy() || e.target.matches('input') || e.altKey || e.ctrlKey || e.metaKey) return;
+    const d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key] || (e.key === ' ' && !e.target.closest('button,a') ? (e.shiftKey ? -1 : 1) : 0);
+    if (d) { e.preventDefault(); go(seen + d); }
+  });
+
+  /* Бичвэр дээр дарвал цааш; «Гүнзгий» бүтэн дэлгэцийн цонхоор */
   $('txt').onclick = (e) => {
-    const s = e.target.closest('.st'); if (!s || e.target.closest('details,a') || String(getSelection())) return;
-    e.preventDefault();
-    const i = steps.indexOf(s), rest = (s.querySelector('details[open]') || s.querySelector(':scope > p:last-of-type')).getBoundingClientRect().bottom + 12 - innerHeight;
-    if (i > seen) return to(i);
-    if (rest > 8 && !e.target.closest('.fwd')) return scrollBy({ top: rest, behavior: calm ? 'auto' : 'smooth' });
-    to(i + 1);
+    const s = e.target.closest('.st'); if (!s) return; e.preventDefault();
+    if (!e.target.closest('.more')) return go(seen + 1);
+    $('moret').innerHTML = s.querySelector('.deep').innerHTML; $('more').showModal();
   };
+  $('mshut').onclick = () => $('more').close();
 
-  /* гарчиг, гүнзгий горим */
-  all('.st details').forEach((d) => { d.tabIndex = -1; });
   const toc = $('toc'); for (const b of ['toc0', 'toc1', 'toc2']) $(b).onclick = () => toc.showModal();
   $('shut').onclick = () => toc.close(); toc.onclick = (e) => { if (e.target === toc) toc.close(); };
-  $('tl').onclick = (e) => { const i = e.target.dataset.i; if (i) { toc.close(); to(+i); } };
-  const deep = () => all('.st details').forEach((d) => { d.open = !!mem.d; });
-  $('deep').checked = !!mem.d; $('deep').onchange = () => { mem.d = $('deep').checked ? 1 : 0; keep(); deep(); }; deep();
-  look();
+  $('tl').onclick = (e) => { const i = e.target.dataset.i; if (i) { toc.close(); go(+i); } };
+  addEventListener('hashchange', fromHash); addEventListener('resize', fit); fromHash(); fit(); document.fonts?.ready.then(fit);
 }
