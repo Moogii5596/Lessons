@@ -14,7 +14,7 @@ if (typeof document !== 'undefined') {
   let mem = {}; try { mem = JSON.parse(localStorage.getItem('lessons-book')) || {}; } catch {}
   const keep = () => { try { localStorage.setItem('lessons-book', JSON.stringify(mem)); } catch {} };
 
-  $('art').innerHTML = bytes('НОМ').flatMap((b) => [...bin(b)]).map((x, i) => `<i class="${x === '1' ? 'on' : ''}" style="--i:${i}"></i>`).join('');
+  $('art').innerHTML = bytes('КОД').flatMap((b) => [...bin(b)]).map((x, i) => `<i class="${x === '1' ? 'on' : ''}" style="--i:${i}"></i>`).join('');
 
   /* бит */
   let lamp = 0;

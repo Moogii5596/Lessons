@@ -48,3 +48,6 @@ test('ном: алхам бүр дүр зурагтай, id бүр байгаа,
   assert.equal(bad(2, .4), 0); assert.equal(bad(10, 0), 0); assert.ok(bad(10, .4) > 5);
   assert.equal(letter(65), 'A'); assert.equal(letter(65 ^ 32), 'a'); assert.equal(letter(200), '');
 });
+test('программчлал: цаасан номын үг харагдах бичвэрт байхгүй', () => {
+  for (const p of ['programming/index.html', 'programming/lavlah/index.html']) assert.doesNotMatch(read(p), /гарчиг|гарчг|бүлэг|бүлг|лавлах[^"]|(^|[^а-яөүё])ном([^а-яөүё]|ын|ы|д|оо)/i, p);
+});
