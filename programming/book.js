@@ -104,6 +104,7 @@ if (typeof document !== 'undefined') {
   /* Бичвэр дээр дарвал дараагийн санаа. Доош үлдсэн бичвэр байвал эхлээд түүнийг харуулна */
   $('txt').onclick = (e) => {
     const s = e.target.closest('.st'); if (!s || e.target.closest('details,a') || String(getSelection())) return;
+    e.preventDefault();
     const i = steps.indexOf(s), rest = (s.querySelector('details[open]') || s.querySelector('.do')).getBoundingClientRect().bottom + 12 - innerHeight;
     if (i > seen) return to(i);
     if (rest > 8 && !e.target.closest('.fwd')) return scrollBy({ top: rest, behavior: calm ? 'auto' : 'smooth' });
@@ -111,6 +112,7 @@ if (typeof document !== 'undefined') {
   };
 
   /* гарчиг, гүнзгий горим */
+  all('.st details').forEach((d) => { d.tabIndex = -1; });
   const toc = $('toc'); for (const b of ['toc0', 'toc1', 'toc2']) $(b).onclick = () => toc.showModal();
   $('shut').onclick = () => toc.close(); toc.onclick = (e) => { if (e.target === toc) toc.close(); };
   $('tl').onclick = (e) => { const i = e.target.dataset.i; if (i) { toc.close(); to(+i); } };
