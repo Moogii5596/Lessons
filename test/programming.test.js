@@ -55,3 +55,7 @@ test('программчлал: дүр зураг бүр зааварт (ASK) б
   const js = read('programming/book.js'), a = js.slice(js.indexOf('const ASK'), js.indexOf('const ring'));
   for (const [, s] of read('programming/index.html').matchAll(/class="sc" data-s="([a-z]+)"/g)) assert.match(a, new RegExp(`\\n    ${s}: \\['`), s);
 });
+test('программчлал: дэлгэцийн хаягийн нэр (#why) ямар ч id-тай давхцахгүй', () => {
+  const h = read('programming/index.html');
+  for (const n of ['last', ...[...h.matchAll(/class="st" data-s="([a-z]+)"/g)].map((m) => m[1])]) assert.ok(!h.includes(`id="${n}"`), n);
+});
