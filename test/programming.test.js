@@ -23,9 +23,19 @@ test('программчлал: JavaScript жишээг ажиллуулахад
     assert.equal(c.id === 'loop' ? `${out.length} удаа` : out.join(), c.a[c.k], c.n);
   }
 });
-test('программчлал: inline script, гадны хаяггүй (CSP), интернэтгүй үед нээгдэнэ', () => {
-  const h = read('programming/index.html'), sw = read('sw.js');
-  assert.ok(!/<script>|https?:\/\/|\son\w+=/.test(h));
-  for (const [, f] of h.matchAll(/(?:src|href)="\/([^"]+)"|url\(\/([^)]+)\)/g)) if (f) assert.ok(fs.existsSync(`${__dirname}/../${f}`), f);
-  for (const f of ["'programming'", "'programming/data.js'", "'programming/app.js'"]) assert.ok(sw.includes(f), f);
+test('программчлал: хуудас бүр inline script, гадны хаяггүй (CSP), интернэтгүй үед нээгдэнэ', () => {
+  const sw = read('sw.js');
+  for (const p of ['programming/index.html', 'programming/lavlah/index.html']) {
+    const h = read(p);
+    assert.ok(!/<script>|https?:\/\/|\son\w+=/.test(h), p);
+    for (const [, a, b] of h.matchAll(/(?:src|href)="\/([^"]+)"|url\(\/([^)]+)\)/g)) assert.ok(fs.existsSync(`${__dirname}/../${a || b}`), `${p}: ${a || b}`);
+  }
+  for (const f of ['programming', 'programming/lavlah', 'programming/book.js', 'programming/data.js', 'programming/app.js']) assert.ok(sw.includes(`'${f}'`), f);
+});
+test('ном: битийн тооцоо зөв, гарчгийн холбоос бүр байгаа бүлэг рүү заана', () => {
+  const { bin, bytes, sum, HEART } = vm.runInNewContext(`${read('programming/book.js')}\n;({bin,bytes,sum,HEART})`, { TextEncoder });
+  for (let i = 0; i < 256; i++) { assert.equal(parseInt(bin(i), 2), i); assert.equal(eval(sum(i)), i); }
+  assert.equal(bytes('A').length, 1); assert.equal(bytes('А').length, 2); assert.equal('А'.codePointAt(0), 1040); assert.equal(HEART.length, 8);
+  const h = read('programming/index.html');
+  for (const [, id] of h.matchAll(/href="#([^"]+)"/g)) assert.ok(h.includes(`id="${id}"`), id);
 });
