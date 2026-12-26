@@ -24,6 +24,8 @@ button{min-height:44px;padding:8px 14px;border:2px solid;background:none;cursor:
 
 <style>
 .pg{position:absolute;inset:0;overflow:clip;transition:transform .42s cubic-bezier(.2,.7,.2,1),visibility .42s}.pg.up{transform:translateY(-100%);visibility:hidden}.pg.dn{transform:translateY(100%);visibility:hidden}.over{overflow-y:auto!important;touch-action:pan-y pinch-zoom;overscroll-behavior:contain}
+/* эхний дэлгэц хөдөлгөөнгүй шууд гарна */
+body:not(.live) :is(.pg,.st,.sc,.stage){transition:none!important}
 .cover{z-index:4;background:var(--red);color:#111;padding:20px max(5vw,16px) 28px;display:grid;grid-template-rows:auto 1fr auto;gap:22px}
 .cover>a{color:#111;font-weight:700;display:inline-flex;align-items:center;min-height:44px;justify-self:start}
 .cover h1{font-size:clamp(40px,11vw,104px)}.cover p{font-size:20px;line-height:1.45;margin-top:12px;max-width:32ch}

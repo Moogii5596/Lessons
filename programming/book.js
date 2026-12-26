@@ -171,5 +171,5 @@ if (typeof document !== 'undefined') {
   const toc = $('toc'); for (const b of ['toc0', 'toc1', 'toc2']) $(b).onclick = () => toc.showModal();
   $('shut').onclick = () => toc.close(); toc.onclick = (e) => { if (e.target === toc) toc.close(); };
   $('tl').onclick = (e) => { const i = e.target.dataset.i; if (i) { toc.close(); go(+i); } };
-  addEventListener('hashchange', fromHash); addEventListener('resize', fit); fromHash(); fit(); document.fonts?.ready.then(fit);
+  addEventListener('hashchange', fromHash); addEventListener('resize', fit); fromHash(); fit(); requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('live'))); document.fonts?.ready.then(fit);
 }
