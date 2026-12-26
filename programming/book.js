@@ -25,12 +25,12 @@ if (typeof document !== 'undefined') {
   const noise = () => {
     const a = $('noise').value / 100;
     for (const [n, id, e] of [[2, 'w2', 'e2'], [10, 'w10', 'e10']]) {
-      const s = signal(n, a), y = (v) => 92 - v * 84;
-      $(id).innerHTML = Array.from({ length: n }, (_, k) => `<path d="M0 ${y(k / (n - 1))}H100" stroke="#111" stroke-width=".7" opacity=".5"/>`).join('') + s.map((p, i) => (p.bad ? `<rect x="${3 + i * 9.6}" y="${y(p.v) - 4}" width="8" height="8" fill="#111"/>` : `<ellipse cx="${7 + i * 9.6}" cy="${y(p.v)}" rx="2.8" ry="2.8" fill="#fff" stroke="#111"/>`)).join('');
-      $(e).textContent = `${n} түвшин: ${s.filter((p) => p.bad).length} алдаа`;
+      const s = signal(n, a), y = (v) => 92 - v * 84, rx = 3.6 * Math.min(1, ($(id).clientHeight || 1) / ($(id).clientWidth || 1)), ry = rx * ($(id).clientWidth || 1) / ($(id).clientHeight || 1);
+      $(id).innerHTML = Array.from({ length: n }, (_, k) => `<path d="M0 ${y(k / (n - 1))}H100" stroke="#111" stroke-width=".7" opacity=".5"/>`).join('') + s.map((p, i) => (p.bad ? `<rect x="${3 + i * 9.6}" y="${y(p.v) - 4}" width="8" height="8" fill="#111"/>` : `<ellipse cx="${7 + i * 9.6}" cy="${y(p.v)}" rx="${rx}" ry="${ry}" fill="#fff" stroke="#111"/>`)).join('');
+      $(e).innerHTML = `<span>${n} түвшин</span><span>${s.filter((p) => p.bad).length} алдаа</span>`;
     }
   };
-  $('noise').oninput = noise; noise();
+  $('noise').oninput = noise; addEventListener('resize', noise); noise();
 
   /* найман бит: тоо, үсэг, утга гурван дүр зурагт нэг ижил байт */
   let v = 5;
@@ -100,6 +100,15 @@ if (typeof document !== 'undefined') {
   addEventListener('scroll', lazy, { passive: true }); addEventListener('resize', lazy);
   const old = at(mem.s); if (old > 0) $('start').textContent = 'Үргэлжлүүлэх';
   $('start').onclick = () => to(Math.max(old, 0)); $('again').onclick = () => to(0); $('next').onclick = () => to(Math.max(seen, 0) + 1);
+
+  /* Бичвэр дээр дарвал дараагийн санаа. Доош үлдсэн бичвэр байвал эхлээд түүнийг харуулна */
+  $('txt').onclick = (e) => {
+    const s = e.target.closest('.st'); if (!s || e.target.closest('details,a') || String(getSelection())) return;
+    const i = steps.indexOf(s), rest = (s.querySelector('details[open]') || s.querySelector('.do')).getBoundingClientRect().bottom + 12 - innerHeight;
+    if (i > seen) return to(i);
+    if (rest > 8 && !e.target.closest('.fwd')) return scrollBy({ top: rest, behavior: calm ? 'auto' : 'smooth' });
+    to(i + 1);
+  };
 
   /* гарчиг, гүнзгий горим */
   const toc = $('toc'); for (const b of ['toc0', 'toc1', 'toc2']) $(b).onclick = () => toc.showModal();
