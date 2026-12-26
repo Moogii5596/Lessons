@@ -1,121 +1,117 @@
 <!DOCTYPE html>
 <html lang="mn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Программчлал: интерактив ном</title>
-<meta name="description" content="Программчлалын тухай монгол хэлээрх интерактив вэб ном. 1-р бүлэг: бит, байт, текст, зураг, өнгө компьютерт хэрхэн хадгалагддаг вэ.">
+<title>Программчлал: амьд ном</title>
+<meta name="description" content="Программчлалын тухай монгол хэлээрх интерактив вэб ном. 1-р бүлэг: гүйлгэх тусам битүүд тоо, үсэг, зураг, өнгө болж хувирна.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/192.png">
 <meta name="theme-color" content="#ff4a1c">
 <style>
 @font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(/fonts/andika-Regular.woff2) format("woff2")}
 @font-face{font-family:Andika;font-weight:700;font-display:swap;src:url(/fonts/andika-Bold.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#fff4ef);--soft:light-dark(#5a5350,#c5b5ae);--fig:light-dark(#ffe9e2,#2a1c17);--cell:light-dark(#fff,#120d0b);--link:light-dark(#b32400,#ff9a7e);--red:#ff4a1c}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#fff4ef);--soft:light-dark(#5a5350,#c5b5ae);--line:light-dark(#d8cfcb,#4a3c35);--link:light-dark(#b32400,#ff9a7e);--red:#ff4a1c;--sh:50svh}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Andika,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
-a{color:var(--link)}
-button,input{font:700 17px/1.2 Andika,system-ui,sans-serif}
-button{min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--cell);color:var(--ink);cursor:pointer;touch-action:manipulation}
-button[aria-pressed=true]{background:var(--red);color:#111}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Andika,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ol{margin:0}h1,h2{line-height:1.12;text-wrap:balance}a{color:var(--link)}
+button,input{font:700 17px/1.2 Andika,system-ui,sans-serif;color:inherit}
+button{min-height:44px;padding:8px 14px;border:2px solid;background:none;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-.cover{background:var(--red);color:#111;padding:20px max(5vw,16px) 36px}
-.cover>div{max-width:1000px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:center}
-.cover a{color:#111;font-weight:700;display:inline-flex;align-items:center;min-height:44px;grid-column:1/-1;justify-self:start}
-.cover h1{font-size:clamp(36px,5vw,54px)}.cover p{margin:14px 0 0;max-width:34ch}
-.art{margin:0}.art>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.art i{aspect-ratio:1.35;border:3px solid #111}.art .on{background:#111}
-.art figcaption{margin-top:10px;font-size:16px}
-.toc{max-width:1000px;margin:auto;padding:36px max(5vw,16px) 8px}.toc h2{font-size:28px}
-.toc ol{list-style:none;margin:14px 0 0;padding:0}.toc li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--soft);color:var(--soft)}
-.toc li.on{color:var(--ink);font-weight:700}.toc p{border-top:1px solid var(--soft);margin:0;padding-top:12px}
-@media(max-width:640px){.cover>div{grid-template-columns:minmax(0,1fr)}.toc li span:last-child{grid-column:2}}
+.cover{min-height:100svh;background:var(--red);color:#111;padding:20px max(5vw,16px) 28px;display:grid;grid-template-rows:auto 1fr auto;gap:22px}
+.cover>a{color:#111;font-weight:700;display:inline-flex;align-items:center;min-height:44px;justify-self:start}
+.cover h1{font-size:clamp(40px,11vw,104px)}.cover p{font-size:20px;line-height:1.45;margin-top:12px;max-width:32ch}
+#art{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:minmax(24px,1fr);gap:5px;min-height:200px}
+#art i{border:3px solid #111;position:relative}#art i.on::before{content:"";position:absolute;inset:0;background:#111;animation:pop .5s both;animation-delay:calc(var(--i)*25ms)}
+@keyframes pop{from{transform:scale(0)}}
+.go{display:flex;flex-wrap:wrap;gap:10px}.go button{min-height:56px;font-size:20px;padding:10px 24px;border-color:#111}.go .main{background:#111;color:#fff}
+@media(min-width:900px){.cover h1{font-size:min(6vw,96px)}.cover{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:5vw}.cover>a{grid-column:1/-1}.cover .t{align-self:end}#art{grid-column:2;grid-row:2/4}.go{align-self:start}}
 </style>
-<header class="cover"><div>
+<header class="cover" id="top">
 <a href="/">Миний хичээл рүү буцах</a>
-<div><h1>Программчлал</h1><p>Код гэж юу вэ, яаж ажилладаг вэ. Уншиж байгаа зүйлээ гараараа туршиж үзэх ном.</p></div>
-<figure class="art"><div id="art" role="img" aria-label="НОМ гэсэн үгийн 48 бит"></div><figcaption>Энэ зураг бол «НОМ» гэсэн үг. Яагаад гэдгийг 1-р бүлгээс мэднэ.</figcaption></figure>
-</div></header>
-
-<nav class="toc" aria-labelledby="tt"><h2 id="tt">Гарчиг</h2><ol>
-<li class="on"><span>1</span><a href="#b1">Компьютер юу ойлгодог вэ?</a><span>Уншихад бэлэн</span></li>
-<li><span>2</span><span>Код гэж юу вэ?</span><span>Бичээгүй</span></li>
-<li><span>3</span><span>Бараг бүх хэлэнд байдаг ойлголтууд</span><span>Бичээгүй</span></li>
-<li><span>4</span><span>Яагаад ийм олон хэл байдаг вэ?</span><span>Бичээгүй</span></li>
-<li><span>5</span><span>Framework, сан, хэрэгсэл</span><span>Бичээгүй</span></li>
-<li><span>6</span><span>Вэб, апп хэрхэн бүтдэг вэ?</span><span>Бичээгүй</span></li>
-</ol><p><a href="/programming/lavlah">Лавлах: 23 хэл, framework, сангийн мод</a></p></nav>
+<div id="art" role="img" aria-label="48 битээр бичсэн НОМ гэсэн үг"></div>
+<div class="t"><h1>Программчлал</h1><p>Энэ 48 нүд бол «НОМ» гэсэн үг. Доош гүйлгээд яагаад гэдгийг мэдээрэй.</p></div>
+<div class="go"><button class="main" id="start">1-р бүлгийг нээх</button><button id="toc0">Гарчиг</button></div>
+</header>
 
 <style>
-.ch{max-width:1000px;margin:auto;padding:52px max(5vw,16px) 40px}
-.ch>h2{font-size:clamp(32px,5.4vw,50px);border-top:8px solid var(--ink);padding-top:18px}
-.ch h3{font-size:clamp(24px,3.6vw,31px);margin:52px 0 0}
-.ch>p,.ch>ul{max-width:64ch;margin:16px 0 0}.ch .lead{font-size:21px;line-height:1.55}
-figure.f{background:var(--fig);margin:26px 0 0;padding:20px;display:grid;gap:14px}
-.f figcaption{font-size:16px;color:var(--soft);max-width:64ch}
-.f output{font-weight:700;font-variant-ligatures:none}.f .big{font-size:clamp(40px,9vw,68px);line-height:1;display:block}
-.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.lamp{display:flex;align-items:center;gap:20px}.lamp button{width:104px;height:104px;font-size:52px;border-width:4px;border-radius:50%}
-.b8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-width:620px;text-align:center}
-.b8 button{width:100%;padding:0;min-height:60px;font-size:26px}.b8 small{font-size:14px}
-input[type=range]{width:100%;max-width:620px;min-height:44px;accent-color:var(--red)}
-input[type=text]{font-weight:400;font-size:22px;padding:9px 12px;border:2px solid var(--ink);background:var(--cell);color:var(--ink);width:100%;max-width:320px;border-radius:0}
-.f label{font-weight:700}
-.combo{display:flex;flex-wrap:wrap;gap:5px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}.combo span{background:var(--cell);padding:2px 7px}
+.stage{position:sticky;top:0;z-index:2;height:var(--sh);background:var(--st,#ff4a1c);color:var(--on,#111);display:grid;grid-template-rows:auto minmax(0,1fr);transition:background .4s}
+.bar{display:flex;align-items:center;gap:10px;padding:6px max(4vw,12px)}.bar button{border:0;padding:6px 0;text-decoration:underline;text-underline-offset:4px}
+.bar #next{width:44px;height:44px;padding:0;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--on,#111);color:var(--st,#ff4a1c)}
+#seg{flex:1;display:flex;gap:4px}#seg i{flex:1;height:6px;background:currentColor;opacity:.25;transition:opacity .3s}#seg i.on{opacity:1}
+.view{position:relative}
+.sc{position:absolute;inset:0;padding:4px max(4vw,12px) 14px;display:grid;align-content:center;justify-items:center;gap:clamp(8px,2svh,20px);text-align:center;opacity:0;visibility:hidden;transform:scale(.94);transition:opacity .35s,transform .35s,visibility .35s}
+.sc.on{opacity:1;visibility:visible;transform:none}
+.sc output{font-weight:700;font-variant-ligatures:none}
+.huge{font-size:clamp(56px,14svh,150px);line-height:1;font-weight:700}
+.b8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;width:min(100%,560px)}
+.b8 button{width:100%;padding:0;min-height:clamp(46px,8svh,78px);font-size:26px;border-width:3px;border-color:var(--on,#111);transition:background .15s,transform .15s}.b8 button:active{transform:scale(.92)}
+.b8 button[aria-pressed=true]{background:var(--on,#111);color:var(--st,#ff4a1c)}.b8 small{font-size:14px;font-weight:700}
+#lamp{width:clamp(120px,24svh,220px);aspect-ratio:1;border-radius:50%;border-width:6px;font-size:clamp(60px,12svh,110px);line-height:1}#lamp[aria-pressed=true]{background:#111;color:#ff4a1c}
+.sc label{font-weight:700}.sc input[type=range]{width:min(100%,520px);min-height:44px;accent-color:#111;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,560px)}.two svg{display:block;width:100%;height:clamp(70px,15svh,190px);border:3px solid}
+.pair{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,36px);width:100%}#nc{font-size:clamp(48px,11svh,110px);line-height:1;width:2.1em;text-align:left}
+#dots{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;width:min(56%,25svh,330px);flex:none}#dots i{aspect-ratio:1;background:#111;opacity:.14;transition:opacity .25s}#dots i.on{opacity:1}
+#tx{font-size:26px;text-align:center;border:3px solid #111;background:#fff;color:#111;padding:6px 10px;width:min(100%,300px);border-radius:0}
+#txo{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-height:20svh;overflow:auto}#txo div{background:#111;color:#fff;padding:4px 9px;display:grid;font-size:14px;line-height:1.35}#txo b{font-size:23px;line-height:1.2}#txo code{font:13px/1.35 ui-monospace,Menlo,Consolas,monospace}
+#px{display:grid;grid-template-columns:repeat(8,minmax(0,1fr)) 2.6em;gap:3px;width:min(100%,31svh,440px);align-items:center}#px button{min-height:0;padding:0;aspect-ratio:1;border-width:2px;border-color:#111;width:100%}#px button[aria-pressed=true]{background:#111}#px span{line-height:1;font-size:15px;font-weight:700;text-align:right}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#rgb{width:min(100%,520px);display:grid;gap:2px}#rgb div{display:grid;grid-template-columns:4.6em minmax(0,1fr) 2.4em;gap:8px;align-items:center;text-align:left}#rgb input{accent-color:var(--on)}
+#hex{font-size:clamp(28px,7svh,60px);line-height:1}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,560px)}.tri div{border:3px solid #111;display:grid;place-items:center;height:clamp(64px,14svh,130px);font-size:clamp(30px,7svh,58px);line-height:1;font-weight:700}.tri span{font-size:15px;font-weight:700}
 </style>
-<article class="ch" id="b1">
-<h2>1. Компьютер юу ойлгодог вэ?</h2>
-<p class="lead">Үнэндээ компьютер юу ч «ойлгодоггүй». Хоёр төлөвийг хооронд нь ялгаж чаддаг, гэхдээ үүнийгээ маш хурдан хийдэг. Дэлгэц дээр харж байгаа үсэг, зураг, видео бүр энэ нэг чадвараас эхэлдэг.</p>
-
-<h3>Бүх зүйл нэг унтраалгаас эхэлдэг</h3>
-<p>Процессор дотор транзистор гэдэг өчүүхэн унтраалга тэрбум тэрбумаараа бий. Хүчдэл өндөр байвал нэг, нам байвал тэг гэж үзнэ. Ийм нэг хариултыг <strong>бит</strong> гэнэ. Биттэй ажиллахад дунд хариулт гэж байхгүй: 0, эсвэл 1.</p>
-<figure class="f"><div class="lamp"><button id="lamp" aria-pressed="false" aria-label="Унтраалга">0</button><output id="lampt" for="lamp"></output></div><figcaption>Унтраалга дээр дарж үзээрэй. Энэ бол мэдээллийн хамгийн бага нэгж.</figcaption></figure>
-<p>Яагаад арав биш, хоёр гэж? Утсан дахь хүчдэл үргэлж бага зэрэг хэлбэлзэнэ. Арван түвшинг ялгах гэвэл амархан андуурна. Хоёрхон түвшин бол хооронд нь хол зайтай тул бараг алдаагүй ялгана.</p>
-
-<h3>Найман унтраалга нийлээд тоо болно</h3>
-<p>Ганц бит «тийм», «үгүй» гэдгийг л хэлнэ. Хэд хэдийг нь зэрэгцүүлбэл тоо бичиж болно. Бидний өдөр тутмын тоонд баруунаас зүүн тийш орон бүр арав дахин өсдөг: нэгж, аравт, зуут. Битийн хувьд орон бүр <strong>хоёр дахин</strong> өснө: 1, 2, 4, 8 гэх мэт.</p>
-<p>Асаалттай орнуудын утгыг нэмэхэд тоо гарна. Найман битийг хамтад нь <strong>байт</strong> гэнэ.</p>
-<figure class="f"><div class="b8" id="b8"></div><div><output class="big" id="b8n"></output><output id="b8s"></output></div><div class="acts"><button id="plus">1-ийг нэмэх</button><button id="clr">Цэвэрлэх</button></div><figcaption>13, 100, 255-ыг өөрөө гаргаад үзээрэй. «1-ийг нэмэх» дээр хэд хэд дарвал битүүд машины гүйлт хэмжигч шиг ээлжилж солигдоно.</figcaption></figure>
-
-<h3>Нэг бит нэмэхэд боломж хоёр дахин өснө</h3>
-<p>Нэг байт 0-ээс 255 хүртэл, нийт 256 өөр утга авч чадна. Илүү том тоо хэрэгтэй бол дахин бит нэмнэ. Бит бүр боломжийн тоог хоёр дахин өсгөдөг тул тоо хурдан томорно.</p>
-<figure class="f"><label for="n">Битийн тоо: <output id="nn"></output></label><input type="range" id="n" min="1" max="32" value="3"><div><output class="big" id="nc"></output>өөр хослол</div><div class="combo" id="nl"></div><figcaption>Гулсуулж үзээрэй. 32 бит хүрэхэд дөрвөн тэрбум гаруй болно.</figcaption></figure>
-
-<h3>Үсэг бол тохиролцсон дугаар</h3>
-<p>Компьютерт үсэг гэж байхгүй, зөвхөн тоо бий. Тиймээс хүмүүс үсэг бүрд дугаар өгөхөөр тохирсон. Дэлхийн бичгүүдийн тэмдэгтийг дугаарласан энэ жагсаалтыг <strong>Unicode</strong> гэдэг. Латин A 65, кирилл А 1040 дугаартай.</p>
-<p>Дугаарыг байт болгож бичих түгээмэл дүрмийг <strong>UTF-8</strong> гэдэг. Латин үсэг нэг байт, кирилл үсэг хоёр байт эзэлнэ.</p>
-<figure class="f"><label for="tx">Үг бичээрэй</label><input type="text" id="tx" value="Ном" maxlength="10" autocomplete="off" spellcheck="false"><div id="txo" class="txo"></div><output id="txs"></output><figcaption>Бичсэн үг чинь энэ хуудаснаас гарахгүй. «НОМ» гэж том үсгээр бичээд нүүрний зурагтай харьцуулаарай: хар нүд бүр 1, хоосон нүд бүр 0.</figcaption></figure>
-<p>Кирилл А, латин A хоёр нүдэнд ижил харагддаг ч компьютерт огт өөр тоо. Нууц үг, хайлт, имэйл хаяг дээр гар утасны хэл солиогүйгээс болж гардаг олон алдаа эндээс үүдэлтэй.</p>
+<main class="ch" id="b1">
+<div class="stage" id="stage">
+<div class="bar"><button id="toc1">Гарчиг</button><div id="seg" role="img"></div><button id="next" aria-label="Дараагийн санаа" hidden><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button></div>
+<div class="view">
+<div class="sc" data-s="bit"><button id="lamp" aria-pressed="false" aria-label="Бит">0</button><output id="lampt"></output></div>
+<div class="sc" data-s="why"><div class="two"><div><svg id="w2" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><output id="e2"></output></div><div><svg id="w10" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><output id="e10"></output></div></div><label for="noise">Шуугианыг нэмэх</label><input type="range" id="noise" min="0" max="40" value="4"></div>
+<div class="sc" data-s="num"><output class="huge" data-o="num"></output><div class="b8"></div><div class="acts"><button id="plus">+1</button><button id="clr">Тэглэх</button><output data-o="sum" style="align-self:center"></output></div></div>
+<div class="sc" data-s="many"><div class="pair"><div id="dots" aria-hidden="true"></div><output id="nc"></output></div><label for="n">Битийн тоо: <output id="nn"></output></label><input type="range" id="n" min="1" max="8" value="1"></div>
+<div class="sc" data-s="let"><output class="huge" data-o="chr"></output><div class="b8"></div><output data-o="chrt"></output></div>
+<div class="sc" data-s="text"><label for="tx">Үг бичээрэй</label><input type="text" id="tx" value="Ном" maxlength="8" autocomplete="off" spellcheck="false"><div id="txo"></div><output id="txs"></output></div>
+<div class="sc" data-s="pic"><div id="px"></div><div class="acts"><button id="inv">Эсрэгээр нь</button><button id="wipe">Арилгах</button></div></div>
+<div class="sc" data-s="col"><output id="hex"></output><div id="rgb"></div></div>
+<div class="sc" data-s="same"><div class="tri"><div><output data-o="num"></output></div><div><output data-o="chr"></output></div><div id="gray"></div><span>тоо</span><span>үсэг</span><span>өнгө</span></div><div class="b8"></div></div>
+</div></div>
 
 <style>
-.txo{display:grid;gap:6px}.txo div{display:grid;grid-template-columns:2.2em 4.2em minmax(0,1fr);gap:10px;align-items:center;background:var(--cell);padding:6px 12px}.txo b{font-size:25px;line-height:1.2}.txo code{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
-.px{display:grid;grid-template-columns:repeat(8,minmax(0,1fr)) 3em;gap:3px;max-width:430px;align-items:center}.px button{min-height:0;padding:0;aspect-ratio:1;border-width:1px;width:100%}.px button[aria-pressed=true]{background:var(--ink)}.px span{text-align:right;font-weight:700}
-.rgb{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px}.rgb>i{border:2px solid var(--ink);min-height:120px}.rgb code{font:15px ui-monospace,Menlo,Consolas,monospace}
-.mean{display:grid;place-items:center;min-height:150px;background:var(--cell);font-size:76px;font-weight:700;line-height:1}
-.bitline{font:700 clamp(23px,7vw,38px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
-@media(max-width:560px){.rgb{grid-template-columns:minmax(0,1fr)}.rgb>i{min-height:90px}figure.f{margin-inline:-16px;padding:18px 16px}}
+.txt{padding:0 max(5vw,16px)}
+.st{min-height:calc(100svh - var(--sh));padding:32px 0 48px;scroll-margin-top:var(--sh);max-width:600px;margin:auto}
+.st h2{font-size:clamp(27px,5vw,42px)}.st p{margin-top:12px;font-size:19px}.st .do{font-weight:700;border-top:3px solid var(--red);padding-top:10px;margin-top:18px}
+details{margin-top:14px;border-top:1px solid var(--line)}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-size:24px}[open]>summary::after{content:"−"}details p{font-size:17px;margin:0 0 12px}
+#end{background:#111;color:#fff4ef;padding:56px max(5vw,16px) 110px;position:relative;z-index:2}#end>div{max-width:760px;margin:auto}#end h2{font-size:clamp(30px,6vw,52px)}#end p{margin-top:14px;font-size:20px;max-width:56ch}#end .go{margin-top:24px}#end .go button{border-color:#fff4ef}
+dialog{border:0;padding:0;margin:0;width:min(100%,460px);height:100dvh;max-height:none;max-width:none;background:var(--bg);color:var(--ink);overscroll-behavior:contain}dialog::backdrop{background:#000a}
+dialog>div{padding:16px max(4vw,18px) 40px}dialog .h{display:flex;justify-content:space-between;align-items:center}dialog h2{font-size:28px}
+dialog ol{list-style:none;padding:0}dialog #tl{margin:12px 0 20px}#tl button{width:100%;text-align:left;border:0;border-top:1px solid var(--line);padding:10px 0}#tl button[aria-current=true]{color:var(--link)}
+.later li{border-top:1px solid var(--line);padding:9px 0;color:var(--soft)}.later{margin:6px 0 18px}
+.sw{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:700;cursor:pointer}.sw input{width:26px;height:26px;accent-color:var(--red);margin:0;flex:none}
+@media(min-width:760px),(orientation:landscape) and (max-height:500px){
+.ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}.stage{grid-column:2;grid-row:1;height:100svh}.txt{grid-column:1;grid-row:1}
+.st{min-height:100svh;scroll-margin-top:0;display:flex;flex-direction:column;justify-content:center;padding:40px 0}.huge{font-size:clamp(56px,20svh,190px)}#px{width:min(100%,58svh,440px)}#dots{width:min(56%,44svh,340px)}}
 </style>
-<h3>Зураг бол жижиг нүднүүд</h3>
-<p>Зургийг хангалттай томруулбал дөрвөлжин нүднүүд гарч ирнэ. Нэг нүдийг <strong>пиксел</strong> гэнэ. Хамгийн энгийн хар цагаан зурагт пиксел бүрд нэг бит хүрэлцэнэ: будсан бол 1, будаагүй бол 0. Мөр нь найман пикселтэй бол мөр бүр яг нэг байт.</p>
-<figure class="f"><div class="px" id="px"></div><div class="acts"><button id="heart">Зүрх</button><button id="inv">Эсрэгээр нь</button><button id="wipe">Арилгах</button></div><figcaption>Нүд дээр дарж зураарай. Баруун талын найман тоо бол энэ зургийг бүрэн хадгалсан нь: 8 байт.</figcaption></figure>
+<div class="txt" id="txt">
+<section class="st" id="s-bit" data-s="bit"><h2>Компьютер ганцхан зүйл мэддэг: тийм, үгүй</h2><p>Процессор дотор тэрбум тэрбум өчүүхэн унтраалга бий. Асаалттай бол <strong>1</strong>, унтраалттай бол <strong>0</strong>. Нэг ийм хариултыг <strong>бит</strong> гэнэ.</p><p class="do">Тойрог дээр дараарай.</p><details><summary>Гүнзгий: унтраалга гэж юу вэ</summary><p>Тэр унтраалгыг транзистор гэдэг. Хүчдэл өндөр байвал нэг, нам байвал тэг гэж үзнэ. Дэлгэц дээр харж байгаа үсэг, зураг, видео бүр энэ нэг ялгаанаас эхэлдэг. Тиймээс компьютер «ойлгодог» гэхээсээ маш хурдан ялгадаг гэвэл үнэнд ойр.</p></details></section>
+<section class="st" id="s-why" data-s="why"><h2>Яагаад арав биш, хоёр гэж?</h2><p>Утсан дахь хүчдэл үргэлж бага зэрэг хэлбэлзэнэ. Арван түвшин хоорондоо ойрхон тул <strong>амархан андуурна</strong>. Хоёр түвшин хол зайтай тул андуурахгүй.</p><p class="do">Шуугианыг нэмээд хоёр талын алдааг харьцуулаарай.</p><details><summary>Гүнзгий: зураг дээр юу байна</summary><p>Зүүн, баруун талд ижил арван дохио илгээж байна. Хөндлөн шугам бол зөв түвшин, цэг бол шуугиантай ирсэн дохио. Дохиог хамгийн ойрын түвшнээр нь уншина. Хар дөрвөлжин бол буруу уншсан дохио. Энэ бол энгийнчилсэн загвар.</p></details></section>
+<section class="st" id="s-num" data-s="num"><h2>Найман бит нийлээд тоо болно</h2><p>Орон бүр өмнөхөөсөө <strong>хоёр дахин</strong> их үнэтэй: 1, 2, 4, 8 гэх мэт. Асаалттай орнуудаа нэмэхэд тоо гарна. Найман битийг <strong>байт</strong> гэнэ.</p><p class="do">13-ыг гаргаад үзээрэй. Дараа нь 255-ыг.</p><details><summary>Гүнзгий: бидний тоо ч ийм</summary><p>Өдөр тутмын тоонд орон бүр арав дахин өсдөг: нэгж, аравт, зуут. Битэд ердөө хоёр дахин өснө. Зарчим нь нэг. «+1» дээр дараалан дарвал битүүд машины гүйлт хэмжигч шиг ээлжилж солигдоно.</p></details></section>
+<section class="st" id="s-many" data-s="many"><h2>Нэг бит нэмэхэд боломж хоёр дахин өснө</h2><p>Найман бит <strong>256 өөр утга</strong> гаргана: 0-ээс 255 хүртэл. 32 бит бол дөрвөн тэрбум гаруй.</p><p class="do">Битийн тоог 1-ээс 8 хүртэл гулсуулаарай.</p><details><summary>Гүнзгий: том тоог яадаг вэ</summary><p>255-аас том тоо хэрэгтэй бол хэд хэдэн байтыг залгана. Хоёр байт 65 536, дөрвөн байт 4 294 967 296 өөр утга гаргана.</p></details></section>
+<section class="st" id="s-let" data-s="let"><h2>Үсэг бол тохиролцсон дугаар</h2><p>Компьютерт үсэг байхгүй. Хүмүүс үсэг бүрд дугаар өгөхөөр <strong>тохирсон</strong>. Латин A бол 65.</p><p class="do">32-ын битийг дараарай. A жижиг a болно.</p><details><summary>Гүнзгий: энэ санаатай хийсэн үү</summary><p>Тийм. ASCII гэдэг хуучин жагсаалтад том, жижиг латин үсгийг яг 32-ын зөрүүтэй байрлуулсан. Ингэснээр ганц бит солиход л үсгийн хэмжээ солигдоно. 0-ээс 31 хүртэлх болон 127 дугаар нь үсэг биш, удирдах тэмдэгт.</p></details></section>
+<section class="st" id="s-text" data-s="text"><h2>Кирилл үсэгт хоёр байт хэрэгтэй</h2><p>Дэлхийн бичгүүдийн тэмдэгтийг дугаарласан жагсаалтыг <strong>Unicode</strong> гэдэг. Кирилл А бол 1040. Нэг байтад багтахгүй.</p><p class="do">Нэрээ бичээрэй. Бичсэн зүйл чинь эндээс гарахгүй.</p><details><summary>Гүнзгий: яагаад нууц үг таардаггүй вэ</summary><p>Кирилл А, латин A хоёр нүдэнд ижил ч компьютерт огт өөр тоо. Гарын хэлээ солиогүйгээс болж нууц үг, хайлт таарахгүй байх нь үүнтэй холбоотой. Дугаарыг байт болгох түгээмэл дүрмийг UTF-8 гэдэг: латин үсэг нэг байт, кирилл үсэг хоёр байт. «НОМ» гэж томоор бичвэл номын нүүрний 48 нүд гарна.</p></details></section>
+<section class="st" id="s-pic" data-s="pic"><h2>Зураг бол будсан, будаагүй нүд</h2><p>Нэг нүдийг <strong>пиксел</strong> гэнэ. Будсан бол 1, будаагүй бол 0. Найман нүдтэй мөр бүр <strong>яг нэг байт</strong>.</p><p class="do">Нүднүүд дээр дарж өөрийн зургаа зураарай.</p><details><summary>Гүнзгий: баруун талын тоонууд</summary><p>Тэр найман тоо бол зураг чинь өөрөө. Хэн нэгэнд энэ найман тоог хэлэхэд тэр хүн зургийг чинь яг хэвээр нь сэргээж чадна. Файл илгээх гэдэг үндсэндээ энэ.</p></details></section>
+<section class="st" id="s-col" data-s="col"><h2>Өнгө бол гурван тоо</h2><p>Пиксел бүр улаан, ногоон, цэнхэр гэрэлтэй. Тус бүрийн хүч <strong>нэг байт</strong>. Гурван байт нийлээд 16 сая гаруй өнгө гаргана.</p><p class="do">Гулсуулаад дэлгэцийн дэвсгэрийг өөрөө будаарай.</p><details><summary>Гүнзгий: зураг яагаад том файл вэ</summary><p>12 мегапикселийн зураг 12 сая пикселтэй, пиксел бүр нь 3 байт тул 36 мегабайт болно. Хоёр мянган кирилл үсэгтэй бичвэр ердөө 4 килобайт орчим. Утас зургийг JPEG зэрэг аргаар шахаж, хэд дахин багасгаж хадгалдаг. # тэмдэгтэй бичлэг бол яг тэр гурван байтыг вэб кодод товчлон бичдэг хэлбэр.</p></details></section>
+<section class="st" id="s-same" data-s="same"><h2>Битүүд өөрсдөө ямар ч утгагүй</h2><p>Ижил найман бит тоо ч, үсэг ч, өнгө ч байж болно. <strong>Аль нь болохыг программ шийднэ.</strong></p><p class="do">Бит солиод гурвуулаа зэрэг хувирахыг хараарай.</p><details><summary>Гүнзгий: эвдэрсэн мэт бичвэр</summary><p>Монгол бичвэр заримдаа «Ð¡Ð°Ð¹Ð½» маягийн юм болчихдог. Файл эвдрээгүй. UTF-8 байтуудыг өөр дүрмээр уншсан байна.</p></details></section>
+</div></main>
 
-<h3>Өнгө бол гурван тоо</h3>
-<p>Дэлгэцийн пиксел бүр улаан, ногоон, цэнхэр гурван гэрэлтэй. Гэрэл тус бүрийн хүчийг 0-ээс 255 хүртэлх тоогоор заана. Өөрөөр хэлбэл <strong>нэг пикселийн өнгө бол 3 байт</strong>. Ингэхэд 16 сая гаруй өнгө гарна.</p>
-<figure class="f"><div class="rgb"><i id="sw"></i><div id="rgb"></div></div><output id="hex"></output><figcaption>Гурвууланг нь дээд хэмжээнд хүргэвэл цагаан, тэг болговол хар болно. Дээрх # тэмдэгтэй бичлэг бол яг тэр гурван байтыг вэб хуудасны кодод товчлон бичдэг хэлбэр.</figcaption></figure>
-<p>Эндээс файлын хэмжээ яагаад тийм өөр байдаг нь харагдана. Хоёр мянган кирилл үсэгтэй бичвэр ойролцоогоор 4 килобайт. Харин 12 мегапикселийн зураг 12 сая пикселтэй, пиксел бүр нь 3 байт тул 36 мегабайт болно. Утас чинь зургийг JPEG зэрэг аргаар шахаж, хэд дахин багасгаж хадгалдаг.</p>
+<section id="end"><div><h2>Тэгвэл программ өөрөө юу вэ?</h2><p>Тэр ч бас битүүд. Гэхдээ «юу хийх вэ» гэдгийг заасан битүүд. Хүн үүнийг 0, 1-ээр бичихэд хэтэрхий хэцүү учраас код гэдэг зүйлийг зохиосон.</p><p>2-р бүлэг «Код гэж юу вэ?» үүнээс эхэлнэ. Одоогоор бичээгүй байна.</p><div class="go"><button id="again">1-р бүлгийн эхэнд очих</button><button id="toc2">Гарчиг</button></div></div></section>
 
-<h3>Битүүд өөрсдөө утгагүй</h3>
-<p>Одоо хамгийн чухал зүйл. Доорх найман бит тоо юу, үсэг үү, өнгө үү? <strong>Битээс нь хараад мэдэх боломжгүй.</strong> Аль нь болохыг тэдгээрийг уншиж байгаа программ шийднэ.</p>
-<figure class="f"><div class="bitline">01000001</div><div class="acts" id="ms"><button data-m="0" aria-pressed="true">Тоо</button><button data-m="1" aria-pressed="false">Үсэг</button><button data-m="2" aria-pressed="false">Саарал өнгө</button></div><div class="mean" id="mean" aria-live="polite">65</div><output id="mt"></output><figcaption>Битүүд өөрчлөгдөөгүй. Зөвхөн тайлж унших дүрэм солигдсон.</figcaption></figure>
-<p>Файлыг буруу дүрмээр уншвал утгагүй тэмдэгт гардаг нь ийм учиртай. Монгол бичвэр заримдаа «Ð¡Ð°Ð¹Ð½» маягийн юм болчихдогийг чи харсан байх. Файл эвдрээгүй, UTF-8 байтуудыг нь өөр дүрмээр уншсан байна.</p>
-
-<h3>Товчхондоо</h3>
-<ul><li>Компьютер 0 ба 1 хоёрыг л ялгадаг. Энэ нэг хариулт бол бит.</li><li>Найман бит нэг байт болж, 256 утгын нэгийг заана.</li><li>Үсэг, зураг, өнгө бүгд тохиролцсон дүрмээр тоо болдог.</li><li>Битэд утгыг программ өгдөг.</li></ul>
-<p>Тэгвэл программ өөрөө юу вэ? Тэр ч бас битүүд. Гэхдээ «юу хийх вэ» гэдгийг заасан битүүд. Хүн үүнийг 0, 1-ээр бичихэд хэтэрхий хэцүү учраас код гэдэг зүйлийг зохиосон. 2-р бүлэг үүнээс эхэлнэ.</p>
-</article>
+<dialog id="toc" aria-labelledby="tt"><div><div class="h"><h2 id="tt">Гарчиг</h2><button id="shut">Хаах</button></div>
+<label class="sw" for="deep"><input type="checkbox" id="deep">Гүнзгий тайлбарыг бүгдийг нь нээх</label>
+<p><strong>1. Компьютер юу ойлгодог вэ?</strong></p><ol id="tl"></ol>
+<p><strong>Бичээгүй бүлгүүд</strong></p><ol class="later"><li>2. Код гэж юу вэ?</li><li>3. Бараг бүх хэлэнд байдаг ойлголтууд</li><li>4. Яагаад ийм олон хэл байдаг вэ?</li><li>5. Framework, сан, хэрэгсэл</li><li>6. Вэб, апп хэрхэн бүтдэг вэ?</li></ol>
+<p><a href="/programming/lavlah">Лавлах: 23 хэл, framework, сангийн мод</a></p><p style="margin-top:12px"><a href="/">Миний хичээл рүү буцах</a></p></div></dialog>
 <script src="/programming/book.js"></script>
 <script src="/pwa.js"></script>
 </body></html>
