@@ -49,6 +49,6 @@ if (typeof document !== 'undefined') {
     apps: ['«Интернэтийг унтраах» дээр дараарай', '#wifi', () => (line ? null : 'Апп нээгдлээ, вэб нээгдсэнгүй. Шинэ мэдээ хоёуланд нь алга')],
     zam: ['«Захиалах» дээр дараарай', '#step', () => (k === 0 ? null : k === 6 ? '«Захиалга авлаа» гэж гарлаа. Бүх зам энэ' : [`${k}-р алхам. Дараагийнхыг үзээрэй`, false])],
   };
-  S = Stage({ key: 'lessons-web', ask: ASK, tail: [[$('fin'), 'tugs']], prev: '/programming/san#hamaaral', enter: (s) => { job++; reset[s](); } });
+  S = Stage({ key: 'lessons-web', ask: ASK, tail: [[$('fin'), 'tugs']], prev: '/programming/san#hamaaral', next: '/programming/ai', enter: (s) => { job++; reset[s](); } });
   $('again').onclick = () => { location.href = '/programming#bit'; };
 }

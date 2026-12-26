@@ -8,6 +8,7 @@ const TOPICS = [
   { url: '/programming/hel', t: 'Яагаад ийм олон хэл байдаг вэ?', s: [['ajil', 'Ажил бүрд өөр багаж'], ['bichleg', 'Утга нэг, бичлэг өөр'], ['oir', 'Машинд ойр уу, хүнд ойр уу?'], ['on', 'Шинэ хэрэгцээ, шинэ хэл']] },
   { url: '/programming/san', t: 'Framework, сан, хэрэгсэл', s: [['belen', 'Сан: бэлэн жорын цуглуулга'], ['araas', 'Framework: бэлэн араг яс'], ['heregsel', 'Хэрэгсэл: кран шиг'], ['hamaaral', 'Бэлэн код бас эрсдэлтэй']] },
   { url: '/programming/web', t: 'Вэб, апп хэрхэн бүтдэг вэ?', s: [['hayag', 'Хаяг бичихэд юу болдог вэ?'], ['gurav', 'Хуудас гурван давхраатай'], ['ugugdul', 'Өгөгдлийн сан: мартдаггүй дэвтэр'], ['api', 'API: программ хоорондын цэс'], ['apps', 'Апп, вэб хоёрын ялгаа'], ['zam', 'Нэг товч дарахад'], ['tugs', 'Чи бүтэн зургийг харлаа']] },
+  { url: '/programming/ai', g: 'AI ашиглан хөгжүүлэх', t: 'Хиймэл оюун хаанаас эхэлсэн бэ?', s: [['toglool', 'Машин сэтгэж чадах уу?'], ['eliza', 'Анхны ярьдаг машин: дүрэм'], ['jishee', 'Дүрэм биш, жишээ'], ['jil', 'Нэг шөнийн дотор гараагүй'], ['heleeree', 'Одоо чи монголоор хэлнэ'], ['tuuh', 'Дүрмээс жишээ рүү']] },
 ];
 
 /* o: key; ask {нэр: [заавар, анивчих зүйл (сонгогч эсвэл функц), хариу(товч)]}; first нүүр (байхгүй байж болно);
@@ -19,7 +20,7 @@ const Stage = (o) => {
   let mem = {}; try { mem = JSON.parse(localStorage.getItem(o.key)) || {}; } catch {}
   let now = '', seen = -2, demo = 0, told = false;
 
-  document.body.insertAdjacentHTML('beforeend', `<dialog id="toc" aria-labelledby="tt"><div><div class="h"><h2 id="tt">Сэдвүүд</h2><button id="shut">Хаах</button></div>${TOPICS.map((p) => `<h3>${p.t}</h3><ol class="tl">${p.s.map(([k, n]) => `<li><a href="${p.url}#${k}" data-k="${k}">${n}</a></li>`).join('')}</ol>`).join('')}<h3>Жагсаалтаар</h3><p><a href="/programming/lavlah">Хэлнүүд: 23 хэл, framework, сангийн мод</a></p><p style="margin-top:12px"><a href="/">Миний хичээл рүү буцах</a></p></div></dialog><dialog id="more" aria-label="Гүнзгий тайлбар"><div><div id="moret" style="display:grid;gap:14px"></div><button id="mshut">Буцах</button></div></dialog>`);
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="toc" aria-labelledby="tt"><div><div class="h"><h2 id="tt">Сэдвүүд</h2><button id="shut">Хаах</button></div>${TOPICS.map((p) => `${p.g ? `<p class="way">${p.g}</p>` : ''}<h3>${p.t}</h3><ol class="tl">${p.s.map(([k, n]) => `<li><a href="${p.url}#${k}" data-k="${k}">${n}</a></li>`).join('')}</ol>`).join('')}<h3>Жагсаалтаар</h3><p><a href="/programming/lavlah">Хэлнүүд: 23 хэл, framework, сангийн мод</a></p><p style="margin-top:12px"><a href="/">Миний хичээл рүү буцах</a></p></div></dialog><dialog id="more" aria-label="Гүнзгий тайлбар"><div><div id="moret" style="display:grid;gap:14px"></div><button id="mshut">Буцах</button></div></dialog>`);
   $('seg').innerHTML = steps.map(() => '<i></i>').join('');
 
   /* заавар ба хариу */
