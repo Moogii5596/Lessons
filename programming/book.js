@@ -1,45 +1,111 @@
-/* «Программчлал» ном, 1-р бүлгийн хөдөлдөг зургууд. Юу ч хадгалахгүй, илгээхгүй */
+/* «Программчлал» ном. Тайз (#stage) дэлгэцэд тогтоно, гүйлгэхэд .st алхам бүр өөрийн дүр зургийг (.sc, data-s) асаана.
+   localStorage «lessons-book»: {s: зогссон алхам, d: гүнзгий тайлбар нээлттэй}. Бичсэн үг, зургийг хадгалахгүй */
 const bin = (n) => n.toString(2).padStart(8, '0');
 const bytes = (t) => [...new TextEncoder().encode(t)];
 const sum = (n) => [128, 64, 32, 16, 8, 4, 2, 1].filter((v) => n & v).join(' + ') || '0';
 const HEART = [102, 255, 255, 255, 126, 60, 24, 0];
+/* Шуугиантай дохиог хамгийн ойрын түвшнээр унших. n түвшин, a шуугианы хэмжээ (0–1) */
+const SENT = [3, 7, 1, 8, 5, 2, 9, 4, 0, 6], JIT = [.7, -.9, .5, -.6, 1, -.8, -.4, .95, .85, -.75];
+const signal = (n, a) => SENT.map((d, i) => { const k = n === 2 ? d % 2 : d, v = Math.min(1, Math.max(0, k / (n - 1) + JIT[i] * a)); return { v, bad: Math.round(v * (n - 1)) !== k }; });
+const letter = (v) => (v > 32 && v < 127 ? String.fromCharCode(v) : '');
 if (typeof document !== 'undefined') {
-  const $ = (i) => document.getElementById(i), press = (b, on) => b.setAttribute('aria-pressed', on);
-  const num = (n) => n.toString().replace(/\B(?=(\d{3})+$)/g, ' ');
-  $('art').innerHTML = bytes('НОМ').flatMap((b) => [...bin(b)]).map((x) => `<i class="${x === '1' ? 'on' : ''}"></i>`).join('');
+  const $ = (i) => document.getElementById(i), all = (q) => [...document.querySelectorAll(q)], press = (b, on) => b.setAttribute('aria-pressed', on);
+  const out = (k, t) => all(`[data-o=${k}]`).forEach((o) => { o.textContent = t; });
+  let mem = {}; try { mem = JSON.parse(localStorage.getItem('lessons-book')) || {}; } catch {}
+  const keep = () => { try { localStorage.setItem('lessons-book', JSON.stringify(mem)); } catch {} };
 
+  $('art').innerHTML = bytes('НОМ').flatMap((b) => [...bin(b)]).map((x, i) => `<i class="${x === '1' ? 'on' : ''}" style="--i:${i}"></i>`).join('');
+
+  /* бит */
   let lamp = 0;
-  const light = () => { press($('lamp'), !!lamp); $('lamp').textContent = lamp; $('lampt').textContent = lamp ? 'Асаалттай: хүчдэл өндөр, бит нь 1' : 'Унтраалттай: хүчдэл нам, бит нь 0'; };
+  const light = () => { press($('lamp'), !!lamp); $('lamp').textContent = lamp; $('lampt').textContent = lamp ? 'асаалттай' : 'унтраалттай'; };
   $('lamp').onclick = () => { lamp ^= 1; light(); }; light();
 
-  let v = 5;
-  $('b8').innerHTML = [128, 64, 32, 16, 8, 4, 2, 1].map((w) => `<div><button data-w="${w}" aria-label="${w}-ийн орон"></button><small>${w}</small></div>`).join('');
-  const eight = () => { $('b8').querySelectorAll('button').forEach((b) => { const on = !!(v & b.dataset.w); press(b, on); b.textContent = +on; }); $('b8n').textContent = v; $('b8s').textContent = `${sum(v)} = ${v}`; };
-  $('b8').onclick = (e) => { const w = e.target.dataset.w; if (w) { v ^= +w; eight(); } };
-  $('plus').onclick = () => { v = (v + 1) % 256; eight(); }; $('clr').onclick = () => { v = 0; eight(); }; eight();
+  /* шуугиан */
+  const noise = () => {
+    const a = $('noise').value / 100;
+    for (const [n, id, e] of [[2, 'w2', 'e2'], [10, 'w10', 'e10']]) {
+      const s = signal(n, a), y = (v) => 92 - v * 84;
+      $(id).innerHTML = Array.from({ length: n }, (_, k) => `<path d="M0 ${y(k / (n - 1))}H100" stroke="#111" stroke-width=".7" opacity=".5"/>`).join('') + s.map((p, i) => (p.bad ? `<rect x="${3 + i * 9.6}" y="${y(p.v) - 4}" width="8" height="8" fill="#111"/>` : `<ellipse cx="${7 + i * 9.6}" cy="${y(p.v)}" rx="2.8" ry="2.8" fill="#fff" stroke="#111"/>`)).join('');
+      $(e).textContent = `${n} түвшин: ${s.filter((p) => p.bad).length} алдаа`;
+    }
+  };
+  $('noise').oninput = noise; noise();
 
-  const many = () => { const n = +$('n').value, c = 2 ** n; $('nn').textContent = n; $('nc').textContent = num(c); $('nl').innerHTML = n < 6 ? Array.from({ length: c }, (_, i) => `<span>${i.toString(2).padStart(n, '0')}</span>`).join('') : `<span>${'0'.repeat(n)}</span>-ээс <span>${'1'.repeat(n)}</span> хүртэл`; };
+  /* найман бит: тоо, үсэг, утга гурван дүр зурагт нэг ижил байт */
+  let v = 5;
+  all('.b8').forEach((b) => { b.innerHTML = [128, 64, 32, 16, 8, 4, 2, 1].map((w) => `<div><button data-w="${w}" aria-label="${w}-ын бит"></button><small>${w}</small></div>`).join(''); b.onclick = (e) => { const w = e.target.dataset.w; if (w) set(v ^ +w); }; });
+  const set = (n) => {
+    v = n; all('.b8 button').forEach((b) => { const on = !!(v & b.dataset.w); press(b, on); b.textContent = +on; });
+    const c = letter(v); out('num', v); out('sum', `${sum(v)} = ${v}`); out('chr', c || '–');
+    out('chrt', c ? `${v} дугаар` : v > 127 ? `${v}: ASCII жагсаалтад байхгүй` : v === 32 ? '32: хоосон зай' : `${v}: удирдах тэмдэгт`);
+    $('gray').style.background = `rgb(${v},${v},${v})`;
+  };
+  $('plus').onclick = () => set((v + 1) % 256); $('clr').onclick = () => set(0); set(5);
+
+  /* хослол */
+  $('dots').innerHTML = '<i></i>'.repeat(256);
+  const many = () => { const n = +$('n').value, c = 2 ** n; $('nn').textContent = n; $('nc').textContent = c; [...$('dots').children].forEach((d, i) => { d.className = i < c ? 'on' : ''; }); };
   $('n').oninput = many; many();
 
+  /* бичвэр */
   const text = () => {
     const t = [...$('tx').value]; $('txo').textContent = '';
-    for (const c of t) { const r = document.createElement('div'), a = document.createElement('b'), u = document.createElement('span'), k = document.createElement('code'); a.textContent = c === ' ' ? '␣' : c; u.textContent = c.codePointAt(0); k.textContent = bytes(c).map(bin).join(' '); r.append(a, u, k); $('txo').append(r); }
+    for (const c of t) { const r = document.createElement('div'), b = document.createElement('b'), k = document.createElement('code'); b.textContent = c === ' ' ? '␣' : c; k.textContent = bytes(c).map(bin).join(' '); r.append(b, String(c.codePointAt(0)), k); $('txo').append(r); }
     const n = bytes($('tx').value).length; $('txs').textContent = `${t.length} тэмдэгт, ${n} байт, ${n * 8} бит`;
   };
   $('tx').oninput = text; text();
 
+  /* зураг */
   let pic = [...HEART];
   $('px').innerHTML = pic.map((_, y) => Array.from({ length: 8 }, (_, x) => `<button data-y="${y}" data-x="${x}" aria-label="${y + 1}-р мөр, ${x + 1}-р нүд"></button>`).join('') + '<span></span>').join('');
-  const draw = () => { $('px').querySelectorAll('button').forEach((b) => press(b, !!(pic[b.dataset.y] & (128 >> b.dataset.x)))); $('px').querySelectorAll('span').forEach((s, y) => { s.textContent = pic[y]; }); };
+  const draw = () => { all('#px button').forEach((b) => press(b, !!(pic[b.dataset.y] & (128 >> b.dataset.x)))); all('#px span').forEach((s, y) => { s.textContent = pic[y]; }); };
   $('px').onclick = (e) => { const { x, y } = e.target.dataset; if (y) { pic[y] ^= 128 >> x; draw(); } };
-  $('heart').onclick = () => { pic = [...HEART]; draw(); }; $('inv').onclick = () => { pic = pic.map((r) => 255 - r); draw(); }; $('wipe').onclick = () => { pic = pic.map(() => 0); draw(); }; draw();
+  $('inv').onclick = () => { pic = pic.map((r) => 255 - r); draw(); }; $('wipe').onclick = () => { pic = pic.map(() => 0); draw(); }; draw();
 
-  const RGB = [['r', 'Улаан', 255], ['g', 'Ногоон', 74], ['b', 'Цэнхэр', 28]];
-  $('rgb').innerHTML = RGB.map(([i, n, x]) => `<label for="c${i}">${n}: <output id="o${i}"></output></label><input type="range" id="c${i}" min="0" max="255" value="${x}">`).join('');
-  const color = () => { const c = RGB.map(([i]) => +$(`c${i}`).value); RGB.forEach(([i], k) => { $(`o${i}`).textContent = `${c[k]} (${bin(c[k])})`; }); $('sw').style.background = `rgb(${c})`; $('hex').textContent = `3 байт: ${c.join(', ')}. Вэб кодод: #${c.map((x) => x.toString(16).padStart(2, '0')).join('')}`; };
-  $('rgb').oninput = color; color();
+  /* өнгө: тайзыг бүхэлд нь будна */
+  const RGB = [['r', 'Улаан', 20], ['g', 'Ногоон', 120], ['b', 'Цэнхэр', 200]], stage = $('stage');
+  $('rgb').innerHTML = RGB.map(([i, n, x]) => `<div><label for="c${i}">${n}</label><input type="range" id="c${i}" min="0" max="255" value="${x}"><output id="o${i}"></output></div>`).join('');
+  let now = '';
+  const paint = () => {
+    const c = RGB.map(([i]) => +$(`c${i}`).value); RGB.forEach(([i], k) => { $(`o${i}`).textContent = c[k]; }); $('hex').textContent = `#${c.map((x) => x.toString(16).padStart(2, '0')).join('')}`;
+    const lin = c.map((x) => (x / 255 <= .04045 ? x / 255 / 12.92 : ((x / 255 + .055) / 1.055) ** 2.4)), dark = lin[0] * .2126 + lin[1] * .7152 + lin[2] * .0722 < .179;
+    if (now === 'col') { stage.style.setProperty('--st', `rgb(${c})`); stage.style.setProperty('--on', dark ? '#fff' : '#111'); } else { stage.style.removeProperty('--st'); stage.style.removeProperty('--on'); }
+  };
+  $('rgb').oninput = paint;
 
-  const M = [['65', 'Тоо гэж уншвал: 64 + 1 = 65'], ['A', 'Үсэг гэж уншвал: 65 дугаартай латин A'], ['', 'Өнгө гэж уншвал: 255-аас 65-ын хүчтэй, бараан саарал']];
-  const mean = (m) => { $('ms').querySelectorAll('button').forEach((b) => press(b, +b.dataset.m === m)); $('mean').textContent = M[m][0]; $('mean').style.background = m === 2 ? 'rgb(65,65,65)' : ''; $('mt').textContent = M[m][1]; };
-  $('ms').onclick = (e) => { if (e.target.dataset.m) mean(+e.target.dataset.m); }; mean(0);
+  /* гүйлгэхэд дүр зураг солигдоно */
+  const steps = all('.st'), scenes = all('.sc'), at = (s) => steps.findIndex((x) => x.dataset.s === s), name = (i) => steps[i].querySelector('h2').textContent;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const jump = (el) => el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  const to = (i) => (i < 0 ? jump($('top')) : i < steps.length ? jump(steps[i]) : jump($('end')));
+  $('seg').innerHTML = steps.map(() => '<i></i>').join('');
+  $('tl').innerHTML = steps.map((_, i) => `<li><button data-i="${i}"></button></li>`).join(''); all('#tl button').forEach((b, i) => { b.textContent = name(i); });
+  const enter = (s) => {
+    if (s === now) return; now = s; const i = at(s);
+    scenes.forEach((x) => { const on = x.dataset.s === s; x.classList.toggle('on', on); x.inert = !on; });
+    [...$('seg').children].forEach((x, k) => x.classList.toggle('on', k <= i)); $('seg').setAttribute('aria-label', `${steps.length} санаанаас ${i + 1} дэх нь`);
+    all('#tl button').forEach((b, k) => b.setAttribute('aria-current', k === i));
+    if (s === 'num') set(5); if (s === 'let' || s === 'same') set(65); paint();
+  };
+  let seen = -1; /* -1 нүүр, steps.length төгсгөл */
+  const look = () => {
+    const y = innerHeight * .62; let i = -1; steps.forEach((x, k) => { if (x.getBoundingClientRect().top < y) i = k; });
+    enter(steps[Math.max(i, 0)].dataset.s);
+    const end = $('end').getBoundingClientRect().top < y; if (end) i = steps.length;
+    $('next').hidden = end;
+    if (i !== seen) { seen = i; if (i >= 0 && !end) { mem.s = steps[i].dataset.s; keep(); } }
+  };
+  let wait = 0; const lazy = () => { if (!wait) wait = requestAnimationFrame(() => { wait = 0; look(); }); };
+  addEventListener('scroll', lazy, { passive: true }); addEventListener('resize', lazy);
+  const old = at(mem.s); if (old > 0) $('start').textContent = 'Үргэлжлүүлэх';
+  $('start').onclick = () => to(Math.max(old, 0)); $('again').onclick = () => to(0); $('next').onclick = () => to(Math.max(seen, 0) + 1);
+
+  /* гарчиг, гүнзгий горим */
+  const toc = $('toc'); for (const b of ['toc0', 'toc1', 'toc2']) $(b).onclick = () => toc.showModal();
+  $('shut').onclick = () => toc.close(); toc.onclick = (e) => { if (e.target === toc) toc.close(); };
+  $('tl').onclick = (e) => { const i = e.target.dataset.i; if (i) { toc.close(); to(+i); } };
+  const deep = () => all('.st details').forEach((d) => { d.open = !!mem.d; });
+  $('deep').checked = !!mem.d; $('deep').onchange = () => { mem.d = $('deep').checked ? 1 : 0; keep(); deep(); }; deep();
+  look();
 }

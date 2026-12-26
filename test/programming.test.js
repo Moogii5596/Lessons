@@ -39,3 +39,12 @@ test('ном: битийн тооцоо зөв, гарчгийн холбоос 
   const h = read('programming/index.html');
   for (const [, id] of h.matchAll(/href="#([^"]+)"/g)) assert.ok(h.includes(`id="${id}"`), id);
 });
+test('ном: алхам бүр дүр зурагтай, id бүр байгаа, шуугианд 2 түвшин алдахгүй', () => {
+  const h = read('programming/index.html'), js = read('programming/book.js');
+  const of = (c) => [...h.matchAll(new RegExp(`class="${c}"[^>]*data-s="([a-z]+)"`, 'g'))].map((m) => m[1]);
+  assert.ok(of('st').length > 5); assert.deepEqual(of('st'), of('sc'));
+  for (const [, id] of js.matchAll(/\$\('([\w-]+)'\)/g)) assert.ok(h.includes(`id="${id}"`), id);
+  const { signal, letter } = vm.runInNewContext(`${js}\n;({signal,letter})`, { TextEncoder }), bad = (n, a) => signal(n, a).filter((x) => x.bad).length;
+  assert.equal(bad(2, .4), 0); assert.equal(bad(10, 0), 0); assert.ok(bad(10, .4) > 5);
+  assert.equal(letter(65), 'A'); assert.equal(letter(65 ^ 32), 'a'); assert.equal(letter(200), '');
+});
