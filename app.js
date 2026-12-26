@@ -15,6 +15,9 @@ const save = () => { P.U = Date.now(); put(); window.onProgress?.(); };
 const mark = () => { P.D[today()] = 1; save(); };
 const know = (c, ok) => { c = low(c); const k = P.K[c] || { g: 0, b: 0 }; P.K[c] = { g: k.g + (ok ? 1 : 0), b: k.b + (ok ? 0 : 1), t: Date.now() }; };
 
+/* Хэрэглээний тоо: зөвшөөрөл, илгээхийг account.js шийднэ */
+const usage = (kind, d) => { try { window.onUsage?.(kind, d); } catch {} };
+
 /* Үгийг сунгасан зайтай давтана: 1, 3, 7, 14, 30 хоног */
 const GAP = [0, 1, 3, 7, 14, 30], DAY = 864e5;
 const word = (w, ok) => { const v = P.V[w] || { s: 0 }; P.V[w] = { s: ok ? Math.min(v.s + 1, GAP.length - 1) : 0, t: Date.now() }; };
@@ -477,7 +480,9 @@ const runLesson = (u, p) => {
   };
   /* Алхам бүрийн эхний хариу л тоологдоно: дахин хийхэд өөрчлөгдөхгүй */
   score = (x, ok) => { if (mode !== 'exam' || res[i]) return; res[i] = [x, ok]; if (P.I?.k === k) P.I.r = res; meter(); save(); };
-  back = () => show('home');
+  const at = () => ({ lesson: k, step: steps[i]?.[0], n: i, total: steps.length });
+  usage(fresh ? 'start' : 'resume', at());
+  back = () => { if (P.I?.k === k) usage('quit', at()); show('home'); };
   let err = P.I.err; flaw = () => { if (!err && P.I?.k === k) { err = P.I.err = 1; save(); } };
   part = (v) => {
     if (mode === 'exam' || P.I?.k !== k) return null;
@@ -485,10 +490,11 @@ const runLesson = (u, p) => {
     P.I.p = { i, ...v }; save();
   };
   if (p === 3 && fresh) { quiet(); tell('exam'); }
-  const go = () => { bar(steps.length, i); if (i >= steps.length) return end(); if (p === 3 && wrongs() > spare(total)) return end('limit'); const keep = back; const [n, ...a] = steps[i]; step(STEP[n](...a), (skip) => { i++; if (skip) x++; if (P.I?.k === k) { P.I.i = i; P.I.x = x; delete P.I.p; } if ((i - x) * 2 >= steps.length) P.D[today()] = 1; save(); go(); }); back = keep; };
+  const go = () => { bar(steps.length, i); if (i >= steps.length) return end(); if (p === 3 && wrongs() > spare(total)) return end('limit'); const keep = back; const [n, ...a] = steps[i]; step(STEP[n](...a), (skip) => { if (skip) usage('skip', at()); i++; if (skip) x++; if (P.I?.k === k) { P.I.i = i; P.I.x = x; delete P.I.p; } if ((i - x) * 2 >= steps.length) P.D[today()] = 1; save(); go(); }); back = keep; };
   const end = (why) => {
     noClock(); bar(0); const skim = skimmed(x, i); if (!skim) P.D[today()] = 1; P.I = null; /* хугацаанаас өмнө дууссан шалгалтад хүрсэн алхмаар (i) */
     if (p === 3) return marked(u, res, steps.length, why);
+    usage(skim ? 'skim' : 'done', { lesson: k, n: x, total: steps.length }); /* n: алгассан алхам */
     if (skim) {
       save(); mode = '';
       stage('Дахиад нэг үзье', card(`<div class="c">${pic('owl', 110)}</div><h2 class="c">Ихэнхийг нь алгаслаа</h2><p class="c">Энэ хичээл дуусаагүй байна. Дахиад нэг оролдоорой.</p><button class="go" id="b">Дахин эхлэх</button><button class="soft" id="a">Нүүр хуудас</button>`));
@@ -514,7 +520,7 @@ const marked = (u, res, total, why) => {
   const done = res.filter(Boolean), right = done.filter((x) => x[1]).length, miss = [...new Set(done.filter((x) => !x[1]).map((x) => x[0]))];
   const ok = right >= need(total), was = passed(P, u), b = bookAt(u), whole = u === b.final, then = BOOKS[b.i + 1];
   if (ok) P.E[u] = { s: 1, t: Date.now(), w: [] }; else if (!was) P.E[u] = { s: -1, t: Date.now(), w: miss, d: 0 };
-  save(); mode = '';
+  save(); mode = ''; usage('exam', { lesson: `${u}-3`, n: right, total });
   const n = nextLesson(), home = '<button class="soft" id="a">Нүүр хуудас</button>', sum = `Зөв: ${right} / ${total}`;
   /* Давсан үед: дараагийн бүлэг нээгдсэн, бүлгийн шалгалт үлдсэн, эсвэл хэсэг нээгдсэн гэдгийг хэлнэ */
   const opens = whole && !was && !!then && !!n && bookAt(n[0]) === then;

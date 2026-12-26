@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <title>Миний хичээл</title>
 <meta name="description" content="Монгол хүүхдэд зориулсан англи хэлний 54 хичээл: үсгийг зөв дарааллаар бичих, авиагаар унших, үг, өгүүлбэр бичих, кириллтэй андуурдаг үсгээ ялгах. Тоо бодох дасгалтай.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Миний хичээл">
+<meta property="og:title" content="Монголоор тайлбарладаг англи хэлний хичээл">
+<meta property="og:description" content="Монгол хүүхдэд зориулсан англи хэлний 54 хичээл: үсгийг бичих, авиагаар унших, үг, өгүүлбэр бичих.">
+<meta property="og:url" content="https://lessons.gobiverse.com/">
+<meta property="og:image" content="https://lessons.gobiverse.com/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Монголоор тайлбарладаг англи хэлний хичээл: Aa үсэг, арслан, муур, жираф">
+<meta property="og:locale" content="mn_MN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://lessons.gobiverse.com/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/192.png">
@@ -82,7 +94,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .pickrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pickrow button{padding:4px;background:var(--soft)}.pickrow img{width:100%;max-width:64px;aspect-ratio:1}
 #make [aria-pressed=true]{box-shadow:0 0 0 4px var(--blue)}#make .row button{background:var(--soft)}#make label,#make legend{font-weight:700;padding:0;margin-bottom:8px;display:block}#make fieldset{border:0;margin:0;padding:0}
 #make input[type=text]{width:100%;font:inherit;font-size:24px;padding:10px 14px;border:3px solid var(--ink);border-radius:16px;color:var(--ink);background:#fff}#make input:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
-#make .chk{display:flex;gap:12px;align-items:flex-start;font-weight:400}#make .chk input{width:26px;height:26px;flex:none;margin:2px 0 0}
+#make .chk,#consent .chk{display:flex;gap:12px;align-items:flex-start;font-weight:400}#consent .chk{padding:8px 0;font-size:17px}#consent h1{padding-right:64px;min-height:52px}#consent dl{display:grid;gap:4px;margin:0}#consent dt{font-weight:700}#consent dd{margin:0 0 8px}#consent .go:disabled{opacity:.45}#make .chk input,#consent .chk input{width:26px;height:26px;flex:none;margin:2px 0 0}
 .me{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 11px}.me img{width:36px;height:36px}
 .find{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.find button{font-size:36px;font-weight:400;min-height:72px;background:var(--soft);padding:0}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opts button{font-size:28px;min-height:76px;background:var(--soft)}.pics{grid-template-columns:repeat(3,minmax(0,1fr))}.pics button{padding:8px 2px}.pics img{max-width:100%;height:auto!important}
@@ -224,8 +236,10 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <p>54 хичээл, 79 үг бэлэн. Нэг хичээл 10–15 минут. Нэг удаа нээсний дараа интернэтгүй ч ажиллана. Одоогоор үнэгүй.</p>
 <p>Хичээл одоогоор бүх насанд ижил: англи хэлийг эхнээс нь сурах хүнд зориулсан.</p>
 <button class="go" data-login>Google-ээр нэвтрэх, бүртгүүлэх</button>
-<small>Шинэ бол бүртгэл үүснэ. Бүртгэлтэй бол шууд нэвтэрнэ.</small>
+<small>Шинэ бол бүртгэл үүснэ, эцэг эхээс зөвшөөрөл асууна. Бүртгэлтэй бол шууд нэвтэрнэ.</small>
 </div>
+<div class="row"><button class="soft" data-share>Найздаа илгээх</button><button class="soft" data-install hidden>Утасны нүүрэнд нэмэх</button></div>
+<p data-pwa role="status" hidden></p>
 <p class="foot"><a href="privacy.html">Нууцлал</a><a href="https://gobiverse.com">Gobiverse</a></p>
 </section>
 
@@ -234,6 +248,26 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <p class="c">Насыг нь сонгоход дасгал тохирно.</p>
 <div class="opts"><button data-gage="0">5–6</button><button data-gage="1">7–8</button><button data-gage="2">9–12</button><button data-gage="3">13+</button></div>
 <button class="soft" id="gback">Буцах</button>
+</section>
+
+<section id="consent" hidden>
+<h1>Эцэг эхийн зөвшөөрөл</h1>
+<div class="card grid">
+<p>Энэ хуудсыг том хүн уншиж бөглөнө.</p>
+<dl>
+<dt>Юу хадгалах вэ?</dt><dd>Хэрэглэгч бүрийн нэр эсвэл хоч, насны бүлэг, зураг, хичээлийн ахиц. Мөн таны Google бүртгэлийн нэр, имэйл, зургийн хаяг.</dd>
+<dt>Хаана, яагаад?</dt><dd>Монголоос гадна, Сингапур дахь серверт (Supabase үйлчилгээ). Ахиц алдагдахгүй, өөр төхөөрөмж дээр үргэлжилнэ. Зар сурталчилгаанд ашиглахгүй, бусдад зарахгүй.</dd>
+<dt>Болих бол?</dt><dd>«Бүртгэл, эцэг эхэд» хэсгээс хэдийд ч зөвшөөрлөө цуцалж, бүгдийг устгана. <a href="privacy.html" style="color:var(--blue)">Нууцлал</a></dd>
+</dl>
+<p id="cwhen" hidden></p>
+<label class="chk"><input type="checkbox" id="cwho"><span>Би хүүхдийн эцэг эх, асран хамгаалагч, эсвэл өөртөө бүртгүүлж байгаа насанд хүрсэн хүн.</span></label>
+<label class="chk"><input type="checkbox" id="cstore"><span>Дээрх мэдээллийг Сингапур дахь серверт хадгалахыг зөвшөөрч байна.</span></label>
+<label class="chk"><input type="checkbox" id="cuse"><span>Заавал биш: аль хичээлийг эхэлсэн, дуусгасан, алгассан, аппад ямар алдаа гарсныг илгээж, хичээлийг сайжруулахад тусална. Нэр, имэйл хавсаргахгүй.</span></label>
+<button class="go" id="cgo"></button>
+<p class="c" data-msg role="status"></p>
+<button class="soft" id="cno"></button>
+<button class="soft" id="coff" hidden></button>
+</div>
 </section>
 
 <section id="who" hidden>
@@ -275,11 +309,13 @@ main:has(.nb,.pgs,.ro){max-width:1240px}.nb{display:grid;gap:12px}.nbl{position:
 <details class="card" id="parents"><summary>Бүртгэл, эцэг эхэд</summary>
 <div id="account" style="display:grid;gap:8px;margin-bottom:16px">
 <div id="ain" class="grid"><p>Нэвтэрвэл ахиц алдагдахгүй, өөр төхөөрөмж дээр үргэлжилнэ. Хүүхэд бүрд тусдаа хэрэглэгч нээж болно.</p><button class="go" data-login>Google-ээр нэвтрэх, бүртгүүлэх</button></div>
-<div id="aout" class="grid" hidden><p>Нэвтэрсэн: <b id="awho" style="overflow-wrap:anywhere"></b></p><p id="adm" hidden><a href="admin.html" style="color:var(--blue)">Админ: дуудлага шалгах</a></p><div class="row"><button id="glogout" class="soft">Гарах</button><button id="gwipe" class="soft">Бүх хэрэглэгч, ахицыг устгах</button></div></div>
+<div id="aout" class="grid" hidden><p>Нэвтэрсэн: <b id="awho" style="overflow-wrap:anywhere"></b></p><p id="adm" hidden><a href="admin.html" style="color:var(--blue)">Админ: хэрэглээ, дуудлага</a></p><button id="gpact" class="soft">Зөвшөөрөл харах, өөрчлөх</button><div class="row"><button id="glogout" class="soft">Гарах</button><button id="gwipe" class="soft">Бүх хэрэглэгч, ахицыг устгах</button></div></div>
 <p data-msg role="status"></p>
 </div>
 <p id="report"></p>
 <p>2 бүлэг, 54 хичээл: Бүлэг 1 үсэг, Бүлэг 2 хос үсэг (sh, ch, th гэх мэт). 3 хичээл тутамд жижиг шалгалт, бүлгийн төгсгөлд том шалгалт. 80% ба түүнээс дээш зөв бол цааш нээгдэнэ, унавал 3 давтлага хичээл нээгдэнэ, бүгдийг дуусгаж байж шалгалтаа дахин өгнө. Шалгалт цагтай, алдах тоо нь хязгаартай. Хэсэг дээр удаан дараад «Болгох» гэвэл үзсэн гэж тэмдэглэнэ. Өдөрт нэг хичээл хангалттай.</p>
+<div class="row"><button class="soft" data-share>Найздаа илгээх</button><button class="soft" data-install hidden>Утасны нүүрэнд нэмэх</button></div>
+<p data-pwa role="status" hidden></p>
 <p>Англи, монгол хоолой: ElevenLabs-ийн хиймэл хоолой.</p>
 <p>Нэвтрээгүй бол ахиц зөвхөн энэ төхөөрөмж дээр хадгалагдана. <a href="privacy.html" style="color:var(--blue)">Нууцлал</a></p>
 <button id="reset" class="soft">Ахицыг арилгах</button>

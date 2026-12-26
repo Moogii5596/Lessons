@@ -21,4 +21,11 @@ const mergeProgress = (a, b) => {
     L: { ...o.L, ...n.L }, W: { ...o.W, ...n.W }, D: { ...o.D, ...n.D },
     M: { ...o.M, ...n.M }, B: { ...o.B, ...n.B }, K: { ...o.K, ...n.K }, Q: { ...o.Q, ...n.Q }, V: { ...o.V, ...n.V }, T: Math.max(o.T || 0, n.T || 0), C: { ...o.C, ...n.C }, E: mergeExams(a, b) };
 };
-if (typeof module !== 'undefined') module.exports = { mergeProgress, oldExams };
+/* Хэрэглээний мөр (lessons_events). Нэр, чөлөөт бичвэр орохгүй: зөвхөн энд нэрлэсэн талбар */
+const usageRow = (kind, d, profile, at, id) => ({ id, profile_id: profile, kind, lesson: d.lesson ?? null, step: d.step ?? null, n: d.n ?? null, total: d.total ?? null, detail: d.detail ?? null, at: new Date(at).toISOString() });
+/* Алдааны төрөл, байрлал. Мессежийг авахгүй: дотор нь хүүхдийн нэр орсон байж болно */
+const errorAt = (e, src, line, col) => {
+  const m = /https?:\/\/[^/\s]+\/([a-z/._-]{1,37}\.js)[^:\s]*:(\d{1,6}):(\d{1,6})/.exec(src ? `${src}:${line}:${col}` : String(e?.stack || '')), name = /^[A-Za-z]{1,40}$/.test(e?.name || '') ? e.name : 'Error';
+  return m && !['AbortError', 'NotAllowedError'].includes(name) ? `${name} ${m[1]}:${m[2]}:${m[3]}` : null;
+};
+if (typeof module !== 'undefined') module.exports = { mergeProgress, oldExams, usageRow, errorAt };

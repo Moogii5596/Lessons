@@ -156,3 +156,12 @@ test('админ хуудас: бүх бичлэг жагсаалтад нэг �
   assert.equal(xs.filter((x) => x.group === 'Бүлэг 2').length, 54);
   const extra = fs.readdirSync(`${__dirname}/../audio`).map((f) => f.slice(0, -4)).filter((k) => !xs.some((x) => x.key === k)); assert.deepEqual(extra, ['yellow', 'yes']);
 });
+test('хуваалцах: og зураг 1200×630 PNG, холбоос lessons.gobiverse.com, хуваалцах товч хоёр газар', () => {
+  const png = fs.readFileSync(`${__dirname}/../icons/og.png`);
+  assert.equal(png.toString('ascii', 1, 4), 'PNG');
+  assert.equal(png.readUInt32BE(16), 1200); assert.equal(png.readUInt32BE(20), 630);
+  const html = read('index.html');
+  assert.match(html, /<meta property="og:image" content="https:\/\/lessons\.gobiverse\.com\/icons\/og\.png">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/lessons\.gobiverse\.com\/">/);
+  assert.equal((html.match(/data-share>/g) || []).length, 2);
+});
