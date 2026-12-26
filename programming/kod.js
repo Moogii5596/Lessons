@@ -78,6 +78,6 @@ if (typeof document !== 'undefined') {
   const mine = () => { $('nasv').textContent = $('nas').value; $('o1').textContent = `Сайн уу, ${$('ner1').value}`; $('o2').textContent = `100 хүртэл ${100 - $('nas').value} жил`; };
   $('ner1').oninput = $('nas').oninput = mine; mine();
 
-  S = Stage({ key: 'lessons-kod', ask: ASK, tail: [[$('try'), 'anh']], prev: '/programming#ner', enter: (s) => { job++; delete $('ask').dataset.run; reset[s](); } });
-  $('again').onclick = () => S.go(0);
+  S = Stage({ key: 'lessons-kod', ask: ASK, tail: [[$('try'), 'anh']], prev: '/programming#ner', next: '/programming/oilgolt', enter: (s) => { job++; delete $('ask').dataset.run; reset[s](); } });
+  $('again').onclick = () => S.go(0); $('goon').onclick = () => S.go(S.at() + 1);
 }
