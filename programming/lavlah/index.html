@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лавлах · Программчлал</title>
+<meta name="description" content="Программчлалын хэлний мод: 23 хэл, framework, сан, хэрэгсэл. Нэг мөр кодыг бит хүртэл задалж үзнэ. Таван суурь ойлголт асуулттай.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/192.png">
+<meta name="theme-color" content="#ff4a1c">
+<style>
+@font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(/fonts/andika-Regular.woff2) format("woff2")}
+@font-face{font-family:Andika;font-weight:700;font-display:swap;src:url(/fonts/andika-Bold.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#fff4ef);--soft:light-dark(#5a5350,#c5b5ae);--line:light-dark(#111,#6b5850);--red:#ff4a1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Andika,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Andika,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6.4vw,50px)}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:24px}
+p{margin:0;max-width:62ch}
+.band{padding:clamp(28px,5vw,60px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+button{font:600 16px/1.2 Andika,system-ui,sans-serif;min-height:44px;padding:9px 14px;border:2px solid #111;background:#fff;color:#111;cursor:pointer;border-radius:0}
+button:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+pre{margin:0;overflow-x:auto;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;background:#1d1714;color:#fff4ef;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#map{background:var(--red);color:#111}
+#map p{margin-top:10px}.back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:#111;font-weight:700}
+.goals{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
+.goals button{background:transparent}.goals button[aria-pressed=true]{background:#111;color:#fff}
+#tip{min-height:1.5em;font-weight:700;margin:-12px 0 20px}
+.tree{border-left:5px solid #111}
+.row{position:relative;display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 18px;padding:9px 0 9px 34px}
+.row::before{content:"";position:absolute;left:0;top:31px;width:24px;height:5px;background:#111}
+.row>b{font-size:19px;line-height:1.15;align-self:start;padding-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button[aria-expanded=true]{background:#111;color:#fff}
+.chips button.off{opacity:.38}
+.info{grid-column:1/-1;background:#111;color:#fff4ef;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 26px}
+.info dl{margin:12px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px}.info dt{color:#ff9a7e}.info dd{margin:0}
+.info pre{background:#2a211d;align-self:start}
+.deep{grid-column:1/-1;border-left:3px solid var(--red)}
+.deep details{position:relative;padding:4px 0 8px 24px}
+.deep details::before{content:"";position:absolute;left:0;top:25px;width:16px;height:3px;background:var(--red)}
+.deep summary{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;cursor:pointer;list-style:none}
+.deep summary::-webkit-details-marker{display:none}
+.deep summary b{font-size:19px;color:#ff9a7e}.deep summary b::after{content:" +"}.deep [open]>summary b::after{content:" −"}
+.deep summary span{color:#c5b5ae;font-size:15px}
+.deep summary:focus-visible{outline:3px solid #7da2ff}
+.deep ul{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 24px}
+.deep li{border-top:1px solid #4a3c35;padding:9px 0}.deep li details{padding:0}.deep li details::before{display:none}.deep li summary{display:block}
+.deep li summary b{font-size:17px;color:#fff4ef}.deep li[data-o]{align-self:start}
+.deep .part{border-left:3px solid #6b5850;margin-top:10px;padding-left:12px}.deep .part pre{font-size:14px;padding:10px;margin-top:5px}
+.deep li b{display:block}.deep li span{color:#e2d3cc}
+#map .info p{margin-top:6px}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr);padding-left:28px}.row>b{padding-top:8px}.row::before{top:27px;width:18px}.info{grid-template-columns:minmax(0,1fr);padding:16px}}
+</style>
+<section class="band" id="map"><div class="in">
+<a class="back" href="/programming">Ном руу буцах</a>
+<h1>Ямар хэлээр юу бүтээдэг вэ?</h1>
+<p>Хийх зүйлээ сонговол тохирох хэл нь тодорно. Хэл, дараа нь framework дээр дарж дотрыг нь үзээрэй.</p>
+<div class="goals" id="goals"></div>
+<p id="tip" aria-live="polite"></p>
+<div class="tree" id="tree"></div>
+</div></section>
+
+<style>
+#zoom{background:#111;color:#fff4ef}
+#zoom button{background:transparent;color:#fff4ef;border-color:#6b5850}
+#zoom button[aria-pressed=true]{background:var(--red);color:#111;border-color:var(--red)}
+.lv{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 24px;padding:20px 0;border-top:1px solid #4a3c35}
+.lv h3{font-size:22px}.lv>div:first-child span{color:#c5b5ae;font-size:15px}
+.lv pre{font-size:clamp(16px,4vw,24px);padding:12px;background:#2a211d}
+.opt{display:flex;flex-wrap:wrap;gap:7px}.opt.code button{font:600 18px/1.2 ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none}
+.lv p{margin-top:8px}
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:520px;margin:6px 0 12px;text-align:center}
+.bits i{font:600 clamp(20px,6vw,34px)/1.7 ui-monospace,Menlo,Consolas,monospace;background:#2a211d}.bits i.on{background:var(--red);color:#111}
+.bits small{font-size:13px;color:#c5b5ae}
+@media(max-width:700px){.lv{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="zoom"><div class="in">
+<h2>Нэг мөр кодыг бит хүртэл задлах</h2>
+<p style="margin:10px 0 18px">Аль ч хэлний код эцэстээ 0 ба 1 болж хадгалагдана. Үг, тэмдэгт дээр дараад доош нь ороорой.</p>
+<div id="zm"></div>
+</div></section>
+
+<style>
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}
+.steps button{background:transparent;color:var(--ink);border-color:var(--line)}
+.steps button.ok{background:var(--red);color:#111;border-color:var(--red)}
+.steps button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.les{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 40px;border-top:5px solid var(--ink);padding-top:24px}
+.les p{margin:10px 0 0}.tabs{display:flex}.tabs button{border-color:#1d1714}.tabs button[aria-pressed=true]{background:#1d1714;color:#fff}
+.q{display:grid;gap:8px;margin-top:14px}.q button{text-align:left;background:transparent;color:var(--ink);border-color:var(--line)}
+.q button.yes{background:var(--red);color:#111;border-color:var(--red)}.q button.no{text-decoration:line-through;opacity:.6}
+.next{background:var(--ink);color:var(--bg);border-color:var(--ink);margin-top:14px}
+@media(max-width:700px){.les{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="lessons"><div class="in">
+<h2>Бараг бүх хэлэнд байдаг таван ойлголт</h2>
+<p style="margin-top:10px">Эдгээрийг нэг хэл дээр ойлговол дараагийн хэл хамаагүй амархан.</p>
+<div class="steps" id="steps"></div>
+<div class="les" id="les"></div>
+</div></section>
+
+<style>
+#facts{background:#111;color:#fff4ef}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:26px 34px;margin-top:24px}
+.facts h3{color:#ff6a42;margin-bottom:6px}
+</style>
+<section class="band" id="facts"><div class="in">
+<h2>Эхлэгчид андуурдаг дөрвөн зүйл</h2>
+<div class="facts">
+<div><h3>HTML ба CSS</h3><p>HTML нь хуудасны бүтцийг, CSS нь харагдах байдлыг тодорхойлно. Ердийн утгаар программчлалын хэл гэж үздэггүй.</p></div>
+<div><h3>Java ба JavaScript</h3><p>Нэр нь төстэй ч хоёр өөр хэл. Нэгийг нь мэддэг бол нөгөөг нь мэднэ гэсэн үг биш.</p></div>
+<div><h3>Хэл ба framework</h3><p>React бол хэл биш, JavaScript-ийн сан. Laravel бол PHP-ийн framework. Эхлээд хэлийг, дараа нь хэрэгслийг нь сураарай.</p></div>
+<div><h3>«Хамгийн сайн» хэл</h3><p>Ийм хэл байхгүй. iPhone апп, тоглоом, дата шинжилгээ бүр өөр хэрэгсэл шаарддаг.</p></div>
+</div></div></section>
+
+<script src="/programming/data.js"></script>
+<script src="/programming/app.js"></script>
+<script src="/pwa.js"></script></body></html>
