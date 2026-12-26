@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, 'utf8');
 const { L, X, Y, K, T, G, Z, C } = vm.runInNewContext(`${read('programming/data.js')}\n;({L,X,Y,K,T,G,Z,C})`);
+const PAGES = ['programming/index.html', 'programming/kod/index.html'], LOGIC = ['programming/book.js', 'programming/kod.js'];
 const names = Object.values(X).flatMap((gs) => gs.flatMap((g) => g.split('|')[1].split(';').map((x) => x.slice(0, x.indexOf('=')))));
 
 test('программчлал: модны хэл бүр агуулгатай, зорилго бүр байгаа хэл рүү заана', () => {
@@ -25,13 +26,13 @@ test('программчлал: JavaScript жишээг ажиллуулахад
 });
 test('программчлал: хуудас бүр inline script, гадны хаяггүй (CSP), интернэтгүй үед нээгдэнэ', () => {
   const sw = read('sw.js');
-  for (const p of ['programming/index.html', 'programming/lavlah/index.html']) {
+  for (const p of [...PAGES, 'programming/lavlah/index.html']) {
     const h = read(p);
     /* <a href> холбоос CSP-д саадгүй; бусад гадны хаяг (зураг, фонт, script) ажиллахгүй */
     assert.ok(!/<script>|https?:\/\/|\son\w+=/.test(h.replace(/<a href="https:\/\/[^"]+" target="_blank" rel="noopener">/g, '')), p);
     for (const [, a, b] of h.matchAll(/(?:src|href)="\/([^"]+)"|url\(\/([^)]+)\)/g)) assert.ok(fs.existsSync(`${__dirname}/../${a || b}`), `${p}: ${a || b}`);
   }
-  for (const f of ['programming', 'programming/lavlah', 'programming/book.js', 'programming/data.js', 'programming/app.js']) assert.ok(sw.includes(`'${f}'`), f);
+  for (const f of ['programming', 'programming/lavlah', 'programming/book.js', 'programming/stage.js', 'programming/stage.css', 'programming/kod', 'programming/kod.js', 'programming/data.js', 'programming/app.js']) assert.ok(sw.includes(`'${f}'`), f);
 });
 test('ном: битийн тооцоо зөв, гарчгийн холбоос бүр байгаа бүлэг рүү заана', () => {
   const { bin, bytes, sum, HEART } = vm.runInNewContext(`${read('programming/book.js')}\n;({bin,bytes,sum,HEART})`, { TextEncoder });
@@ -40,37 +41,49 @@ test('ном: битийн тооцоо зөв, гарчгийн холбоос 
   const h = read('programming/index.html');
   for (const [, id] of h.matchAll(/href="#([^"]+)"/g)) assert.ok(h.includes(`id="${id}"`), id);
 });
-test('ном: алхам бүр дүр зурагтай, id бүр байгаа, шуугианд 2 түвшин алдахгүй', () => {
-  const h = read('programming/index.html'), js = read('programming/book.js');
-  const of = (c) => [...h.matchAll(new RegExp(`class="${c}"[^>]*data-s="([a-z]+)"`, 'g'))].map((m) => m[1]);
-  assert.ok(of('st').length > 5); assert.deepEqual(of('st'), of('sc'));
-  for (const [, id] of js.matchAll(/\$\('([\w-]+)'\)/g)) assert.ok(h.includes(`id="${id}"`), id);
-  const { signal, letter } = vm.runInNewContext(`${js}\n;({signal,letter})`, { TextEncoder }), bad = (n, a) => signal(n, a).filter((x) => x.bad).length;
+test('программчлал: алхам бүр дүр зурагтай, id бүр байгаа, заавартай (ASK)', () => {
+  PAGES.forEach((p, n) => {
+    const h = read(p), js = read(LOGIC[n]), of = (c) => [...h.matchAll(new RegExp(`class="${c}(?: dn)?"[^>]*data-s="([a-z]+)"`, 'g'))].map((m) => m[1]);
+    assert.ok(of('st').length > 4, p); assert.deepEqual(of('st'), of('sc'));
+    for (const [, id] of js.matchAll(/\$\('([\w-]+)'\)/g)) assert.ok((h + read('programming/stage.js')).includes(`id="${id}"`), `${p}: ${id}`);
+    const a = js.slice(js.indexOf('const ASK')); for (const s of of('sc')) assert.match(a, new RegExp(`\\n    ${s}: \\['`), s);
+  });
+});
+test('программчлал: шуугианд 2 түвшин алдахгүй', () => {
+  const { signal, letter } = vm.runInNewContext(`${read('programming/book.js')}\n;({signal,letter})`, { TextEncoder }), bad = (n, a) => signal(n, a).filter((x) => x.bad).length;
   assert.equal(bad(2, .4), 0); assert.equal(bad(10, 0), 0); assert.ok(bad(10, .4) > 5);
   assert.equal(letter(65), 'A'); assert.equal(letter(65 ^ 32), 'a'); assert.equal(letter(200), '');
 });
+test('программчлал: «Сэдвүүд» цонхны нэр, хаяг хуудас бүртэйгээ таарна', () => {
+  const T2 = vm.runInNewContext(`${read('programming/stage.js')}\n;TOPICS`); assert.equal(T2.length, PAGES.length);
+  T2.forEach((t, n) => {
+    const h = read(PAGES[n]), st = [...h.matchAll(/<section class="st(?: dn)?" data-s="([a-z]+)"><h2>(.*?)<\/h2>/g)].map((m) => [m[1], m[2]]);
+    assert.equal(JSON.stringify(t.s.slice(0, st.length)), JSON.stringify(st)); for (const [k] of t.s.slice(st.length)) assert.match(read(LOGIC[n]), new RegExp(`\\), '${k}'\\]`));
+    for (const [k] of t.s) assert.ok(!h.includes(`id="${k}"`), `${k}: id-тай давхцвал хөтөч өөрөө гүйлгэнэ`);
+  });
+});
+test('программчлал: «Код гэж юу вэ?»-ийн машины код, тоо, алхам зөв', () => {
+  const { machine, flips, walk, acc } = vm.runInNewContext(`${read('programming/kod.js')}\n;({machine,flips,walk,acc})`);
+  assert.equal(machine(5).map((b) => b.toString(16).padStart(2, '0')).join(' '), 'b8 05 00 00 00 83 c0 03');
+  assert.equal(flips(5, 6), 2); assert.equal(flips(5, 4), 1); assert.match(walk(3), /1 дутлаа/); assert.match(walk(4), /ирлээ/); assert.match(walk(6), /мөргөлөө/); assert.equal(acc(5), '5-ыг');
+});
 test('программчлал: цаасан номын үг харагдах бичвэрт байхгүй', () => {
-  for (const p of ['programming/index.html', 'programming/lavlah/index.html']) assert.doesNotMatch(read(p), /гарчиг|гарчг|бүлэг|бүлг|лавлах[^"]|(^|[^а-яөүё])ном([^а-яөүё]|ын|ы|д|оо)/i, p);
-});
-test('программчлал: дүр зураг бүр зааварт (ASK) бичигдсэн', () => {
-  const js = read('programming/book.js'), a = js.slice(js.indexOf('const ASK'), js.indexOf('const ring'));
-  for (const [, s] of read('programming/index.html').matchAll(/class="sc" data-s="([a-z]+)"/g)) assert.match(a, new RegExp(`\\n    ${s}: \\['`), s);
-});
-test('программчлал: дэлгэцийн хаягийн нэр (#why) ямар ч id-тай давхцахгүй', () => {
-  const h = read('programming/index.html');
-  for (const n of ['kod', 'ner', ...[...h.matchAll(/class="st" data-s="([a-z]+)"/g)].map((m) => m[1])]) assert.ok(!h.includes(`id="${n}"`), n);
+  for (const p of [...PAGES, 'programming/lavlah/index.html', 'programming/stage.js', 'programming/kod.js']) assert.doesNotMatch(read(p).replace(/\/\*.*?\*\//gs, ''), /гарчиг|гарчг|бүлэг|бүлг|лавлах[^"]|(^|[^а-яөүё])ном([^а-яөүё]|ын|ы|д|оо)/i, p);
 });
 test('программчлал: «Гүнзгий» тайлбар бүр эх сурвалжтай, нүүр ба төгсгөлийн үг нэг', () => {
-  const h = read('programming/index.html'), js = read('programming/book.js');
-  const deep = [...h.matchAll(/<div class="deep" hidden>(.*?)<\/div><\/section>/gs)];
-  assert.equal(deep.length, [...h.matchAll(/class="st" data-s/g)].length);
-  for (const [, d] of deep) assert.match(d, /<p class="src">Эх сурвалж: <a href="https:/);
+  for (const p of PAGES) {
+    const h = read(p), deep = [...h.matchAll(/<div class="deep" hidden>(.*?)<\/div><\/section>/gs)];
+    assert.equal(deep.length, [...h.matchAll(/class="st(?: dn)?" data-s/g)].length);
+    for (const [, d] of deep) assert.match(d, /<p class="src">Эх сурвалж: <a href="https:/);
+  }
+  const js = read('programming/book.js');
   assert.ok(js.includes("bytes('КОД')") && js.includes("WORD = 'КОД'"));
 });
 test('программчлал: нэр томьёо анх гарахдаа англи бичлэгтэй', () => {
   const h = read('programming/index.html'), body = h.slice(h.indexOf('id="txt"'), h.indexOf('id="dec"')).replace(/<h2>.*?<\/h2>/g, '');
   for (const [mn, en] of [['процессор', 'processor'], ['транзистор', 'transistor'], ['байт', 'byte'], ['пиксел', 'pixel']]) assert.equal(body.slice(body.indexOf(mn)).indexOf(`${mn} (${en})`), 0, mn);
   assert.ok(body.includes('бит (bit)') && body.includes('программ (program)'));
+  const k = read('programming/kod/index.html'); for (const x of ['Код (code)', 'алгоритм (algorithm)', 'хувьсагч (variable)', 'компилятор (compiler)', 'интерпретатор (interpreter)']) assert.ok(k.includes(x), x);
   for (const c of C) assert.ok(c.e, c.n);
   assert.equal(K.S[0], 'Сан (library)');
 });
