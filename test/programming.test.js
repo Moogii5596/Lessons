@@ -27,7 +27,8 @@ test('программчлал: хуудас бүр inline script, гадны х
   const sw = read('sw.js');
   for (const p of ['programming/index.html', 'programming/lavlah/index.html']) {
     const h = read(p);
-    assert.ok(!/<script>|https?:\/\/|\son\w+=/.test(h), p);
+    /* <a href> холбоос CSP-д саадгүй; бусад гадны хаяг (зураг, фонт, script) ажиллахгүй */
+    assert.ok(!/<script>|https?:\/\/|\son\w+=/.test(h.replace(/<a href="https:\/\/[^"]+" target="_blank" rel="noopener">/g, '')), p);
     for (const [, a, b] of h.matchAll(/(?:src|href)="\/([^"]+)"|url\(\/([^)]+)\)/g)) assert.ok(fs.existsSync(`${__dirname}/../${a || b}`), `${p}: ${a || b}`);
   }
   for (const f of ['programming', 'programming/lavlah', 'programming/book.js', 'programming/data.js', 'programming/app.js']) assert.ok(sw.includes(`'${f}'`), f);
@@ -57,5 +58,12 @@ test('программчлал: дүр зураг бүр зааварт (ASK) б
 });
 test('программчлал: дэлгэцийн хаягийн нэр (#why) ямар ч id-тай давхцахгүй', () => {
   const h = read('programming/index.html');
-  for (const n of ['last', ...[...h.matchAll(/class="st" data-s="([a-z]+)"/g)].map((m) => m[1])]) assert.ok(!h.includes(`id="${n}"`), n);
+  for (const n of ['kod', 'ner', ...[...h.matchAll(/class="st" data-s="([a-z]+)"/g)].map((m) => m[1])]) assert.ok(!h.includes(`id="${n}"`), n);
+});
+test('программчлал: «Гүнзгий» тайлбар бүр эх сурвалжтай, нүүр ба төгсгөлийн үг нэг', () => {
+  const h = read('programming/index.html'), js = read('programming/book.js');
+  const deep = [...h.matchAll(/<div class="deep" hidden>(.*?)<\/div><\/section>/gs)];
+  assert.equal(deep.length, [...h.matchAll(/class="st" data-s/g)].length);
+  for (const [, d] of deep) assert.match(d, /<p class="src">Эх сурвалж: <a href="https:/);
+  assert.ok(js.includes("bytes('КОД')") && js.includes("WORD = 'КОД'"));
 });
