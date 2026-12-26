@@ -37,7 +37,7 @@ if (typeof document !== 'undefined') {
   all('.b8').forEach((b) => { b.innerHTML = [128, 64, 32, 16, 8, 4, 2, 1].map((w) => `<div><button data-w="${w}" aria-label="${w}-ын бит"></button><small>${w}</small></div>`).join(''); b.onclick = (e) => { const w = e.target.dataset.w; if (w) set(v ^ +w); }; });
   const set = (n) => {
     v = n; all('.b8 button').forEach((b) => { const on = !!(v & b.dataset.w); press(b, on); b.textContent = +on; });
-    const c = letter(v); out('num', v); out('sum', `${sum(v)} = ${v}`); out('chr', c || '–');
+    const c = letter(v); out('num', v); out('chr', c || '–');
     out('chrt', c ? `${v} дугаар` : v > 127 ? `${v}: ASCII жагсаалтад байхгүй` : v === 32 ? '32: хоосон зай' : `${v}: удирдах тэмдэгт`);
     $('gray').style.background = `rgb(${v},${v},${v})`;
   };
@@ -81,12 +81,44 @@ if (typeof document !== 'undefined') {
   const to = (i) => (i < 0 ? jump($('top')) : i < steps.length ? jump(steps[i]) : jump($('end')));
   $('seg').innerHTML = steps.map(() => '<i></i>').join('');
   $('tl').innerHTML = steps.map((_, i) => `<li><button data-i="${i}"></button></li>`).join(''); all('#tl button').forEach((b, i) => { b.textContent = name(i); });
+  /* Тайзны заавар: эхлээд юу хийхийг хэлж, дарах зүйлийг анивчуулна; хүрсний дараа юу болсныг хэлнэ.
+     [заавар, анивчих зүйл, хариу] */
+  const w = (...n) => n.map((x) => `[data-w="${x}"]`).join();
+  const ASK = {
+    bit: ['Тойрог дээр дараарай', '#lamp', () => (lamp ? 'Асаалаа. Энэ бол 1' : 'Унтраалаа. Энэ бол 0')],
+    why: ['Доорх гулсуурыг баруун тийш чирээрэй', '#noise', () => { const b = signal(10, $('noise').value / 100).filter((p) => p.bad).length; return b ? `10 түвшин ${b} удаа андуурлаа. 2 түвшин андуурсангүй` : 'Одоохондоо алдаагүй. Цааш чирээрэй'; }],
+    num: ['8, 4, 1-ийг дараад 13 гаргаарай', w(8, 4, 1), () => (v === 13 ? '8 + 4 + 1 = 13. Боллоо' : v ? `${sum(v)}${v & (v - 1) ? ` = ${v}` : ''}. 13 болгож үзээрэй` : 'Бүгд унтарсан: 0')],
+    many: ['Доорх гулсуурыг баруун тийш чирээрэй', '#n', () => `${$('n').value} бит: ${2 ** $('n').value} өөр хослол`],
+    let: ['32-ыг дараарай', w(32), () => (v === 97 ? 'A жижиг a боллоо. Ганц л бит солигдсон' : letter(v) ? `${v} дугаар бол ${letter(v)}` : `${v} дугаарт үсэг алга`)],
+    text: ['Цагаан нүдэнд нэрээ бичээрэй', '#tx', () => ($('tx').value ? `${[...$('tx').value].length} тэмдэгт, ${bytes($('tx').value).length} байт` : 'Нэрээ бичээрэй')],
+    pic: ['Нүднүүд дээр дарж будаарай', '#px [data-y="7"]', (t) => (t.dataset.y ? `${+t.dataset.y + 1}-р мөрийн тоо ${pic[t.dataset.y]} боллоо` : 'Найман тоо бүгд өөрчлөгдлөө')],
+    col: ['Гурван гулсуурыг чирээрэй', '#rgb input', () => 'Дэвсгэр өөрчлөгдлөө. Гурван тоо, нэг өнгө'],
+    same: ['32-ыг дараарай', w(32), () => 'Нэг бит солиход гурвуулаа өөрчлөгдлөө'],
+  };
+  const ring = () => { all('.tap').forEach((x) => x.classList.remove('tap')); if (!ASK[now].t) all(`.sc.on :is(${ASK[now][1]})`).forEach((x) => { if (x.getAttribute('aria-pressed') !== 'true') x.classList.add('tap'); }); };
+  const ask = () => { ASK[now].t = 0; $('ask').classList.remove('done'); $('askt').textContent = ASK[now][0]; ring(); };
+  const did = (e) => {
+    const c = e.target.closest('.sc button,.sc input'); if (!c || (e.type === 'click' && c.matches('input'))) return;
+    demo = 0; const a = ASK[now], part = now === 'num' && v !== 13 && !a.won; if (v === 13) a.won = 1;
+    a.t = !part; $('askt').textContent = a[2](c); $('ask').classList.toggle('done', !part); ring();
+  };
+  stage.addEventListener('click', did); stage.addEventListener('input', did);
+  /* Гулсуур өөрөө нэг хөдөлж, чирдэг зүйл гэдгээ харуулна */
+  let demo = 0;
+  const show = (s) => {
+    demo = 0; const r = { why: 'noise', many: 'n' }[s]; if (!r || calm) return;
+    const el = $(r), from = +el.value, by = r === 'n' ? 2 : 12, id = (demo = performance.now());
+    const tick = (t) => { if (demo !== id) return; const k = (t - id - 700) / 1500; if (k > 0) { el.value = k < 1 ? from + by * Math.sin(Math.PI * k) : from; el.oninput(); } if (k < 1) requestAnimationFrame(tick); else demo = 0; };
+    requestAnimationFrame(tick);
+  };
+  stage.addEventListener('pointerdown', () => { demo = 0; });
+
   const enter = (s) => {
     if (s === now) return; now = s; const i = at(s);
     scenes.forEach((x) => { const on = x.dataset.s === s; x.classList.toggle('on', on); x.inert = !on; });
     [...$('seg').children].forEach((x, k) => x.classList.toggle('on', k <= i)); $('seg').setAttribute('aria-label', `${steps.length} санаанаас ${i + 1} дэх нь`);
     all('#tl button').forEach((b, k) => b.setAttribute('aria-current', k === i));
-    if (s === 'num') set(5); if (s === 'let' || s === 'same') set(65); paint();
+    if (s === 'num') set(0); if (s === 'let' || s === 'same') set(65); paint(); ask(); show(s);
   };
   let seen = -1; /* -1 нүүр, steps.length төгсгөл */
   const look = () => {
@@ -105,7 +137,7 @@ if (typeof document !== 'undefined') {
   $('txt').onclick = (e) => {
     const s = e.target.closest('.st'); if (!s || e.target.closest('details,a') || String(getSelection())) return;
     e.preventDefault();
-    const i = steps.indexOf(s), rest = (s.querySelector('details[open]') || s.querySelector('.do')).getBoundingClientRect().bottom + 12 - innerHeight;
+    const i = steps.indexOf(s), rest = (s.querySelector('details[open]') || s.querySelector(':scope > p:last-of-type')).getBoundingClientRect().bottom + 12 - innerHeight;
     if (i > seen) return to(i);
     if (rest > 8 && !e.target.closest('.fwd')) return scrollBy({ top: rest, behavior: calm ? 'auto' : 'smooth' });
     to(i + 1);

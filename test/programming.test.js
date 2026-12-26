@@ -51,3 +51,7 @@ test('ном: алхам бүр дүр зурагтай, id бүр байгаа,
 test('программчлал: цаасан номын үг харагдах бичвэрт байхгүй', () => {
   for (const p of ['programming/index.html', 'programming/lavlah/index.html']) assert.doesNotMatch(read(p), /гарчиг|гарчг|бүлэг|бүлг|лавлах[^"]|(^|[^а-яөүё])ном([^а-яөүё]|ын|ы|д|оо)/i, p);
 });
+test('программчлал: дүр зураг бүр зааварт (ASK) бичигдсэн', () => {
+  const js = read('programming/book.js'), a = js.slice(js.indexOf('const ASK'), js.indexOf('const ring'));
+  for (const [, s] of read('programming/index.html').matchAll(/class="sc" data-s="([a-z]+)"/g)) assert.match(a, new RegExp(`\\n    ${s}: \\['`), s);
+});
