@@ -28,7 +28,7 @@ if (typeof document !== 'undefined') {
     for (const [n, id, e] of [[2, 'w2', 'e2'], [10, 'w10', 'e10']]) {
       const s = signal(n, a), y = (v) => 92 - v * 84, rx = 3.6 * Math.min(1, ($(id).clientHeight || 1) / ($(id).clientWidth || 1)), ry = rx * ($(id).clientWidth || 1) / ($(id).clientHeight || 1);
       $(id).innerHTML = Array.from({ length: n }, (_, k) => `<path d="M0 ${y(k / (n - 1))}H100" stroke="#111" stroke-width=".7" opacity=".5"/>`).join('') + s.map((p, i) => (p.bad ? `<rect x="${3 + i * 9.6}" y="${y(p.v) - 4}" width="8" height="8" fill="#111"/>` : `<ellipse cx="${7 + i * 9.6}" cy="${y(p.v)}" rx="${rx}" ry="${ry}" fill="#fff" stroke="#111"/>`)).join('');
-      $(e).innerHTML = `<span>${n} түвшин</span><span>${s.filter((p) => p.bad).length} алдаа</span>`;
+      $(e).innerHTML = `<span>${n} сонголт</span><span>${s.filter((p) => p.bad).length} алдаа</span>`;
     }
   };
   $('noise').oninput = noise; addEventListener('resize', noise); noise();
@@ -69,7 +69,7 @@ if (typeof document !== 'undefined') {
   $('rgb').innerHTML = RGB.map(([i, n, x]) => `<div><label for="c${i}">${n}</label><input type="range" id="c${i}" min="0" max="255" value="${x}"><output id="o${i}"></output></div>`).join('');
   let now = '';
   const paint = () => {
-    const c = RGB.map(([i]) => +$(`c${i}`).value); RGB.forEach(([i], k) => { $(`o${i}`).textContent = c[k]; }); $('hex').textContent = `#${c.map((x) => x.toString(16).padStart(2, '0')).join('')}`;
+    const c = RGB.map(([i]) => +$(`c${i}`).value); RGB.forEach(([i], k) => { $(`o${i}`).textContent = c[k]; }); $('hex').textContent = c.join(' · ');
     const lin = c.map((x) => (x / 255 <= .04045 ? x / 255 / 12.92 : ((x / 255 + .055) / 1.055) ** 2.4)), dark = lin[0] * .2126 + lin[1] * .7152 + lin[2] * .0722 < .179;
     if (now === 'col') { stage.style.setProperty('--st', `rgb(${c})`); stage.style.setProperty('--on', dark ? '#fff' : '#111'); } else { stage.style.removeProperty('--st'); stage.style.removeProperty('--on'); }
   };
@@ -85,13 +85,13 @@ if (typeof document !== 'undefined') {
   const w = (...n) => n.map((x) => `[data-w="${x}"]`).join();
   const ASK = {
     bit: ['Тойрог дээр дараарай', '#lamp', () => (lamp ? 'Асаалаа. Энэ бол 1' : 'Унтраалаа. Энэ бол 0')],
-    why: ['Доорх гулсуурыг баруун тийш чирээрэй', '#noise', () => { const b = signal(10, $('noise').value / 100).filter((p) => p.bad).length; return b ? `10 түвшин ${b} удаа андуурлаа. 2 түвшин андуурсангүй` : 'Одоохондоо алдаагүй. Цааш чирээрэй'; }],
+    why: ['Доорх гулсуурыг баруун тийш чирээрэй', '#noise', () => { const b = signal(10, $('noise').value / 100).filter((p) => p.bad).length; return b ? `10 сонголттой нь ${b} удаа андуурлаа. 2-той нь андуурсангүй` : 'Одоохондоо алдаагүй. Цааш чирээрэй'; }],
     num: ['8, 4, 1-ийг дараад 13 гаргаарай', w(8, 4, 1), () => (v === 13 ? '8 + 4 + 1 = 13. Боллоо' : v ? `${sum(v)}${v & (v - 1) ? ` = ${v}` : ''}. 13 болгож үзээрэй` : 'Бүгд унтарсан: 0')],
     many: ['Доорх гулсуурыг баруун тийш чирээрэй', '#n', () => `${$('n').value} бит: ${2 ** $('n').value} өөр хослол`],
     let: ['32-ыг дараарай', w(32), () => (v === 97 ? 'A жижиг a боллоо. Ганц л бит солигдсон' : letter(v) ? `${v} дугаар бол ${letter(v)}` : `${v} дугаарт үсэг алга`)],
     text: ['Цагаан нүдэнд нэрээ бичээрэй', '#tx', () => ($('tx').value ? `${[...$('tx').value].length} тэмдэгт, ${bytes($('tx').value).length} байт` : 'Нэрээ бичээрэй')],
     pic: ['Нүднүүд дээр дарж будаарай', '#px [data-y="7"]', (t) => (t.dataset.y ? `${+t.dataset.y + 1}-р мөрийн тоо ${pic[t.dataset.y]} боллоо` : 'Найман тоо бүгд өөрчлөгдлөө')],
-    col: ['Гурван гулсуурыг чирээрэй', '#rgb input', () => 'Дэвсгэр өөрчлөгдлөө. Гурван тоо, нэг өнгө'],
+    col: ['Гурван гулсуурыг чирээрэй', '#rgb input', () => 'Дэвсгэр өөрчлөгдлөө. Гурван тоо нэг өнгө болов'],
     same: ['32-ыг дараарай', w(32), () => 'Нэг бит солиход гурвуулаа өөрчлөгдлөө'],
   };
   const ring = () => { all('.tap').forEach((x) => x.classList.remove('tap')); if (!ASK[now].t) all(`.sc.on :is(${ASK[now][1]})`).forEach((x) => { if (x.getAttribute('aria-pressed') !== 'true') x.classList.add('tap'); }); };
@@ -180,10 +180,10 @@ if (typeof document !== 'undefined') {
     const b = e.target.closest('button'); if (!b) return; const r = +b.dataset.r, n = r >> 1; open.add(r); read();
     const both = open.has(n * 2) && open.has(n * 2 + 1), won = open.size === all6.length;
     $('dask').classList.toggle('done', both);
-    $('daskt').textContent = won ? '«КОД». Чи 48 битийг өөрөө уншлаа' : both ? `${all6[n * 2]} ба ${all6[n * 2 + 1]} нийлээд ${WORD[n]}. Үлдсэнийг нь нээгээрэй` : `${sum(all6[r])} = ${all6[r]}. Одоо хосыг нь дараарай`;
+    $('daskt').textContent = won ? '«КОД». Чи 48 битийг өөрөө уншлаа' : both ? `${all6[n * 2]}, ${all6[n * 2 + 1]} хосоороо ${WORD[n]} үсгийг заана. Үлдсэнийг нь нээгээрэй` : `${sum(all6[r])} = ${all6[r]}. Одоо хосыг нь дараарай`;
   };
   read(); $('dnext').onclick = () => go(seen + 1);
-  $('dhow').onclick = () => { $('moret').innerHTML = '<h2>48 нүдийг яаж уншдаг вэ?</h2><p>Нэг мөр бол найман бит, өөрөөр хэлбэл нэг байт. Хар нүд бол 1, хоосон нүд бол 0. Хар нүднүүдийн үнийг (128, 64, 32 гэх мэт) нэмэхэд мөрийн тоо гарна.</p><p>Кирилл үсэг UTF-8 дүрмээр хоёр байт эзэлдэг. Тиймээс хоёр мөр нийлж нэг үсэг болно: зургаан мөр, гурван үсэг.</p>'; $('more').showModal(); };
+  $('dhow').onclick = () => { $('moret').innerHTML = '<h2>48 нүдийг яаж уншдаг вэ?</h2><p>Нэг мөр бол найман бит, өөрөөр хэлбэл нэг байт. Хар нүд бол 1, хоосон нүд бол 0. Хар нүднүүдийн үнийг (128, 64, 32 гэх мэт) нэмэхэд мөрийн тоо гарна.</p><p>Кирилл үсэг UTF-8 дүрмээр хоёр байт эзэлдэг. Тиймээс хоёр мөрийг хосоор нь уншина, хооронд нь нэмдэггүй. Зургаан мөр, гурван үсэг.</p>'; $('more').showModal(); };
 
   /* Нэрийн битийн зураг. Нэр хадгалагдахгүй, илгээгдэхгүй; «хадгалах» нь зөвхөн утсанд нь PNG татна */
   const nameArt = () => {
