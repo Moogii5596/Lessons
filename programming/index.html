@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="mn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Программчлал: амьд ном</title>
-<meta name="description" content="Программчлалын тухай монгол хэлээрх интерактив вэб ном. 1-р бүлэг: гүйлгэх тусам битүүд тоо, үсэг, зураг, өнгө болж хувирна.">
+<title>Программчлал: гараараа ойлгох нь</title>
+<meta name="description" content="Программчлалын тухай монгол хэлээрх интерактив тайлбар. Дарж цааш явахад битүүд тоо, үсэг, зураг, өнгө болж хувирна.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/192.png">
 <meta name="theme-color" content="#ff4a1c">
@@ -32,9 +32,9 @@ button{min-height:44px;padding:8px 14px;border:2px solid;background:none;cursor:
 </style>
 <header class="cover" id="top">
 <a href="/">Миний хичээл рүү буцах</a>
-<div id="art" role="img" aria-label="48 битээр бичсэн НОМ гэсэн үг"></div>
-<div class="t"><h1>Программчлал</h1><p>Энэ 48 нүд бол «НОМ» гэсэн үг. Яагаад гэдгийг мэдэхийн тулд нээгээд, бичвэр дээр дарж цааш яваарай.</p></div>
-<div class="go"><button class="main" id="start">1-р бүлгийг нээх</button><button id="toc0">Гарчиг</button></div>
+<div id="art" role="img" aria-label="48 битээр бичсэн КОД гэсэн үг"></div>
+<div class="t"><h1>Программчлал</h1><p>Энэ 48 нүд бол «КОД» гэсэн үг. Яагаад гэдгийг мэдэхийн тулд нээгээд, бичвэр дээр дарж цааш яваарай.</p></div>
+<div class="go"><button class="main" id="start">Эхлэх</button><button id="toc0">Сэдвүүд</button></div>
 </header>
 
 <style>
@@ -65,14 +65,14 @@ button{min-height:44px;padding:8px 14px;border:2px solid;background:none;cursor:
 </style>
 <main class="ch" id="b1">
 <div class="stage" id="stage">
-<div class="bar"><button id="toc1">Гарчиг</button><div id="seg" role="img"></div><button id="next" aria-label="Дараагийн санаа" hidden><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button></div>
+<div class="bar"><button id="toc1">Сэдвүүд</button><div id="seg" role="img"></div><button id="next" aria-label="Дараагийн санаа" hidden><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button></div>
 <div class="view">
 <div class="sc" data-s="bit"><button id="lamp" aria-pressed="false" aria-label="Бит">0</button><output id="lampt"></output></div>
 <div class="sc" data-s="why"><div class="two"><div><svg id="w2" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><output id="e2"></output></div><div><svg id="w10" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><output id="e10"></output></div></div><label for="noise">Шуугианыг нэмэх</label><input type="range" id="noise" min="0" max="40" value="4"></div>
 <div class="sc" data-s="num"><output class="huge" data-o="num"></output><div class="b8"></div><div class="acts"><button id="plus">+1</button><button id="clr">Тэглэх</button><output data-o="sum" style="align-self:center"></output></div></div>
 <div class="sc" data-s="many"><div class="pair"><div id="dots" aria-hidden="true"></div><output id="nc"></output></div><label for="n">Битийн тоо: <output id="nn"></output></label><input type="range" id="n" min="1" max="8" value="1"></div>
 <div class="sc" data-s="let"><output class="huge" data-o="chr"></output><div class="b8"></div><output data-o="chrt"></output></div>
-<div class="sc" data-s="text"><label for="tx">Үг бичээрэй</label><input type="text" id="tx" value="Ном" maxlength="8" autocomplete="off" spellcheck="false"><div id="txo"></div><output id="txs"></output></div>
+<div class="sc" data-s="text"><label for="tx">Үг бичээрэй</label><input type="text" id="tx" value="Код" maxlength="8" autocomplete="off" spellcheck="false"><div id="txo"></div><output id="txs"></output></div>
 <div class="sc" data-s="pic"><div id="px"></div><div class="acts"><button id="inv">Эсрэгээр нь</button><button id="wipe">Арилгах</button></div></div>
 <div class="sc" data-s="col"><output id="hex"></output><div id="rgb"></div></div>
 <div class="sc" data-s="same"><div class="tri"><div><output data-o="num"></output></div><div><output data-o="chr"></output></div><div id="gray"></div><span>тоо</span><span>үсэг</span><span>өнгө</span></div><div class="b8"></div></div>
@@ -101,19 +101,19 @@ dialog ol{list-style:none;padding:0}dialog #tl{margin:12px 0 20px}#tl button{wid
 <section class="st" id="s-num" data-s="num"><h2>Найман бит нийлээд тоо болно</h2><p>Орон бүр өмнөхөөсөө <strong>хоёр дахин</strong> их үнэтэй: 1, 2, 4, 8 гэх мэт. Асаалттай орнуудаа нэмэхэд тоо гарна. Найман битийг <strong>байт</strong> гэнэ.</p><p class="do">13-ыг гаргаад үзээрэй. Дараа нь 255-ыг.</p><details><summary>Гүнзгий: бидний тоо ч ийм</summary><p>Өдөр тутмын тоонд орон бүр арав дахин өсдөг: нэгж, аравт, зуут. Битэд ердөө хоёр дахин өснө. Зарчим нь нэг. «+1» дээр дараалан дарвал битүүд машины гүйлт хэмжигч шиг ээлжилж солигдоно.</p></details><button class="fwd">Цааш</button></section>
 <section class="st" id="s-many" data-s="many"><h2>Нэг бит нэмэхэд боломж хоёр дахин өснө</h2><p>Найман бит <strong>256 өөр утга</strong> гаргана: 0-ээс 255 хүртэл. 32 бит бол дөрвөн тэрбум гаруй.</p><p class="do">Битийн тоог 1-ээс 8 хүртэл гулсуулаарай.</p><details><summary>Гүнзгий: том тоог яадаг вэ</summary><p>255-аас том тоо хэрэгтэй бол хэд хэдэн байтыг залгана. Хоёр байт 65 536, дөрвөн байт 4 294 967 296 өөр утга гаргана.</p></details><button class="fwd">Цааш</button></section>
 <section class="st" id="s-let" data-s="let"><h2>Үсэг бол тохиролцсон дугаар</h2><p>Компьютерт үсэг байхгүй. Хүмүүс үсэг бүрд дугаар өгөхөөр <strong>тохирсон</strong>. Латин A бол 65.</p><p class="do">32-ын битийг дараарай. A жижиг a болно.</p><details><summary>Гүнзгий: энэ санаатай хийсэн үү</summary><p>Тийм. ASCII гэдэг хуучин жагсаалтад том, жижиг латин үсгийг яг 32-ын зөрүүтэй байрлуулсан. Ингэснээр ганц бит солиход л үсгийн хэмжээ солигдоно. 0-ээс 31 хүртэлх болон 127 дугаар нь үсэг биш, удирдах тэмдэгт.</p></details><button class="fwd">Цааш</button></section>
-<section class="st" id="s-text" data-s="text"><h2>Кирилл үсэгт хоёр байт хэрэгтэй</h2><p>Дэлхийн бичгүүдийн тэмдэгтийг дугаарласан жагсаалтыг <strong>Unicode</strong> гэдэг. Кирилл А бол 1040. Нэг байтад багтахгүй.</p><p class="do">Нэрээ бичээрэй. Бичсэн зүйл чинь эндээс гарахгүй.</p><details><summary>Гүнзгий: яагаад нууц үг таардаггүй вэ</summary><p>Кирилл А, латин A хоёр нүдэнд ижил ч компьютерт огт өөр тоо. Гарын хэлээ солиогүйгээс болж нууц үг, хайлт таарахгүй байх нь үүнтэй холбоотой. Дугаарыг байт болгох түгээмэл дүрмийг UTF-8 гэдэг: латин үсэг нэг байт, кирилл үсэг хоёр байт. «НОМ» гэж томоор бичвэл номын нүүрний 48 нүд гарна.</p></details><button class="fwd">Цааш</button></section>
+<section class="st" id="s-text" data-s="text"><h2>Кирилл үсэгт хоёр байт хэрэгтэй</h2><p>Дэлхийн бичгүүдийн тэмдэгтийг дугаарласан жагсаалтыг <strong>Unicode</strong> гэдэг. Кирилл А бол 1040. Нэг байтад багтахгүй.</p><p class="do">Нэрээ бичээрэй. Бичсэн зүйл чинь эндээс гарахгүй.</p><details><summary>Гүнзгий: яагаад нууц үг таардаггүй вэ</summary><p>Кирилл А, латин A хоёр нүдэнд ижил ч компьютерт огт өөр тоо. Гарын хэлээ солиогүйгээс болж нууц үг, хайлт таарахгүй байх нь үүнтэй холбоотой. Дугаарыг байт болгох түгээмэл дүрмийг UTF-8 гэдэг: латин үсэг нэг байт, кирилл үсэг хоёр байт. «КОД» гэж томоор бичвэл эхний дэлгэцийн 48 нүд гарна.</p></details><button class="fwd">Цааш</button></section>
 <section class="st" id="s-pic" data-s="pic"><h2>Зураг бол будсан, будаагүй нүд</h2><p>Нэг нүдийг <strong>пиксел</strong> гэнэ. Будсан бол 1, будаагүй бол 0. Найман нүдтэй мөр бүр <strong>яг нэг байт</strong>.</p><p class="do">Нүднүүд дээр дарж өөрийн зургаа зураарай.</p><details><summary>Гүнзгий: баруун талын тоонууд</summary><p>Тэр найман тоо бол зураг чинь өөрөө. Хэн нэгэнд энэ найман тоог хэлэхэд тэр хүн зургийг чинь яг хэвээр нь сэргээж чадна. Файл илгээх гэдэг үндсэндээ энэ.</p></details><button class="fwd">Цааш</button></section>
 <section class="st" id="s-col" data-s="col"><h2>Өнгө бол гурван тоо</h2><p>Пиксел бүр улаан, ногоон, цэнхэр гэрэлтэй. Тус бүрийн хүч <strong>нэг байт</strong>. Гурван байт нийлээд 16 сая гаруй өнгө гаргана.</p><p class="do">Гулсуулаад дэлгэцийн дэвсгэрийг өөрөө будаарай.</p><details><summary>Гүнзгий: зураг яагаад том файл вэ</summary><p>12 мегапикселийн зураг 12 сая пикселтэй, пиксел бүр нь 3 байт тул 36 мегабайт болно. Хоёр мянган кирилл үсэгтэй бичвэр ердөө 4 килобайт орчим. Утас зургийг JPEG зэрэг аргаар шахаж, хэд дахин багасгаж хадгалдаг. # тэмдэгтэй бичлэг бол яг тэр гурван байтыг вэб кодод товчлон бичдэг хэлбэр.</p></details><button class="fwd">Цааш</button></section>
 <section class="st" id="s-same" data-s="same"><h2>Битүүд өөрсдөө ямар ч утгагүй</h2><p>Ижил найман бит тоо ч, үсэг ч, өнгө ч байж болно. <strong>Аль нь болохыг программ шийднэ.</strong></p><p class="do">Бит солиод гурвуулаа зэрэг хувирахыг хараарай.</p><details><summary>Гүнзгий: эвдэрсэн мэт бичвэр</summary><p>Монгол бичвэр заримдаа «Ð¡Ð°Ð¹Ð½» маягийн юм болчихдог. Файл эвдрээгүй. UTF-8 байтуудыг өөр дүрмээр уншсан байна.</p></details><button class="fwd">Цааш</button></section>
 </div></main>
 
-<section id="end"><div><h2>Тэгвэл программ өөрөө юу вэ?</h2><p>Тэр ч бас битүүд. Гэхдээ «юу хийх вэ» гэдгийг заасан битүүд. Хүн үүнийг 0, 1-ээр бичихэд хэтэрхий хэцүү учраас код гэдэг зүйлийг зохиосон.</p><p>2-р бүлэг «Код гэж юу вэ?» үүнээс эхэлнэ. Одоогоор бичээгүй байна.</p><div class="go"><button id="again">1-р бүлгийн эхэнд очих</button><button id="toc2">Гарчиг</button></div></div></section>
+<section id="end"><div><h2>Тэгвэл программ өөрөө юу вэ?</h2><p>Тэр ч бас битүүд. Гэхдээ «юу хийх вэ» гэдгийг заасан битүүд. Хүн үүнийг 0, 1-ээр бичихэд хэтэрхий хэцүү учраас код гэдэг зүйлийг зохиосон.</p><p>Дараагийн сэдэв «Код гэж юу вэ?» үүнээс эхэлнэ. Одоогоор бэлэн болоогүй байна.</p><div class="go"><button id="again">Эхнээс нь дахин үзэх</button><button id="toc2">Сэдвүүд</button></div></div></section>
 
-<dialog id="toc" aria-labelledby="tt"><div><div class="h"><h2 id="tt">Гарчиг</h2><button id="shut">Хаах</button></div>
+<dialog id="toc" aria-labelledby="tt"><div><div class="h"><h2 id="tt">Сэдвүүд</h2><button id="shut">Хаах</button></div>
 <label class="sw" for="deep"><input type="checkbox" id="deep">Гүнзгий тайлбарыг бүгдийг нь нээх</label>
-<p><strong>1. Компьютер юу ойлгодог вэ?</strong></p><ol id="tl"></ol>
-<p><strong>Бичээгүй бүлгүүд</strong></p><ol class="later"><li>2. Код гэж юу вэ?</li><li>3. Бараг бүх хэлэнд байдаг ойлголтууд</li><li>4. Яагаад ийм олон хэл байдаг вэ?</li><li>5. Framework, сан, хэрэгсэл</li><li>6. Вэб, апп хэрхэн бүтдэг вэ?</li></ol>
-<p><a href="/programming/lavlah">Лавлах: 23 хэл, framework, сангийн мод</a></p><p style="margin-top:12px"><a href="/">Миний хичээл рүү буцах</a></p></div></dialog>
+<p><strong>Компьютер юу ойлгодог вэ?</strong></p><ol id="tl"></ol>
+<p><strong>Дараа нэмэгдэх</strong></p><ol class="later"><li>Код гэж юу вэ?</li><li>Бараг бүх хэлэнд байдаг ойлголтууд</li><li>Яагаад ийм олон хэл байдаг вэ?</li><li>Framework, сан, хэрэгсэл</li><li>Вэб, апп хэрхэн бүтдэг вэ?</li></ol>
+<p><a href="/programming/lavlah">Хэлнүүд: 23 хэл, framework, сангийн мод</a></p><p style="margin-top:12px"><a href="/">Миний хичээл рүү буцах</a></p></div></dialog>
 <script src="/programming/book.js"></script>
 <script src="/pwa.js"></script>
 </body></html>
