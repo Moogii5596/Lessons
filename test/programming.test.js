@@ -90,8 +90,10 @@ test('программчлал: нэр томьёо анх гарахдаа ан
 });
 test('программчлал: сагсны код, шооны цэг, хайлт зөв; сэдвүүд хоорондоо холбогдсон', () => {
   const get = (f, n) => vm.runInNewContext(`${read(`programming/${f}.js`)}\n;({${n}})`);
-  const { trace } = get('oilgolt', 'trace'), last = (a) => a[a.length - 1][1];
+  const { trace, tell } = get('oilgolt', 'trace,tell'), last = (a) => a[a.length - 1][1];
   assert.equal(last(trace([1500, 3200])), 6700); assert.equal(last(trace([1500, 3200, 2500])), 7200); assert.equal(last(trace([])), 2000); assert.equal(last(trace([2500, 2500])), 5000);
+  for (const s of [[1500, 3200], [], [5000]]) for (const r of trace(s)) assert.doesNotMatch(tell(r), /undefined|NaN|null/);
+  assert.equal(tell(trace([1500, 3200])[5]), '1500 дээр 3200 нэмээд 4700 боллоо');
   get('san', 'DICE').DICE.forEach((d, i) => assert.equal(d.length, i + 1)); assert.equal(get('web', 'over').over(5000).length, 2);
   const url = (p) => `/${p.replace('/index.html', '')}`;
   PAGES.forEach((p, i) => { const js = read(LOGIC[i]); if (PAGES[i + 1]) assert.ok(js.includes(`next: '${url(PAGES[i + 1])}'`), p); if (i) { const m = js.match(/prev: '([^#]+)#([a-z]+)'/); assert.equal(m[1], url(PAGES[i - 1])); assert.ok(new RegExp(`data-s="${m[2]}"`).test(read(PAGES[i - 1])) || read(LOGIC[i - 1]).includes(`'${m[2]}']`), m[2]); } });
