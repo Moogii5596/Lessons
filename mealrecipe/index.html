@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Хоолны жор: алхам алхмаар</title>
+<meta name="description" content="Монгол, гадаад хоолны жор. Дээр нь хийх заавар хөдөлгөөнт зургаар, доор нь алхам алхмаар. Порцоор худалдан авалтын жагсаалт гарна.">
+<link rel="icon" href="/icons/192.png">
+<meta name="theme-color" content="#ffc21a">
+<link rel="stylesheet" href="/mealrecipe/style.css">
+</head><body>
+<header class="w"><a href="/">Миний хичээл рүү буцах</a><h1>Хоолны жор</h1><p>Хоолоо сонгоод алхам алхмаар хий. Порцоо сонговол авах зүйлсийг жагсааж өгнө.</p></header>
+<nav aria-label="Үндсэн цэс"><div class="w"><button data-tab="hool" id="t-hool">Хоол</button><button data-tab="jagsaalt" id="t-jagsaalt">Жагсаалт</button><button data-tab="huns" id="t-huns">Надад байгаа</button></div></nav>
+<main class="w">
+<section id="s-hool"><div style="margin:14px 0 8px"><input type="search" id="q" placeholder="Хоол эсвэл орцоор хайх" aria-label="Хоол хайх"></div><div class="row f" id="filt"></div><div class="grid" id="dishes"></div></section>
+<section id="s-jagsaalt" hidden></section>
+<section id="s-huns" hidden><h2>Гэрт чинь юу байна?</h2><p>Байгаа хүнсээ дар. Хийж болох хоол доор нь гарна.</p><input type="search" id="pq" placeholder="Хүнс хайх" aria-label="Хүнс хайх"><div id="pan"></div><div id="res"></div></section>
+</main>
+<div id="cook" role="dialog" aria-modal="true" aria-label="Хоол хийх заавар" hidden></div>
+<button id="pill" hidden></button>
+<script src="/mealrecipe/data.js"></script>
+<script src="/mealrecipe/art.js"></script>
+<script src="/mealrecipe/app.js"></script>
+</body></html>
