@@ -67,3 +67,10 @@ test('программчлал: «Гүнзгий» тайлбар бүр эх с
   for (const [, d] of deep) assert.match(d, /<p class="src">Эх сурвалж: <a href="https:/);
   assert.ok(js.includes("bytes('КОД')") && js.includes("WORD = 'КОД'"));
 });
+test('программчлал: нэр томьёо анх гарахдаа англи бичлэгтэй', () => {
+  const h = read('programming/index.html'), body = h.slice(h.indexOf('id="txt"'), h.indexOf('id="dec"')).replace(/<h2>.*?<\/h2>/g, '');
+  for (const [mn, en] of [['процессор', 'processor'], ['транзистор', 'transistor'], ['байт', 'byte'], ['пиксел', 'pixel']]) assert.equal(body.slice(body.indexOf(mn)).indexOf(`${mn} (${en})`), 0, mn);
+  assert.ok(body.includes('бит (bit)') && body.includes('программ (program)'));
+  for (const c of C) assert.ok(c.e, c.n);
+  assert.equal(K.S[0], 'Сан (library)');
+});
