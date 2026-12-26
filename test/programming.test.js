@@ -1,0 +1,31 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, 'utf8');
+const { L, X, Y, K, T, G, Z, C } = vm.runInNewContext(`${read('programming/data.js')}\n;({L,X,Y,K,T,G,Z,C})`);
+const names = Object.values(X).flatMap((gs) => gs.flatMap((g) => g.split('|')[1].split(';').map((x) => x.slice(0, x.indexOf('=')))));
+
+test('программчлал: модны хэл бүр агуулгатай, зорилго бүр байгаа хэл рүү заана', () => {
+  const used = new Set(T.flatMap(([, s]) => s.split(' ')));
+  assert.deepEqual([...used].sort(), Object.keys(L).sort());
+  for (const i of used) { assert.equal(L[i].length, 6, i); assert.ok(X[i].length, i); }
+  for (const [n, s] of G) for (const i of s.split(' ')) assert.ok(L[i], `${n}: ${i}`);
+});
+test('программчлал: нэр бүр тайлбартай, дотоод хэсэг бүр модонд байгаа', () => {
+  for (const [i, gs] of Object.entries(X)) for (const g of gs) { const [k, v] = g.split('|'); assert.ok(K[k] || k.length > 1, `${i}: ${k}`); for (const x of v.split(';')) assert.match(x, /^[^=]+=.+/, `${i}: ${x}`); }
+  for (const [n, parts] of Object.entries(Y)) { assert.ok(names.includes(n), n); for (const q of parts) assert.ok(q.length === 3 && q.every(Boolean), n); }
+});
+test('программчлал: токенууд нийлээд мөрөө бүрдүүлнэ', () => { for (const [n, tk, line] of Z) assert.equal(tk.map((x) => x[0]).join(''), line.replace(/ /g, ''), n); });
+test('программчлал: JavaScript жишээг ажиллуулахад зөв хариулт гарна', () => {
+  for (const c of C) {
+    const out = []; vm.runInNewContext(c.js, { console: { log: (x) => out.push(String(x)) } });
+    assert.equal(c.id === 'loop' ? `${out.length} удаа` : out.join(), c.a[c.k], c.n);
+  }
+});
+test('программчлал: inline script, гадны хаяггүй (CSP), интернэтгүй үед нээгдэнэ', () => {
+  const h = read('programming/index.html'), sw = read('sw.js');
+  assert.ok(!/<script>|https?:\/\/|\son\w+=/.test(h));
+  for (const [, f] of h.matchAll(/(?:src|href)="\/([^"]+)"|url\(\/([^)]+)\)/g)) if (f) assert.ok(fs.existsSync(`${__dirname}/../${f}`), f);
+  for (const f of ["'programming'", "'programming/data.js'", "'programming/app.js'"]) assert.ok(sw.includes(f), f);
+});
