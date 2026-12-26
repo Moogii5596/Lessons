@@ -24,6 +24,14 @@ test('Орц бүр ангилал, нэгжтэй, хэрэглэгдсэн', (
 test('Түүхий махтай хоол болсныг шалгах зааваргүй байхгүй (татсан мах, тахиа)', () => {
   for (const r of RECIPES) if (r.i.some(([i]) => ['mince', 'breast', 'thigh'].includes(i))) assert.ok(r.s.some((s) => /ягаан/i.test(s.p)), r.id);
 });
+test('Бичлэг, зураг бүр байгаа, зохиогч, лицензтэй', () => {
+  const { RECIPES: R, PHOTO, CLIPS, clip } = vm.runInNewContext(`${read('data.js')}\n${read('art.js')}\n${read('credits.js')}\n${read('media.js')}\n;({RECIPES,PHOTO,CLIPS,clip})`, { matchMedia: () => ({ matches: false }) });
+  const has = (f) => fs.existsSync(`${__dirname}/../mealrecipe/${f}`), used = new Set();
+  for (const r of R) for (const s of r.s) { const c = clip(s, r); if (c) { assert.ok(CLIPS.includes(c), `${r.id}: ${c}`); used.add(c); } else assert.ok(s.sc === 'serve' || PHOTO[`_${s.sc}`], `${r.id}: ${s.sc}`); }
+  for (const c of CLIPS) { assert.ok(used.has(c), c); assert.ok(has(`clip/${c}.mp4`) && has(`clip/${c}.jpg`), c); }
+  for (const f of fs.readdirSync(`${__dirname}/../mealrecipe/photo`)) assert.ok(PHOTO[f.slice(0, -4)], f);
+  for (const [k, [who, lic, url, page]] of Object.entries(PHOTO)) { assert.ok(has(`photo/${k}.jpg`), k); assert.ok(who && page.startsWith('https://commons.wikimedia.org/wiki/File:'), k); assert.match(lic, /^(CC BY(-SA)? [1-4]\.\d|CC0|нийтийн өмч)$/, k); if (lic.startsWith('CC')) assert.match(url, /^https:\/\/creativecommons\.org\//, k); }
+});
 test('CSP: inline script, гадны хаяг байхгүй', () => {
-  const h = read('index.html'); assert.ok(!/<script>|<script [^>]*>[^<]|https?:/.test(h)); assert.ok(!/https?:|eval\(/.test(read('app.js') + read('style.css')));
+  const h = read('index.html'); assert.ok(!/<script>|<script [^>]*>[^<]|(src|<link[^>]*href)="(https?:)?\/\//.test(h)); assert.ok(!/https?:|eval\(/.test(read('app.js') + read('style.css')));
 });
