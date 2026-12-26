@@ -1,5 +1,5 @@
 {
   "name": "lessons",
   "private": true,
-  "scripts": { "check": "node --check app.js && node --check sw.js && node --check account.js && node --check admin.js && node --check merge.js && node --check exam.js && node --check trace.js && node --check writer.js && node --check device.js && node --check pen.js && node --check notebook.js && node --check programming/data.js && node --check programming/app.js && node --check programming/book.js && node --check programming/stage.js && node --check programming/kod.js && node --test test/*.test.js" }
+  "scripts": { "check": "node --check app.js && node --check sw.js && node --check account.js && node --check admin.js && node --check merge.js && node --check exam.js && node --check trace.js && node --check writer.js && node --check device.js && node --check pen.js && node --check notebook.js && node --check programming/data.js && node --check programming/app.js && node --check programming/book.js && node --check programming/stage.js && node --check programming/kod.js && node --check programming/oilgolt.js && node --check programming/hel.js && node --check programming/san.js && node --check programming/web.js && node --test test/*.test.js" }
 }

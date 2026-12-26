@@ -4,8 +4,11 @@
 const TOPICS = [
   { url: '/programming', t: 'Компьютер юу ойлгодог вэ?', s: [['bit', 'Компьютер ганцхан зүйл мэддэг: тийм, үгүй'], ['why', 'Яагаад арав биш, хоёр гэж?'], ['num', 'Найман бит нийлээд тоо болно'], ['many', 'Нэг бит нэмэхэд боломж хоёр дахин өснө'], ['let', 'Үсэг бол тохиролцсон дугаар'], ['text', 'Кирилл үсэгт хоёр байт хэрэгтэй'], ['pic', 'Зураг бол будсан, будаагүй нүд'], ['col', 'Өнгө бол гурван тоо'], ['same', 'Битүүд өөрсдөө ямар ч утгагүй'], ['kod', '48 нүдийг өөрөө унших'], ['ner', 'Нэрээ битээр бичих']] },
   { url: '/programming/kod', t: 'Код гэж юу вэ?', s: [['jor', 'Код бол жор шиг заавар'], ['yag', 'Компьютер яг хэлснийг хийнэ'], ['mor', 'Нэг мөр код юунаас бүтдэг вэ?'], ['hurv', 'Код битүүд болж хувирна'], ['aldaa', 'Алдаа гэж юу вэ, яаж олдог вэ?'], ['anh', 'Анхны кодоо өөрчлөөрэй']] },
+  { url: '/programming/oilgolt', t: 'Бараг бүх хэлэнд байдаг ойлголтууд', s: [['nohtsol', 'Нөхцөл: хэрэв ийм бол'], ['davtalt', 'Давталт: нэг зааврыг олон удаа'], ['jagsaalt', 'Жагсаалт: олон зүйл, нэг нэр'], ['funkts', 'Функц: нэр өгсөн жор'], ['niilbel', 'Дөрвүүлээ нийлээд программ болно']] },
+  { url: '/programming/hel', t: 'Яагаад ийм олон хэл байдаг вэ?', s: [['ajil', 'Ажил бүрд өөр багаж'], ['bichleg', 'Утга нэг, бичлэг өөр'], ['oir', 'Машинд ойр уу, хүнд ойр уу?'], ['on', 'Хэрэгцээ бүр шинэ хэл төрүүлсэн']] },
+  { url: '/programming/san', t: 'Framework, сан, хэрэгсэл', s: [['belen', 'Сан: бэлэн жорын цуглуулга'], ['araas', 'Framework: бэлэн араг яс'], ['heregsel', 'Хэрэгсэл: кран шиг'], ['hamaaral', 'Бэлэн код бас эрсдэлтэй']] },
+  { url: '/programming/web', t: 'Вэб, апп хэрхэн бүтдэг вэ?', s: [['hayag', 'Хаяг бичихэд юу болдог вэ?'], ['gurav', 'Хуудас гурван давхраатай'], ['ugugdul', 'Өгөгдлийн сан: мартдаггүй дэвтэр'], ['api', 'API: программ хоорондын цэс'], ['apps', 'Апп, вэб хоёрын ялгаа'], ['zam', 'Нэг товч дарахад'], ['tugs', 'Чи бүтэн зургийг харлаа']] },
 ];
-const LATER = ['Бараг бүх хэлэнд байдаг ойлголтууд', 'Яагаад ийм олон хэл байдаг вэ?', 'Framework, сан, хэрэгсэл', 'Вэб, апп хэрхэн бүтдэг вэ?'];
 
 /* o: key; ask {нэр: [заавар, анивчих зүйл (сонгогч эсвэл функц), хариу(товч)]}; first нүүр (байхгүй байж болно);
    tail [[элемент, хаягийн нэр]…]; demo {нэр: [гулсуурын id, хэмжээ]}; enter(нэр); prev, next хөрш сэдвийн хаяг.
@@ -16,7 +19,7 @@ const Stage = (o) => {
   let mem = {}; try { mem = JSON.parse(localStorage.getItem(o.key)) || {}; } catch {}
   let now = '', seen = -2, demo = 0, told = false;
 
-  document.body.insertAdjacentHTML('beforeend', `<dialog id="toc" aria-labelledby="tt"><div><div class="h"><h2 id="tt">Сэдвүүд</h2><button id="shut">Хаах</button></div>${TOPICS.map((p) => `<h3>${p.t}</h3><ol class="tl">${p.s.map(([k, n]) => `<li><a href="${p.url}#${k}" data-k="${k}">${n}</a></li>`).join('')}</ol>`).join('')}<h3>Дараа нэмэгдэх</h3><ol class="later">${LATER.map((x) => `<li>${x}</li>`).join('')}</ol><p><a href="/programming/lavlah">Хэлнүүд: 23 хэл, framework, сангийн мод</a></p><p style="margin-top:12px"><a href="/">Миний хичээл рүү буцах</a></p></div></dialog><dialog id="more" aria-label="Гүнзгий тайлбар"><div><div id="moret" style="display:grid;gap:14px"></div><button id="mshut">Буцах</button></div></dialog>`);
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="toc" aria-labelledby="tt"><div><div class="h"><h2 id="tt">Сэдвүүд</h2><button id="shut">Хаах</button></div>${TOPICS.map((p) => `<h3>${p.t}</h3><ol class="tl">${p.s.map(([k, n]) => `<li><a href="${p.url}#${k}" data-k="${k}">${n}</a></li>`).join('')}</ol>`).join('')}<h3>Жагсаалтаар</h3><p><a href="/programming/lavlah">Хэлнүүд: 23 хэл, framework, сангийн мод</a></p><p style="margin-top:12px"><a href="/">Миний хичээл рүү буцах</a></p></div></dialog><dialog id="more" aria-label="Гүнзгий тайлбар"><div><div id="moret" style="display:grid;gap:14px"></div><button id="mshut">Буцах</button></div></dialog>`);
   $('seg').innerHTML = steps.map(() => '<i></i>').join('');
 
   /* заавар ба хариу */

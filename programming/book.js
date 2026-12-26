@@ -36,7 +36,7 @@ if (typeof document !== 'undefined') {
   const set = (n) => {
     v = n; all('.b8 button').forEach((b) => { const on = !!(v & b.dataset.w); press(b, on); b.textContent = +on; });
     const c = letter(v); out('num', v); out('chr', c || '–');
-    out('chrt', c ? `${v} дугаар` : v > 127 ? `${v}: ASCII жагсаалтад байхгүй` : v === 32 ? '32: хоосон зай' : v === 127 ? '127: устгах тэмдэгт' : `${v}: удирдах тэмдэгт`);
+    out('chrt', c ? `${v} дугаар` : v > 127 ? `${v}: энэ жагсаалтад байхгүй` : v === 32 ? '32: хоосон зай' : v === 127 ? '127: устгах тэмдэгт' : `${v}: үсэг биш, тушаал`);
     $('gray').style.background = `rgb(${v},${v},${v})`;
   };
   $('plus').onclick = () => set((v + 1) % 256); $('clr').onclick = () => set(0); set(5);

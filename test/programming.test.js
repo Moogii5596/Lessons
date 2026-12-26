@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, 'utf8');
 const { L, X, Y, K, T, G, Z, C } = vm.runInNewContext(`${read('programming/data.js')}\n;({L,X,Y,K,T,G,Z,C})`);
-const PAGES = ['programming/index.html', 'programming/kod/index.html'], LOGIC = ['programming/book.js', 'programming/kod.js'];
+const PAGES = ['programming/index.html', 'programming/kod/index.html', 'programming/oilgolt/index.html', 'programming/hel/index.html', 'programming/san/index.html', 'programming/web/index.html'], LOGIC = ['programming/book.js', 'programming/kod.js', 'programming/oilgolt.js', 'programming/hel.js', 'programming/san.js', 'programming/web.js'];
 const names = Object.values(X).flatMap((gs) => gs.flatMap((g) => g.split('|')[1].split(';').map((x) => x.slice(0, x.indexOf('=')))));
 
 test('программчлал: модны хэл бүр агуулгатай, зорилго бүр байгаа хэл рүү заана', () => {
@@ -32,7 +32,7 @@ test('программчлал: хуудас бүр inline script, гадны х
     assert.ok(!/<script>|https?:\/\/|\son\w+=/.test(h.replace(/<a href="https:\/\/[^"]+" target="_blank" rel="noopener">/g, '')), p);
     for (const [, a, b] of h.matchAll(/(?:src|href)="\/([^"]+)"|url\(\/([^)]+)\)/g)) assert.ok(fs.existsSync(`${__dirname}/../${a || b}`), `${p}: ${a || b}`);
   }
-  for (const f of ['programming', 'programming/lavlah', 'programming/book.js', 'programming/stage.js', 'programming/stage.css', 'programming/kod', 'programming/kod.js', 'programming/data.js', 'programming/app.js']) assert.ok(sw.includes(`'${f}'`), f);
+  for (const f of ['programming', 'programming/lavlah', 'programming/book.js', 'programming/stage.js', 'programming/stage.css', ...LOGIC, ...PAGES.map((p) => p.replace('/index.html', '')), 'programming/data.js', 'programming/app.js']) assert.ok(sw.includes(`'${f}'`), f);
 });
 test('ном: битийн тооцоо зөв, гарчгийн холбоос бүр байгаа бүлэг рүү заана', () => {
   const { bin, bytes, sum, HEART } = vm.runInNewContext(`${read('programming/book.js')}\n;({bin,bytes,sum,HEART})`, { TextEncoder });
@@ -44,7 +44,7 @@ test('ном: битийн тооцоо зөв, гарчгийн холбоос 
 test('программчлал: алхам бүр дүр зурагтай, id бүр байгаа, заавартай (ASK)', () => {
   PAGES.forEach((p, n) => {
     const h = read(p), js = read(LOGIC[n]), of = (c) => [...h.matchAll(new RegExp(`class="${c}(?: dn)?"[^>]*data-s="([a-z]+)"`, 'g'))].map((m) => m[1]);
-    assert.ok(of('st').length > 4, p); assert.deepEqual(of('st'), of('sc'));
+    assert.ok(of('st').length > 3, p); assert.deepEqual(of('st'), of('sc'));
     for (const [, id] of js.matchAll(/\$\('([\w-]+)'\)/g)) assert.ok((h + read('programming/stage.js')).includes(`id="${id}"`), `${p}: ${id}`);
     const a = js.slice(js.indexOf('const ASK')); for (const s of of('sc')) assert.match(a, new RegExp(`\\n    ${s}: \\['`), s);
   });
@@ -68,7 +68,7 @@ test('программчлал: «Код гэж юу вэ?»-ийн машины
   assert.equal(flips(5, 6), 2); assert.equal(flips(5, 4), 1); assert.match(walk(3), /1 дутлаа/); assert.match(walk(4), /ирлээ/); assert.match(walk(6), /мөргөлөө/); assert.equal(acc(5), '5-ыг');
 });
 test('программчлал: цаасан номын үг харагдах бичвэрт байхгүй', () => {
-  for (const p of [...PAGES, 'programming/lavlah/index.html', 'programming/stage.js', 'programming/kod.js']) assert.doesNotMatch(read(p).replace(/\/\*.*?\*\//gs, ''), /гарчиг|гарчг|бүлэг|бүлг|лавлах[^"]|(^|[^а-яөүё])ном([^а-яөүё]|ын|ы|д|оо)/i, p);
+  for (const p of [...PAGES, 'programming/lavlah/index.html', 'programming/stage.js', ...LOGIC]) assert.doesNotMatch(read(p).replace(/\/\*.*?\*\//gs, ''), /гарчиг|гарчг|бүлэг|бүлг|лавлах[^"]|(^|[^а-яөүё])ном([^а-яөүё]|ын|ы|д|оо)/i, p);
 });
 test('программчлал: «Гүнзгий» тайлбар бүр эх сурвалжтай, нүүр ба төгсгөлийн үг нэг', () => {
   for (const p of PAGES) {
@@ -84,6 +84,15 @@ test('программчлал: нэр томьёо анх гарахдаа ан
   for (const [mn, en] of [['процессор', 'processor'], ['транзистор', 'transistor'], ['байт', 'byte'], ['пиксел', 'pixel']]) assert.equal(body.slice(body.indexOf(mn)).indexOf(`${mn} (${en})`), 0, mn);
   assert.ok(body.includes('бит (bit)') && body.includes('программ (program)'));
   const k = read('programming/kod/index.html'); for (const x of ['Код (code)', 'алгоритм (algorithm)', 'хувьсагч (variable)', 'компилятор (compiler)', 'интерпретатор (interpreter)']) assert.ok(k.includes(x), x);
+  const all = PAGES.slice(2).map(read).join('\n'); for (const x of ['нөхцөл (condition)', 'давталт (loop)', 'жагсаалт (list)', 'функц (function)', 'синтакс (syntax)', 'Сан (library)', 'Хэрэгсэл (tool)', 'хамаарал (dependency)', 'сервер (server)', 'Өгөгдлийн сан (database)']) assert.ok(all.includes(x), x);
   for (const c of C) assert.ok(c.e, c.n);
   assert.equal(K.S[0], 'Сан (library)');
+});
+test('программчлал: сагсны код, шооны цэг, хайлт зөв; сэдвүүд хоорондоо холбогдсон', () => {
+  const get = (f, n) => vm.runInNewContext(`${read(`programming/${f}.js`)}\n;({${n}})`);
+  const { trace } = get('oilgolt', 'trace'), last = (a) => a[a.length - 1][1];
+  assert.equal(last(trace([1500, 3200])), 6700); assert.equal(last(trace([1500, 3200, 2500])), 7200); assert.equal(last(trace([])), 2000); assert.equal(last(trace([2500, 2500])), 5000);
+  get('san', 'DICE').DICE.forEach((d, i) => assert.equal(d.length, i + 1)); assert.equal(get('web', 'over').over(5000).length, 2);
+  const url = (p) => `/${p.replace('/index.html', '')}`;
+  PAGES.forEach((p, i) => { const js = read(LOGIC[i]); if (PAGES[i + 1]) assert.ok(js.includes(`next: '${url(PAGES[i + 1])}'`), p); if (i) { const m = js.match(/prev: '([^#]+)#([a-z]+)'/); assert.equal(m[1], url(PAGES[i - 1])); assert.ok(new RegExp(`data-s="${m[2]}"`).test(read(PAGES[i - 1])) || read(LOGIC[i - 1]).includes(`'${m[2]}']`), m[2]); } });
 });

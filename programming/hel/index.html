@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Яагаад ийм олон хэл байдаг вэ?</title>
+<meta name="description" content="Программчлалын хэлнүүд юугаараа ялгаатай, яагаад шинэ хэл төрсөөр байдгийг гараараа туршиж ойлгоорой.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/192.png">
+<meta name="theme-color" content="#b07cff">
+<link rel="stylesheet" href="/programming/stage.css">
+<style>
+:root{--red:#b07cff}
+#jl{font-size:clamp(30px,6.4svh,56px);line-height:1.1;font-weight:700}#jw{font-weight:700;max-width:26em;min-height:2.7em;line-height:1.35}
+#same{min-height:clamp(120px,21svh,170px);align-content:center}
+#nn1{font-size:26px;font-weight:700;line-height:1.1}#nc1{min-height:3.2em;align-content:center;font-size:clamp(17px,4.6vw,24px);width:auto;min-width:min(100%,280px)}#nw{font-weight:700;min-height:3em;max-width:26em;line-height:1.35}.ends{display:flex;justify-content:space-between;width:min(100%,520px);font-weight:700;margin-top:-6px}
+#born{list-style:none;padding:0;width:min(100%,480px);display:grid;gap:3px;text-align:left}#born li{display:grid;grid-template-columns:2.7em 5.4em minmax(0,1fr);gap:8px;font-size:clamp(13px,3.6vw,17px);line-height:1.25;padding:2px 8px;opacity:.16;transition:opacity .2s;align-items:center}#born li.on{opacity:1;background:#fff;color:#111}
+#yearv{font-size:26px;line-height:1}
+@media(max-height:700px){#jw,#nw{font-size:15px;min-height:2.7em}#same{min-height:112px}#nn1,#yearv{font-size:20px}#born{gap:1px}#born li{padding:1px 8px;line-height:1.2}.ends{font-size:15px;margin-top:-10px}}
+@media(max-height:500px){#born li{font-size:13px;line-height:1.1}}
+</style>
+</head><body>
+
+<main class="ch pg">
+<div class="stage" id="stage">
+<div class="bar"><button data-toc>Сэдвүүд</button><div id="seg" role="img"></div><button id="next" aria-label="Дараагийн санаа"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button></div>
+<div class="ask" id="ask"><svg class="h" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 12V4.500a1.500 1.500 0 013 0V11l5.500 1.200A2 2 0 0119 14.200L18 20a2 2 0 01-2 1.500h-4.500a2 2 0 01-1.600-.8L5.500 15a1.500 1.500 0 012.300-1.900z"/></svg><svg class="d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 7"/></svg><span id="askt" aria-live="polite"></span></div>
+<div class="view">
+<div class="sc" data-s="ajil"><div class="picks" id="jobs"></div><output id="jl"></output><div id="jw"></div></div>
+<div class="sc" data-s="bichleg"><div class="picks" id="langs"></div><div class="code" id="same"></div><div class="out">Сайн уу</div></div>
+<div class="sc" data-s="oir"><div id="nn1"></div><div class="code" id="nc1"></div><div id="nw"></div><input type="range" id="near" min="0" max="2" value="0" aria-label="Машинд ойроос хүнд ойр руу"><div class="ends"><span>Машинд ойр</span><span>Хүнд ойр</span></div></div>
+<div class="sc" data-s="on"><output id="yearv"></output><ol id="born"></ol><input type="range" id="year" min="1955" max="2020" value="1955" aria-label="Он"></div>
+</div></div>
+
+<div class="txt" id="txt">
+<section class="st" data-s="ajil"><h2>Ажил бүрд өөр багаж</h2><p>Алх, хөрөө хоёрын аль нь сайн бэ? Юу хийхээс шалтгаална. Программчлалын хэлнүүд ч ийм багаж: зарим нь вэбэд, зарим нь тоглоомд, зарим нь жижиг төхөөрөмжид тохиромжтой. <strong>«Хамгийн сайн хэл» гэж байхгүй</strong>, ажилдаа таарсан хэл бий.</p><div class="row"><button class="more">Гүнзгий</button><button class="fwd">Цааш</button></div><div class="deep" hidden><h2>Нэг хэлээр бүгдийг хийж болохгүй юу?</h2><p>Ихэнх зүйлийг хийж болно, гэхдээ зарим нь хамаагүй хэцүү болно. Халбагаар шороо ухаж болдог ч хүрз авах нь дээр.</p><p>Бодит төсөлд хэд хэдэн хэл зэрэг хэрэглэдэг. Жишээ нь утасны апп нь нэг хэл дээр, түүнд мэдээлэл өгдөг компьютер нь өөр хэл дээр бичигдсэн байж болно.</p><p class="src">Эх сурвалж: <a href="https://increment.com/programming-languages/language-history/" target="_blank" rel="noopener">Increment: хэлнүүдийн түүх</a></p></div></section>
+<section class="st dn" data-s="bichleg"><h2>Утга нэг, бичлэг өөр</h2><p>Мэндчилгээг монгол, англи, япон хүн өөр өөрөөр хэлнэ, утга нь нэг. Код ч ийм: үг, тэмдэг нь өөр ч хийх ажил нь нэг. Тиймээс <strong>нэг хэлийг ойлгосон хүн</strong> дараагийнхыг хамаагүй хурдан сурна.</p><div class="row"><button class="more">Гүнзгий</button><button class="fwd">Цааш</button></div><div class="deep" hidden><h2>Бичлэгийн дүрэм</h2><p>Хэл бүр яаж бичих дүрэмтэй. Түүнийг синтакс (syntax) гэнэ. Нэг хаалт дутахад компьютер «ойлгосонгүй» гээд зогсоно.</p><p>C дээр яагаад урт вэ? #include нь дэлгэцэд бичдэг бэлэн функцийг авчирна, main нь программ эндээс эхэлнэ гэсэн үг. Python үүнийг өөрөө хийдэг тул нэг мөр хангалттай.</p><p class="src">Эх сурвалж: <a href="https://docs.python.org/3/tutorial/introduction.html" target="_blank" rel="noopener">Python-ы албан ёсны заавар</a></p></div></section>
+<section class="st dn" data-s="oir"><h2>Машинд ойр уу, хүнд ойр уу?</h2><p>Машины араагаа гараар солих уу, автомат уу? Гараар бол бүгдийг өөрөө удирдана, ажил ихтэй. <strong>Машинд ойр</strong> хэл ч ийм: нарийн, ихэвчлэн хурдан ажиллана. <strong>Хүнд ойр</strong> хэл олон зүйлийг өөрөө хийдэг тул код хурдан бичигдэнэ.</p><div class="row"><button class="more">Гүнзгий</button><button class="fwd">Цааш</button></div><div class="deep" hidden><h2>Аль нь дээр вэ?</h2><p>Угаалгын машин шиг сул компьютерт машинд ойр хэл тохирно. Дэлгүүрийн вэбд бол хурдан бичиж, амархан засах нь илүү чухал.</p><p>Гурван бичлэг гурвуулаа 5 дээр 3-ыг нэмж байна. int гэдэг нь integer, «бүхэл тоо» гэсэн үгийн товчлол.</p><p class="src">Эх сурвалж: <a href="https://www.cs.uaf.edu/2010/fall/cs301/lecture/09_17_assembly.html" target="_blank" rel="noopener">Аляскийн их сургууль</a></p></div></section>
+<section class="st dn" data-s="on"><h2>Хэрэгцээ бүр шинэ хэл төрүүлсэн</h2><p>Эхлээд эрдэмтэд тооцоо хийх гэж, дараа нь вэб, дараа нь утас гарч ирэхэд <strong>тэр бүрд таарсан хэл</strong> зохиосон. Шинэ хэл ихэвчлэн хуучныхаа дутууг нөхдөг. Хуучин нь тэр даруй алга болдоггүй: Fortran одоо ч ашиглагддаг.</p><div class="row"><button class="more">Гүнзгий</button><button class="fwd">Цааш</button></div><div class="deep" hidden><h2>Би аль хэлээр эхлэх вэ?</h2><p>Өмнөх сэдвийн дөрвөн ойлголт бараг бүх хэлэнд байдаг тул эхний сонголт насан туршийнх биш.</p><p>Вэб хуудас хийх бол JavaScript, өгөгдөл боловсруулах эсвэл зүгээр ойлгох гэж байгаа бол Python түгээмэл эхлэл. «Сэдвүүд» дотор 23 хэлний тайлбар бий.</p><p>Он нь анх гарсан жил. Зарим эх сурвалж 1–2 жилээр зөрдөг.</p><p class="src">Эх сурвалж: <a href="https://www.computerhistory.org/timeline/software-languages" target="_blank" rel="noopener">Компьютерын түүхийн музей</a>; <a href="https://increment.com/programming-languages/language-history/" target="_blank" rel="noopener">Increment</a></p></div></section>
+</div></main>
+
+<script src="/programming/stage.js"></script>
+<script src="/programming/hel.js"></script>
+<script src="/pwa.js"></script>
+</body></html>
