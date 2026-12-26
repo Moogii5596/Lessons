@@ -1,7 +1,9 @@
 /* Нэвтрэлт, танилцуулга, нэг бүртгэл доторх хэрэглэгчид. Нэвтрээгүй бол сан ачаалахгүй. */
 {
   const $ = (i) => document.getElementById(i), all = (q) => document.querySelectorAll(q);
-  const SESSION = 'lessons-auth', OWNER = 'lessons-owner', LIST = 'lessons-profiles', GUEST = 'english-kid-1', HERE = 'lessons-here';
+  const SESSION = 'lessons-auth', OWNER = 'lessons-owner', LIST = 'lessons-profiles', GUEST = 'english-kid-1', HERE = 'lessons-here', PACT = 'lessons-consent', EVENTS = 'lessons-events';
+  const VERSION = 1; /* зөвшөөрлийн бичвэрийн утга өөрчлөгдвөл нэмнэ: бүгдээс дахин асууна */
+  const KEEP = 180 * 864e5; /* хэрэглээний мөрийг хадгалах хугацаа */
   const FACES = { cat: 'муур', lion: 'арслан', giraffe: 'анааш', horse: 'морь', panda: 'панда', fox: 'үнэг', owl: 'шар шувуу', tiger: 'бар', monkey: 'сармагчин', frog: 'мэлхий' };
   const box = (s) => ({ get: (k) => { try { return s().getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? s().removeItem(k) : s().setItem(k, v); } catch {} } });
   const ls = box(() => localStorage), ss = box(() => sessionStorage);
@@ -14,6 +16,10 @@
   const begun = (p) => some(p) || !!p?.I;
   let client = null, user = null, list = [], active = null, timer = 0, running = null, old = null, managing = false;
   const dirty = new Set();
+  /* Зөвшөөрөл {u хэнийх, v хувилбар, usage, at}. Үүнгүйгээр серверт юу ч илгээхгүй */
+  let pact = json(ls.get(PACT));
+  const agreed = () => !!user && pact?.u === user.id && pact.v === VERSION;
+  const setPact = (row) => { pact = row?.storage ? { u: user.id, v: row.version, usage: row.usage, at: row.created_at } : null; ls.set(PACT, pact && JSON.stringify(pact)); if (!agreed() || !pact.usage) ls.set(EVENTS, null); };
 
   const say = (t, bad) => all('[data-msg]').forEach((e) => { e.textContent = t; e.className = bad ? 'bad c' : 'c'; });
   const show = (id) => window.Lessons.show(id);
@@ -59,6 +65,54 @@
     } catch { say('Нэвтэрч чадсангүй. Интернэтээ шалгаад дахин оролдоорой.', true); b.disabled = false; }
   };
 
+  /* ── Зөвшөөрөл ──
+     manage: «Бүртгэл, эцэг эхэд»-ээс нээсэн. Төхөөрөмж дээр хэрэглэгч байвал «Дараа» гэж хичээлээ үргэлжлүүлнэ, ахиц зөвхөн энд хадгалагдана */
+  const consent = (manage = false) => {
+    show('consent'); window.Lessons.quiet(); say(''); if (!manage) { active = null; document.documentElement.dataset.age = 1; }
+    const [who1, store, use] = ['cwho', 'cstore', 'cuse'].map($), go = $('cgo'), no = $('cno'), off = $('coff');
+    who1.checked = store.checked = manage; who1.disabled = store.disabled = manage; use.checked = manage && pact.usage;
+    $('cwhen').hidden = !manage; if (manage) $('cwhen').textContent = `Зөвшөөрсөн: ${new Date(pact.at).toLocaleDateString('sv')}`;
+    const paint = () => { go.disabled = !(who1.checked && store.checked); }; who1.onchange = store.onchange = paint; paint();
+    go.textContent = manage ? 'Хадгалах' : 'Зөвшөөрч, үргэлжлүүлэх';
+    go.onclick = async () => {
+      go.disabled = true; say('Хадгалж байна…');
+      try {
+        await load(); const row = { version: VERSION, storage: true, usage: use.checked }, { error } = await client.from('lessons_consents').insert(row); if (error) throw error;
+        setPact({ ...row, created_at: new Date().toISOString() });
+        if (!row.usage) { const { error: e } = await wipeEvents(); if (e) throw e; }
+        if (manage) { show('home'); return say(''); }
+      } catch { paint(); return say('Хадгалж чадсангүй. Интернэтээ шалгаад дахин оролдоорой.', true); }
+      say('Түр хүлээнэ үү…'); fetchAll().catch(() => { if (list.length) begin(); else retry(); });
+    };
+    no.textContent = manage ? 'Буцах' : list.length ? 'Дараа' : 'Зөвшөөрөхгүй, гарах';
+    no.onclick = () => { if (manage) show('home'); else if (list.length) begin(); else leave('Бүртгэлээс гарлаа. Нэвтрэхгүйгээр үргэлжлүүлж болно.'); };
+    off.hidden = !manage; off.textContent = 'Зөвшөөрлөө цуцлах';
+    off.onclick = twice(off, 'Бүх хэрэглэгч, ахиц серверээс, эндээс устана. Дахин дарна уу', () => wipe(true));
+  };
+  /* Хоёр удаа дарж баталгаажуулах товч */
+  const twice = (b, ask, go) => { let sure = 0; const t = b.textContent; return () => { if (sure) { clearTimeout(sure); sure = 0; b.textContent = t; return go(); } b.textContent = ask; sure = setTimeout(() => { sure = 0; b.textContent = t; }, 5000); }; };
+
+  /* ── Хэрэглээний тоо: зөвшөөрсөн бол дараалалд хийж, интернэттэй үед багцаар илгээнэ ── */
+  let sending = false, later = 0, purged = false; const told = new Set();
+  const queue = () => json(ls.get(EVENTS)) || [], setQueue = (q) => ls.set(EVENTS, q.length ? JSON.stringify(q) : null);
+  const wipeEvents = () => client.from('lessons_events').delete().gte('at', '1970-01-01');
+  const flush = async () => {
+    if (sending || !agreed() || !pact.usage || !queue().length) return;
+    sending = true;
+    try {
+      await load();
+      for (let q; (q = queue().slice(0, 50)).length && agreed() && pact.usage;) {
+        const { error } = await client.from('lessons_events').upsert(q, { onConflict: 'id', ignoreDuplicates: true });
+        if (error && !/^(2[23]|42501)/.test(error.code || '')) throw error; /* сервер татгалзсаныг дахин илгээхгүй */
+        const sent = new Set(q.map((x) => x.id)); setQueue(queue().filter((x) => !sent.has(x.id)));
+      }
+      if (!purged && agreed()) { purged = true; await client.from('lessons_events').delete().lt('at', new Date(Date.now() - KEEP).toISOString()); }
+    } catch {} finally { sending = false; }
+  };
+  window.onUsage = (kind, d) => { if (!active || !agreed() || !pact.usage) return; setQueue([...queue(), usageRow(kind, d, active, Date.now(), crypto.randomUUID())].slice(-200)); clearTimeout(later); later = setTimeout(flush, 4000); };
+  const crash = (detail) => { if (detail && !told.has(detail)) { told.add(detail); window.onUsage('error', { detail }); } };
+  addEventListener('error', (e) => crash(errorAt(e.error, e.filename, e.lineno, e.colno))); addEventListener('unhandledrejection', (e) => crash(errorAt(e.reason)));
+
   /* ── Хэрэглэгчид ── */
   const bar = () => {
     const p = list.find((x) => x.id === active), b = $('switch');
@@ -98,6 +152,7 @@
       const name = $('mname').value.trim();
       if (!name) { say('Нэрээ бичнэ үү.', true); $('mname').focus(); return; }
       if (age < 0) return say('Насыг нь сонгоно уу.', true);
+      if (!agreed()) return consent();
       $('msave').disabled = true; say('Хадгалж байна…');
       try {
         await load(); const now = new Date().toISOString();
@@ -123,7 +178,7 @@
     };
     paint();
   };
-  const forget = (id) => { list = list.filter((x) => x.id !== id); keep(); ls.set(keyOf(id), null); Notes.forget(keyOf(id)); dirty.delete(id); };
+  const forget = (id) => { list = list.filter((x) => x.id !== id); keep(); ls.set(keyOf(id), null); Notes.forget(keyOf(id)); dirty.delete(id); setQueue(queue().filter((x) => x.profile_id !== id)); };
 
   /* ── Ахиц: татах → нэгтгэх → илгээх. Зэрэг дуудвал дараалуулна ── */
   const once = async (id) => {
@@ -142,6 +197,7 @@
   const sync = (id = active) => {
     if (!user) return Promise.resolve(false);
     if (id) dirty.add(id);
+    if (!agreed()) { say('Эцэг эхийн зөвшөөрөл өгөөгүй тул ахиц зөвхөн энэ төхөөрөмж дээр хадгалагдаж байна.', true); return Promise.resolve(false); }
     if (running) return running;
     running = (async () => {
       try { await load(); while (dirty.size && user) { const x = [...dirty][0]; dirty.delete(x); try { await once(x); } catch (e) { dirty.add(x); throw e; } } say('Ахиц бүртгэлд хадгалагдсан.'); return true; }
@@ -151,16 +207,24 @@
     return running;
   };
   window.onProgress = () => { if (user && active) { dirty.add(active); clearTimeout(timer); timer = setTimeout(sync, 1500); } };
-  addEventListener('online', () => sync());
-  document.addEventListener('visibilitychange', () => { if (user) sync(); });
+  addEventListener('online', () => { sync(); flush(); });
+  document.addEventListener('visibilitychange', () => { if (user) { sync(); flush(); } });
 
-  /* Нэвтэрсний дараа: хэрэглэгчдийг татаж, төхөөрөмж дээрхтэй нэгтгэнэ */
+  /* Нэвтэрсний дараа: эхлээд зөвшөөрөл. Дараа нь хэрэглэгчдийг татаж, төхөөрөмж дээрхтэй нэгтгэнэ */
   const start = async () => {
     const c = await load(), { data, error } = await c.auth.getSession();
     if (!data.session) { if (error && ls.get(SESSION)) throw error; user = null; return land('Нэвтрэлт дууссангүй. Дахин оролдоорой.', true); }
     user = data.session.user;
     c.auth.onAuthStateChange((ev, s) => { if (s) user = s.user; });
     const owner = ls.get(OWNER); if (owner && owner !== user.id) clean();
+    const { data: row, error: e0 } = await c.from('lessons_consents').select('version,storage,usage,created_at').order('id', { ascending: false }).limit(1).maybeSingle(); if (e0) throw e0;
+    setPact(row);
+    /* Хүлээж чадалгүй хичээлээ эхэлсэн бол таслахгүй: дараагийн удаа асууна, тэр хүртэл юу ч илгээхгүй */
+    if (!agreed()) { bar(); return active ? sync() : consent(); }
+    await fetchAll();
+  };
+  const fetchAll = async () => {
+    const c = client, owner = ls.get(OWNER);
     const { data: rows, error: e1 } = await table().select('id,kind,name,avatar,age,data').order('created_at'); if (e1) throw e1;
     for (const x of list) if (!rows.some((r) => r.id === x.id)) { ls.set(keyOf(x.id), null); Notes.forget(keyOf(x.id)); }
     for (const r of rows) {
@@ -173,30 +237,35 @@
     const local = !owner || owner === user.id ? json(ls.get(GUEST)) : null; let cloud = null;
     if (!rows.length) { const { data: o, error: e2 } = await c.from('lessons_progress').select('data').eq('user_id', user.id).maybeSingle(); if (e2) throw e2; if (o && !o.data.moved) cloud = o.data; }
     old = mergeProgress(some(local) ? local : null, cloud); ls.set(OWNER, user.id);
-    if (!list.length) make(); else if (!$('wait').hidden) begin(); else if (active && !list.some((x) => x.id === active)) who(); else if (!$('who').hidden) who(managing);
-    bar(); if (dirty.size || active) sync();
+    if (!list.length) make(); else if (!$('wait').hidden || !$('consent').hidden) begin(); else if (active && !list.some((x) => x.id === active)) who(); else if (!$('who').hidden) who(managing);
+    bar(); if (dirty.size || active) sync(); flush();
     c.from('lessons_admins').select('user_id').maybeSingle().then(({ data }) => { $('adm').hidden = !user || !data; }, () => {});
     (async () => { for (const x of [...list]) await voice(x.name); })();
   };
   const begin = () => { const here = ss.get(HERE); if (list.some((x) => x.id === here)) enter(here); else if (list.length === 1) enter(list[0].id); else who(); };
 
   /* ── Гарах, устгах ── */
-  const clean = () => { for (const x of json(ls.get(LIST)) || []) { ls.set(keyOf(x.id), null); ls.set(`lessons-n-${x.name.toLowerCase().replace(/[^\p{L}\p{M}]/gu, '')}`, null); } ls.set(LIST, null); ls.set(OWNER, null); list = []; dirty.clear(); };
+  const clean = () => { for (const x of json(ls.get(LIST)) || []) { ls.set(keyOf(x.id), null); ls.set(`lessons-n-${x.name.toLowerCase().replace(/[^\p{L}\p{M}]/gu, '')}`, null); } ls.set(LIST, null); ls.set(OWNER, null); ls.set(PACT, null); setQueue([]); pact = null; list = []; dirty.clear(); };
   const leave = async (msg) => { clearTimeout(timer); user = null; await client.auth.signOut({ scope: 'local' }); clean(); old = null; land(msg); };
+  let lose = 0;
   const out = async () => {
+    /* Зөвшөөрөлгүй үеийн ахицыг илгээхгүй тул гарвал алдагдана: хоёр дахь дарснаар л гарна */
+    if (!agreed()) { if (list.length && !lose) { lose = setTimeout(() => { lose = 0; }, 5000); return say('Зөвшөөрөл өгөөгүй тул шинэ ахиц хадгалагдаагүй. Гарвал энэ төхөөрөмжөөс устана. Гарах бол дахин дарна уу.', true); } clearTimeout(lose); lose = 0; return leave('Гарлаа.'); }
     say('Хадгалж байна…');
     if (await sync()) await leave('Гарлаа. Дахин нэвтрэхэд ахиц тань буцаж ирнэ.');
     else say('Ахиц хадгалагдаагүй тул гарсангүй. Интернэттэй үед дахин оролдоорой.', true);
   };
-  let sure = 0;
-  $('gwipe').onclick = async (e) => {
-    const b = e.currentTarget;
-    if (!sure) { sure = 1; b.textContent = 'Бүх ахиц бүрмөсөн устана. Дахин дарна уу'; setTimeout(() => { sure = 0; b.textContent = 'Бүх хэрэглэгч, ахицыг устгах'; }, 5000); return; }
-    clearTimeout(timer); if (running) await running;
-    try { await load(); for (const t of ['lessons_profiles', 'lessons_progress']) { const { error } = await client.from(t).delete().eq('user_id', user.id); if (error) throw error; } }
-    catch { return say('Устгаж чадсангүй. Дахин оролдоорой.', true); }
-    for (const x of list) Notes.forget(keyOf(x.id)); Notes.forget(GUEST); ls.set(GUEST, null); await leave('Бүх хэрэглэгч, ахицыг устгаж, бүртгэлээс гарлаа.');
+  /* Серверийн бүх мөрийг устгана. revoke: зөвшөөрлийг ч цуцална */
+  const wipe = async (revoke) => {
+    clearTimeout(timer); if (running) await running; say('Устгаж байна…');
+    try {
+      await load(); const { error: e } = await wipeEvents(); if (e) throw e;
+      for (const t of ['lessons_profiles', 'lessons_progress']) { const { error } = await client.from(t).delete().eq('user_id', user.id); if (error) throw error; }
+      if (revoke) { const { error } = await client.from('lessons_consents').insert({ version: VERSION, storage: false, usage: false }); if (error) throw error; }
+    } catch { return say('Устгаж чадсангүй. Дахин оролдоорой.', true); }
+    for (const x of list) Notes.forget(keyOf(x.id)); Notes.forget(GUEST); ls.set(GUEST, null); await leave(revoke ? 'Зөвшөөрлийг цуцалж, бүх хэрэглэгч, ахицыг устгалаа.' : 'Бүх хэрэглэгч, ахицыг устгаж, бүртгэлээс гарлаа.');
   };
+  $('gwipe').onclick = twice($('gwipe'), 'Бүх ахиц бүрмөсөн устана. Дахин дарна уу', () => wipe(false)); $('gpact').onclick = () => consent(agreed());
   $('glogout').onclick = out; $('wout').onclick = out; $('wedit').onclick = () => who(!managing);
   all('[data-login]').forEach((b) => (b.onclick = () => login(b))); all('[data-guest]').forEach((b) => (b.onclick = tryGuest));
   all('[data-gage]').forEach((b) => (b.onclick = () => pickAge(+b.dataset.gage))); $('gback').onclick = () => land();
@@ -205,7 +274,7 @@
   const q = new URLSearchParams(location.search);
   if (q.has('error')) { history.replaceState(null, '', location.pathname); land('Нэвтрэлт дууссангүй. Дахин оролдоорой.', true); }
   else if (q.has('code')) { bar(); start().catch(() => (ls.get(SESSION) ? retry() : land('Нэвтэрч чадсангүй. Интернэтээ шалгаад дахин оролдоорой.', true))); }
-  else if ((user = json(ls.get(SESSION))?.user || null)) { list = json(ls.get(LIST)) || []; if (list.length) begin(); bar(); start().catch(() => { if (!list.length) retry(); else say('Интернэтгүй байна. Ахиц энэ төхөөрөмж дээр хадгалагдаж байгаа.', true); }); }
+  else if ((user = json(ls.get(SESSION))?.user || null)) { list = json(ls.get(LIST)) || []; if (list.length && (agreed() || !navigator.onLine)) begin(); else if (list.length) setTimeout(() => { if (!$('wait').hidden) begin(); }, 3000); bar(); start().catch(() => { if (!list.length) return retry(); if (!$('wait').hidden) begin(); say('Интернэтгүй байна. Ахиц энэ төхөөрөмж дээр хадгалагдаж байгаа.', true); }); }
   /* Ахицтай зочин шинэ таб дээр ч шууд нүүрээ нээнэ; танилцуулга «Нэвтрэх» товчны цаана */
   else if (ss.get(HERE) === 'guest' || begun(json(ls.get(GUEST)))) guest(); else land();
   bar();

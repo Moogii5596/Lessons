@@ -17,13 +17,25 @@ select,input{background:#fff;border-color:#c3cbdc}input{width:100%}
 .acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.acts button{padding:6px 4px}
 .hear{background:var(--blue);color:#fff}.ok[aria-pressed=true]{background:var(--ok);color:#fff}.no[aria-pressed=true]{background:var(--red);color:#fff}
 .note{grid-column:1/-1}#msg{margin:8px 0;min-height:25px}#msg.bad{color:var(--red);font-weight:700}
+#tabs{display:flex;gap:8px}#tabs [aria-pressed=true]{background:var(--ink);color:#fff}h2{font-size:21px;margin:22px 0 8px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}#tiles div{background:#fff;border-radius:16px;padding:12px 14px}#tiles b{display:block;font-size:30px;line-height:1.2}#tiles span{font-size:16px;color:#465273}
+.scroll{overflow-x:auto;background:#fff;border-radius:16px}table{border-collapse:collapse;width:100%;font-size:16px}th,td{padding:8px 12px;text-align:left;border-bottom:1px solid #e3e8f2;font-variant-numeric:tabular-nums}th{color:#465273;font-weight:700}td{white-space:nowrap}td:first-child{font-weight:700}tr:last-child td{border:0}
 </style></head><body>
-<header><h1>Дуудлага шалгах</h1><a href="/">Хичээл рүү</a></header>
+<header><h1>Админ</h1><a href="/">Хичээл рүү</a></header>
+<nav id="tabs" hidden><button id="t-use">Хэрэглээ</button><button id="t-app">Дуудлага шалгах</button></nav>
 <p id="msg" role="status">Ачаалж байна…</p>
+<main id="use" hidden>
+<p>Зөвхөн зөвшөөрсөн бүртгэлийн сүүлийн 60 хоног. Нэр хадгалагдахгүй.</p>
+<div id="tiles"></div>
+<h2>Суралцагчид</h2><div id="people"></div>
+<h2>Хаана гацаж байна</h2><div id="stuck"></div>
+<h2>Хичээл бүрээр (суралцагчийн тоо)</h2><div id="lessons"></div>
+<h2>Аппын алдаа</h2><div id="errors"></div>
+</main>
 <main id="app" hidden>
 <p>Сонсоод «Зөв» эсвэл «Буруу» дарна. Тэмдэглэгээ шууд хадгалагдана.</p>
 <div class="bar"><select id="group" aria-label="Бүлэг"></select><select id="show" aria-label="Харуулах"><option value="all">Бүгд</option><option value="todo">Шалгаагүй</option><option value="bad">Буруу</option></select><p id="count"></p></div>
 <ul id="list"></ul>
 </main>
-<script src="config.js"></script><script src="lessons/english.js"></script><script src="vendor/supabase.js"></script><script src="admin.js"></script>
+<script src="config.js"></script><script src="lessons/english.js"></script><script src="exam.js"></script><script src="vendor/supabase.js"></script><script src="admin.js"></script>
 </body></html>

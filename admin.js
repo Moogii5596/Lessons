@@ -1,4 +1,4 @@
-/* Админ: бичлэгийг сонсож шалгана. Эрхийг датабаазын RLS хамгаална (lessons_admins), энэ хуудас зөвхөн дэлгэц. */
+/* Админ: хэрэглээний тоо, бичлэг шалгах. Эрхийг датабаазын RLS хамгаална (lessons_admins), энэ хуудас зөвхөн дэлгэц. */
 /* Шалгах зүйлс: key нь audio/<key>.mp3 (app.js-ийн slug-тай ижил дүрэм) */
 const reviewItems = () => {
   const key = (t) => t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''), seen = new Set(), out = [];
@@ -14,6 +14,32 @@ const reviewItems = () => {
   for (const w of Object.keys(WORDS)) word('Нэмэлт үг', w);
   for (const x of Object.values(L)) put('Нэмэлт үг', key(x[2]), x[2], x[3], x[2]);
   return out;
+};
+/* Хичээлийн түлхүүр «хэсэг-алхам» → нэр (exam.js-ийн CHAPTERS-ийн дугаараар) */
+const lessonName = (k) => {
+  const [u, p] = k.split('-').map(Number), i = CHAPTERS.findIndex((c) => u >= c.from && u <= c.final), c = CHAPTERS[i];
+  if (!c) return k;
+  const base = CHAPTERS.slice(0, i).reduce((n, x) => n + x.count, 0) + u - c.from;
+  if (p < 3) return `Хичээл ${base * 3 + p + 1}`;
+  return `${u === c.final ? `Бүлэг ${i + 1}-ийн` : `Бүлэг ${i + 1}, ${u - c.from + 1}-р хэсгийн`} ${p === 3 ? 'шалгалт' : `давтлага ${p - 3}`}`;
+};
+const STEPS = { plan: 'Давтлагын төлөвлөгөө', meet: 'Шинэ үсэг', write: 'Бичих', find: 'Үсгээ олох', pair: 'Том, жижиг хос', hear: 'Аль үсэг вэ', read: 'Үг унших', spell: 'Үг эвлүүлэх', gap: 'Дутуу үсэг', listen: 'Сонсоод олох', intro: 'Шинэ үгс', match: 'Үг, зураг холбох', trap: 'Андуурдаг үсэг', grasp: 'Өгүүлбэр ойлгох', sentence: 'Өгүүлбэр эвлүүлэх', pick: 'Зургийг нь олох', duo: 'Шинэ хос үсэг', spot: 'Хос үсгээ олох', sound: 'Авиаг нь сонгох', blank: 'Хос үсгээр нөхөх' };
+/* Мөрүүдийг нэгтгэнэ. Өдөр нь Улаанбаатарын цагаар */
+const usageStats = (rows, now) => {
+  const DAY = 864e5, day = (t) => Math.floor((Date.parse(t) + 8 * 36e5) / DAY), today = day(new Date(now).toISOString()), use = rows.filter((x) => x.kind !== 'error');
+  const by = (xs, f) => { const m = new Map(); for (const x of xs) { const k = f(x); m.has(k) ? m.get(k).push(x) : m.set(k, [x]); } return m; }, kids = (xs) => new Set(xs.map((x) => x.profile_id)).size;
+  const people = [...by(use, (x) => x.profile_id)].map(([id, xs]) => {
+    const days = [...new Set(xs.map((x) => day(x.at)))].sort((a, b) => a - b), first = days[0], done = new Set(xs.filter((x) => x.kind === 'done' && x.lesson && +x.lesson.split('-')[1] < 3).map((x) => x.lesson)), end = xs.reduce((a, b) => (a.at > b.at ? a : b));
+    return { id, first, last: days.at(-1), days: days.length, done: done.size, at: end.lesson, week2: today - first >= 7, back: days.some((d) => d - first >= 7 && d - first < 14) };
+  }).sort((a, b) => a.first - b.first || (a.id < b.id ? -1 : 1));
+  const order = (k) => { const [u, p] = k.split('-').map(Number); return u * 10 + p; };
+  const lessons = [...by(use.filter((x) => x.lesson), (x) => x.lesson)].map(([k, xs]) => {
+    const is = (...a) => xs.filter((x) => a.includes(x.kind)), good = xs.filter((x) => x.kind === 'exam' && x.n >= need(x.total)), exam = k.endsWith('-3');
+    return { k, exam, began: kids(xs), done: kids(exam ? good : is('done')), quit: is('quit').length, skip: is('skip').length };
+  }).sort((a, b) => order(a.k) - order(b.k));
+  const stuck = [...by(use.filter((x) => x.step && ['skip', 'quit'].includes(x.kind)), (x) => x.step)].map(([step, xs]) => ({ step, skip: xs.filter((x) => x.kind === 'skip').length, quit: xs.filter((x) => x.kind === 'quit').length, kids: kids(xs) })).sort((a, b) => b.skip + b.quit - a.skip - a.quit);
+  const errors = [...by(rows.filter((x) => x.kind === 'error'), (x) => x.detail)].map(([detail, xs]) => ({ detail, n: xs.length, kids: kids(xs), at: xs.map((x) => x.at).sort().at(-1) })).sort((a, b) => b.n - a.n);
+  return { people, lessons, stuck, errors, active7: people.filter((p) => today - p.last < 7).length, week2: people.filter((p) => p.week2).length, back: people.filter((p) => p.back).length };
 };
 if (typeof document !== 'undefined') {
   const $ = (i) => document.getElementById(i), el = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
@@ -53,6 +79,22 @@ if (typeof document !== 'undefined') {
     $('list').replaceChildren(...(xs.length ? xs.map(row) : [el('li', { textContent: 'Энд юу ч алга.' })])); count();
   };
   $('group').append(...[...new Set(items.map((x) => x.group))].map((g) => el('option', { textContent: g, value: g }))); $('group').onchange = $('show').onchange = draw;
+  /* ── Хэрэглээ: сүүлийн 60 хоног ── */
+  const date = (d) => new Date(d * 864e5).toISOString().slice(0, 10), KEEP = 180 * 864e5, SPAN = 60 * 864e5;
+  const grid = (head, rows, none) => (rows.length ? el('div', { className: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', { textContent: h, scope: 'col' })))), el('tbody', {}, ...rows.map((r) => el('tr', {}, ...r.map((c) => el('td', { textContent: c }))))))) : el('p', { textContent: none }));
+  const usage = async () => {
+    say('Ачаалж байна…'); const rows = [], since = new Date(Date.now() - SPAN).toISOString(), page = 1000;
+    for (let i = 0; i < 30; i++) { const { data, error } = await db.from('lessons_events').select('id,profile_id,kind,lesson,step,n,total,detail,at').gte('at', since).order('at', { ascending: false }).order('id').range(i * page, i * page + page - 1); if (error) throw error; rows.push(...data); if (data.length < page) break; }
+    const s = usageStats(rows, Date.now()), tile = (n, t) => el('div', {}, el('b', { textContent: n }), el('span', { textContent: t }));
+    $('tiles').replaceChildren(tile(s.people.length, 'Суралцагч'), tile(s.active7, 'Сүүлийн 7 хоногт хичээллэсэн'), tile(s.week2 ? `${s.back} / ${s.week2}` : '–', '2 дахь долоо хоногт буцаж ирсэн'), tile(s.errors.reduce((n, x) => n + x.n, 0), 'Аппын алдаа'));
+    $('people').replaceChildren(grid(['Суралцагч', 'Эхэлсэн', 'Сүүлд', 'Өдөр', 'Дуусгасан хичээл', 'Сүүлд хийсэн'], s.people.map((p, i) => [`${i + 1}`, date(p.first), date(p.last), p.days, p.done, p.at ? lessonName(p.at) : '']), 'Зөвшөөрсөн бүртгэлээс мэдээлэл хараахан ирээгүй.'));
+    $('stuck').replaceChildren(grid(['Дасгал', 'Алгассан', 'Дундаас нь гарсан', 'Суралцагч'], s.stuck.slice(0, 10).map((x) => [STEPS[x.step] || x.step, x.skip, x.quit, x.kids]), 'Гацсан дасгал алга.'));
+    $('lessons').replaceChildren(grid(['Хичээл', 'Эхэлсэн', 'Дуусгасан, давсан', 'Орхисон', 'Алгассан дасгал'], s.lessons.map((x) => [lessonName(x.k), x.began, x.done, x.quit, x.skip]), 'Хичээл эхлээгүй.'));
+    $('errors').replaceChildren(grid(['Алдаа', 'Удаа', 'Суралцагч', 'Сүүлд'], s.errors.slice(0, 20).map((x) => [x.detail, x.n, x.kids, x.at.slice(0, 10)]), 'Алдаа алга.'));
+    say(''); db.from('lessons_events').delete().lt('at', new Date(Date.now() - KEEP).toISOString()).then(() => {}, () => {});
+  };
+  const tab = (id) => { for (const t of ['use', 'app']) { $(t).hidden = t !== id; $(`t-${t}`).setAttribute('aria-pressed', t === id); } if (id === 'use') { player.pause(); usage().catch(() => say('Хэрэглээг ачаалж чадсангүй. Дахин оролдоно уу.', true)); } };
+  $('t-use').onclick = () => tab('use'); $('t-app').onclick = () => { say(''); tab('app'); };
   (async () => {
     const { data: { session } } = await db.auth.getSession();
     if (!session) { say(''); $('msg').append('Эхлээд ', el('a', { href: '/', textContent: 'нүүр хуудсаар нэвтэрнэ үү' }), '.'); return; }
@@ -60,6 +102,6 @@ if (typeof document !== 'undefined') {
     if (!me.data) return say('Энэ бүртгэл админ эрхгүй байна.', true);
     const { data, error } = await db.from('lessons_reviews').select('key,status,note'); if (error) throw error;
     for (const { key, ...m } of data) marks[key] = m;
-    say(''); $('app').hidden = false; draw();
+    draw(); $('tabs').hidden = false; tab('use');
   })().catch(() => say('Ачаалж чадсангүй. Интернэтээ шалгаад хуудсаа дахин нээнэ үү.', true));
 }
